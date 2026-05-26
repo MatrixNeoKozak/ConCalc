@@ -331,6 +331,118 @@ const OBJ_ICONS=['🏠','🏡','🏗','🏢','🏬','🏭','🌳','🌿','🏊',
 const ICONS=['🏠','🏗','⬛','🪟','⚙️','🎨','🌿','🧱','🔧','💡','🚿','🛠','🏡','🌲','🪣','🔑','🏊','🌳'];
 const COLORS=['#C9AA7C','#7BB8CC','#CC7B7B','#9E8ED4','#80C89A','#C8C07E','#CC9B7B','#7BC4CC','#B87BB8','#7BA8CC'];
 
+// Словарь переводов для шаблонов
+const TPL_TR={
+  'Фундамент':{az:'Özül',en:'Foundation'},
+  'Коробка дома':{az:'Ev korpusu',en:'House shell'},
+  'Окна и двери':{az:'Pəncərə və qapılar',en:'Windows & doors'},
+  'Электрика':{az:'Elektrik',en:'Electrical'},
+  'Водопровод':{az:'Su kəməri',en:'Plumbing'},
+  'Отопление':{az:'İstilik',en:'Heating'},
+  'Отделка':{az:'Bəzək işləri',en:'Finishing'},
+  'Бассейн':{az:'Hovuz',en:'Swimming pool'},
+  'Земляные работы':{az:'Torpaq işləri',en:'Earthworks'},
+  'Копка котлована':{az:'Qazmaq',en:'Excavation'},
+  'Вывоз грунта':{az:'Torpaq daşıma',en:'Soil removal'},
+  'Опалубка':{az:'Qəlib',en:'Formwork'},
+  'Монтаж опалубки':{az:'Qəlib qurulması',en:'Formwork installation'},
+  'Доски':{az:'Taxtalar',en:'Boards'},
+  'Крепёж':{az:'Bərkitmə',en:'Fasteners'},
+  'Армирование':{az:'Armatura işləri',en:'Reinforcement'},
+  'Вязка арматуры':{az:'Armatura bağlama',en:'Rebar tying'},
+  'Арматура 12мм':{az:'Armatura 12mm',en:'Rebar 12mm'},
+  'Проволока':{az:'Məftil',en:'Wire'},
+  'Бетонирование':{az:'Betonlama',en:'Concreting'},
+  'Заливка бетона':{az:'Beton tökmə',en:'Concrete pouring'},
+  'Бетон М300':{az:'Beton M300',en:'Concrete M300'},
+  'Кладка стен':{az:'Divar hörməsi',en:'Wall masonry'},
+  'Каменщики':{az:'Hörücülər',en:'Bricklayers'},
+  'Кирпич/блок':{az:'Kərpic/blok',en:'Brick/block'},
+  'Цемент':{az:'Sement',en:'Cement'},
+  'Песок':{az:'Qum',en:'Sand'},
+  'Перекрытие':{az:'Döşəmə',en:'Floor slab'},
+  'Монтаж плит':{az:'Plitələrin quraşdırılması',en:'Slab installation'},
+  'Плиты перекрытия':{az:'Döşəmə plitələri',en:'Floor slabs'},
+  'Кровля':{az:'Dam',en:'Roof'},
+  'Монтаж стропил':{az:'Çərçivə quraşdırılması',en:'Rafter installation'},
+  'Укладка кровли':{az:'Dam örtüyü',en:'Roofing'},
+  'Стропила':{az:'Çərçivə taxtaları',en:'Rafters'},
+  'Кровельный материал':{az:'Dam örtüyü materialı',en:'Roofing material'},
+  'Окна':{az:'Pəncərələr',en:'Windows'},
+  'Установка окон':{az:'Pəncərə quraşdırılması',en:'Window installation'},
+  'Окна ПВХ':{az:'PVC pəncərələr',en:'PVC windows'},
+  'Откосы':{az:'Yan tərəflər',en:'Window reveals'},
+  'Входная дверь':{az:'Giriş qapısı',en:'Front door'},
+  'Установка двери':{az:'Qapı quraşdırılması',en:'Door installation'},
+  'Дверь входная':{az:'Giriş qapısı',en:'Front door'},
+  'Межкомнатные двери':{az:'Otaq qapıları',en:'Interior doors'},
+  'Установка дверей':{az:'Qapıların quraşdırılması',en:'Doors installation'},
+  'Двери':{az:'Qapılar',en:'Doors'},
+  'Разводка':{az:'Elektrik xətləri',en:'Wiring'},
+  'Прокладка кабеля':{az:'Kabel çəkilməsi',en:'Cable laying'},
+  'Кабель ВВГ 3х2.5':{az:'Kabel VVG 3x2.5',en:'Cable VVG 3x2.5'},
+  'Кабель ВВГ 3х1.5':{az:'Kabel VVG 3x1.5',en:'Cable VVG 3x1.5'},
+  'Гофра':{az:'Qoruyucu boru',en:'Conduit'},
+  'Щиток':{az:'Elektrik paneli',en:'Distribution board'},
+  'Монтаж щитка':{az:'Panel quraşdırılması',en:'Board installation'},
+  'Автоматы':{az:'Avtomatlar',en:'Circuit breakers'},
+  'Розетки и выключатели':{az:'Rozetkalar və açarlar',en:'Sockets & switches'},
+  'Установка':{az:'Quraşdırılma',en:'Installation'},
+  'Розетки':{az:'Rozetkalar',en:'Sockets'},
+  'Выключатели':{az:'Açarlar',en:'Switches'},
+  'Холодная вода':{az:'Soyuq su',en:'Cold water'},
+  'Монтаж труб':{az:'Boru çəkilməsi',en:'Pipe installation'},
+  'Трубы ХВС':{az:'Soyuq su boruları',en:'Cold water pipes'},
+  'Фитинги':{az:'Fitinqlər',en:'Fittings'},
+  'Горячая вода':{az:'İsti su',en:'Hot water'},
+  'Трубы ГВС':{az:'İsti su boruları',en:'Hot water pipes'},
+  'Канализация':{az:'Kanalizasiya',en:'Sewage'},
+  'Монтаж':{az:'Quraşdırılma',en:'Installation'},
+  'Трубы канализационные':{az:'Kanalizasiya boruları',en:'Sewer pipes'},
+  'Котельная':{az:'Qazan otağı',en:'Boiler room'},
+  'Монтаж котла':{az:'Qazan quraşdırılması',en:'Boiler installation'},
+  'Котёл':{az:'Qazan',en:'Boiler'},
+  'Расширительный бак':{az:'Genişləndirici çən',en:'Expansion tank'},
+  'Трубы отопления':{az:'İstilik boruları',en:'Heating pipes'},
+  'Радиаторы':{az:'Radiatorlar',en:'Radiators'},
+  'Установка радиаторов':{az:'Radiator quraşdırılması',en:'Radiator installation'},
+  'Кронштейны':{az:'Kronşteynlər',en:'Brackets'},
+  'Стяжка пола':{az:'Döşəmə hamarlanması',en:'Floor screed'},
+  'Заливка стяжки':{az:'Stяжка tökmə',en:'Screed pouring'},
+  'Маяки':{az:'Mayaklar',en:'Screeding rails'},
+  'Штукатурка':{az:'Divar suvağı',en:'Wall plastering'},
+  'Штукатурка стен':{az:'Divar suvağı',en:'Wall plastering'},
+  'Штукатурная смесь':{az:'Suvaq qarışığı',en:'Plaster mix'},
+  'Грунтовка':{az:'Astar',en:'Primer'},
+  'Плитка':{az:'Kafel',en:'Tiling'},
+  'Укладка плитки':{az:'Kafel döşənməsi',en:'Tile laying'},
+  'Клей плиточный':{az:'Kafel yapışdırıcısı',en:'Tile adhesive'},
+  'Затирка':{az:'Birləşdirici',en:'Grout'},
+  'Покраска':{az:'Rəngləmə',en:'Painting'},
+  'Покраска стен':{az:'Divar rəngləməsi',en:'Wall painting'},
+  'Краска':{az:'Boya',en:'Paint'},
+  'Валики и кисти':{az:'Val və fırçalar',en:'Rollers & brushes'},
+  'Котлован':{az:'Qazmaq',en:'Excavation pit'},
+  'Чаша бассейна':{az:'Hovuz gövdəsi',en:'Pool shell'},
+  'Бетон М350':{az:'Beton M350',en:'Concrete M350'},
+  'Гидроизоляция':{az:'Hidroizolyasiya',en:'Waterproofing'},
+  'Отделка чаши':{az:'Hovuz örtüyü',en:'Pool finish'},
+  'Укладка мозаики':{az:'Mozaika döşənməsi',en:'Mosaic laying'},
+  'Мозаика/плитка':{az:'Mozaika/kafel',en:'Mosaic/tiles'},
+  'Клей водостойкий':{az:'Su keçirməz yapışdırıcı',en:'Waterproof adhesive'},
+  'Оборудование':{az:'Avadanlıq',en:'Equipment'},
+  'Монтаж оборудования':{az:'Avadanlıq quraşdırılması',en:'Equipment installation'},
+  'Насос/фильтр':{az:'Nasos/filtr',en:'Pump/filter'},
+  'Скиммеры':{az:'Skimmerlər',en:'Skimmers'},
+  'Форсунки':{az:'Forsunkalar',en:'Jets'},
+  'Прожекторы':{az:'Proyektorlar',en:'Spotlights'},
+  'Обвязка труб':{az:'Boru bağlantısı',en:'Pipe connections'},
+  'Трубы ПВХ':{az:'PVC borular',en:'PVC pipes'},
+  'Отмостка':{az:'Ətraf döşəmə',en:'Pool surround'},
+  'Тротуарная плитка':{az:'Yol kafelı',en:'Paving tiles'},
+};
+function tr(key){if(!key)return'';const d=TPL_TR[key];if(!d)return key;return d[lang]||d.en||key;}
+
 const BUILTIN_TEMPLATES=[
   {id:'f',name:'Фундамент',icon:'⬛',color:'#C9AA7C',positions:[
     {name:'Земляные работы',works:[{name:'Копка котлована'},{name:'Вывоз грунта'}],mats:[]},
@@ -381,20 +493,20 @@ const BUILTIN_TEMPLATES=[
 const TPLS_KEY='isapp_tpls';
 function loadMyTemplates(){try{return JSON.parse(localStorage.getItem(TPLS_KEY))||[];}catch{return[];}}
 function saveMyTemplates(t){localStorage.setItem(TPLS_KEY,JSON.stringify(t));}
-function tplName(tpl){return tpl.name||'';}
+function tplName(tpl){return tr(tpl.name)||tpl.name||'';}
 function applyTemplate(tpl){
   const positions=(tpl.positions||[]).map(p=>({
-    id:newId(),name:p.name||'',status:'idle',
-    works:(p.works||[]).map(w=>({id:newId(),name:w.name||'',contractAmount:0,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false})),
-    mats:(p.mats||[]).map(m=>({id:newId(),name:m.name||'',qty:1,unit:m.unit||'шт',price:0,note:''}))
+    id:newId(),name:tr(p.name)||p.name||'',status:'idle',
+    works:(p.works||[]).map(w=>({id:newId(),name:tr(w.name)||w.name||'',contractAmount:0,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false})),
+    mats:(p.mats||[]).map(m=>({id:newId(),name:tr(m.name)||m.name||'',qty:1,unit:m.unit||'шт',price:0,note:''}))
   }));
   const sid=newId();
-  updateStages(ss=>[...ss,{id:sid,name:tpl.name,icon:tpl.icon||'🏗',color:tpl.color||'#7BB8CC',status:'idle',positions}]);
+  updateStages(ss=>[...ss,{id:sid,name:tplName(tpl),icon:tpl.icon||'🏗',color:tpl.color||'#7BB8CC',status:'idle',positions}]);
   closeModal();activeStageId=sid;
   document.getElementById('pageDash').classList.add('page-hidden-left');
   document.getElementById('pageDetail').classList.remove('page-hidden-right');
   renderDetail();
-  showToast(lang==='ru'?'Этап создан из шаблона':'Stage created');
+  showToast(lang==='ru'?'Этап создан из шаблона':lang==='az'?'Şablondan yaradıldı':'Stage created from template');
 }
 function saveAsTemplate(){
   const s=stages().find(st=>st.id===activeStageId);if(!s)return;
