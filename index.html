@@ -130,6 +130,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
+.tpl-chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none;white-space:nowrap}
+.tpl-chip:active{background:rgba(255,255,255,.08)}
 .btn{cursor:pointer;border:none;border-radius:12px;font-family:'Mulish',sans-serif;font-weight:600;font-size:14px;padding:12px 16px;transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
 .btn:active{transform:scale(.96)}
 .btn-primary{background:var(--gold);color:#0D0F14;width:100%}
@@ -328,6 +330,81 @@ const totalBudget=()=>curObj().totalBudget||0;
 const OBJ_ICONS=['🏠','🏡','🏗','🏢','🏬','🏭','🌳','🌿','🏊','🔑','⬛','🧱'];
 const ICONS=['🏠','🏗','⬛','🪟','⚙️','🎨','🌿','🧱','🔧','💡','🚿','🛠','🏡','🌲','🪣','🔑','🏊','🌳'];
 const COLORS=['#C9AA7C','#7BB8CC','#CC7B7B','#9E8ED4','#80C89A','#C8C07E','#CC9B7B','#7BC4CC','#B87BB8','#7BA8CC'];
+
+const BUILTIN_TEMPLATES=[
+  {id:'f',name:'Фундамент',icon:'⬛',color:'#C9AA7C',positions:[
+    {name:'Земляные работы',works:[{name:'Копка котлована'},{name:'Вывоз грунта'}],mats:[]},
+    {name:'Опалубка',works:[{name:'Монтаж опалубки'}],mats:[{name:'Доски',unit:'шт'},{name:'Крепёж',unit:'шт'}]},
+    {name:'Армирование',works:[{name:'Вязка арматуры'}],mats:[{name:'Арматура 12мм',unit:'кг'},{name:'Проволока',unit:'кг'}]},
+    {name:'Бетонирование',works:[{name:'Заливка бетона'}],mats:[{name:'Бетон М300',unit:'м³'}]}
+  ]},
+  {id:'s',name:'Коробка дома',icon:'🏗',color:'#7BB8CC',positions:[
+    {name:'Кладка стен',works:[{name:'Каменщики'}],mats:[{name:'Кирпич/блок',unit:'шт'},{name:'Цемент',unit:'мешок'},{name:'Песок',unit:'м³'}]},
+    {name:'Перекрытие',works:[{name:'Монтаж плит'}],mats:[{name:'Плиты перекрытия',unit:'шт'}]},
+    {name:'Кровля',works:[{name:'Монтаж стропил'},{name:'Укладка кровли'}],mats:[{name:'Стропила',unit:'шт'},{name:'Кровельный материал',unit:'м²'}]}
+  ]},
+  {id:'w',name:'Окна и двери',icon:'🪟',color:'#9E8ED4',positions:[
+    {name:'Окна',works:[{name:'Установка окон'}],mats:[{name:'Окна ПВХ',unit:'шт'},{name:'Откосы',unit:'шт'}]},
+    {name:'Входная дверь',works:[{name:'Установка двери'}],mats:[{name:'Дверь входная',unit:'шт'}]},
+    {name:'Межкомнатные двери',works:[{name:'Установка дверей'}],mats:[{name:'Двери',unit:'шт'}]}
+  ]},
+  {id:'e',name:'Электрика',icon:'💡',color:'#C8C07E',positions:[
+    {name:'Разводка',works:[{name:'Прокладка кабеля'}],mats:[{name:'Кабель ВВГ 3х2.5',unit:'л'},{name:'Кабель ВВГ 3х1.5',unit:'л'},{name:'Гофра',unit:'л'}]},
+    {name:'Щиток',works:[{name:'Монтаж щитка'}],mats:[{name:'Автоматы',unit:'шт'},{name:'Щиток',unit:'шт'}]},
+    {name:'Розетки и выключатели',works:[{name:'Установка'}],mats:[{name:'Розетки',unit:'шт'},{name:'Выключатели',unit:'шт'}]}
+  ]},
+  {id:'p',name:'Водопровод',icon:'🚿',color:'#7BC4CC',positions:[
+    {name:'Холодная вода',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ХВС',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Горячая вода',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ГВС',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Канализация',works:[{name:'Монтаж'}],mats:[{name:'Трубы канализационные',unit:'л'},{name:'Фитинги',unit:'шт'}]}
+  ]},
+  {id:'h',name:'Отопление',icon:'🔧',color:'#CC9B7B',positions:[
+    {name:'Котельная',works:[{name:'Монтаж котла'}],mats:[{name:'Котёл',unit:'шт'},{name:'Расширительный бак',unit:'шт'}]},
+    {name:'Разводка',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы отопления',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Радиаторы',works:[{name:'Установка радиаторов'}],mats:[{name:'Радиаторы',unit:'шт'},{name:'Кронштейны',unit:'шт'}]}
+  ]},
+  {id:'fin',name:'Отделка',icon:'🎨',color:'#80C89A',positions:[
+    {name:'Стяжка пола',works:[{name:'Заливка стяжки'}],mats:[{name:'Цемент',unit:'мешок'},{name:'Песок',unit:'м³'},{name:'Маяки',unit:'шт'}]},
+    {name:'Штукатурка',works:[{name:'Штукатурка стен'}],mats:[{name:'Штукатурная смесь',unit:'мешок'},{name:'Грунтовка',unit:'л'}]},
+    {name:'Плитка',works:[{name:'Укладка плитки'}],mats:[{name:'Плитка',unit:'м²'},{name:'Клей плиточный',unit:'мешок'},{name:'Затирка',unit:'кг'}]},
+    {name:'Покраска',works:[{name:'Покраска стен'}],mats:[{name:'Краска',unit:'л'},{name:'Грунтовка',unit:'л'},{name:'Валики и кисти',unit:'шт'}]}
+  ]},
+  {id:'pool',name:'Бассейн',icon:'🏊',color:'#7BA8CC',positions:[
+    {name:'Котлован',works:[{name:'Копка котлована'},{name:'Вывоз грунта'}],mats:[]},
+    {name:'Чаша бассейна',works:[{name:'Армирование'},{name:'Бетонирование'}],mats:[{name:'Арматура',unit:'кг'},{name:'Бетон М350',unit:'м³'},{name:'Гидроизоляция',unit:'м²'}]},
+    {name:'Отделка чаши',works:[{name:'Укладка мозаики'}],mats:[{name:'Мозаика/плитка',unit:'м²'},{name:'Клей водостойкий',unit:'мешок'},{name:'Затирка',unit:'кг'}]},
+    {name:'Оборудование',works:[{name:'Монтаж оборудования'}],mats:[{name:'Насос/фильтр',unit:'шт'},{name:'Скиммеры',unit:'шт'},{name:'Форсунки',unit:'шт'},{name:'Прожекторы',unit:'шт'}]},
+    {name:'Обвязка труб',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ПВХ',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Отмостка',works:[{name:'Укладка плитки'}],mats:[{name:'Тротуарная плитка',unit:'м²'}]}
+  ]}
+];
+const TPLS_KEY='isapp_tpls';
+function loadMyTemplates(){try{return JSON.parse(localStorage.getItem(TPLS_KEY))||[];}catch{return[];}}
+function saveMyTemplates(t){localStorage.setItem(TPLS_KEY,JSON.stringify(t));}
+function tplName(tpl){return tpl.name||'';}
+function applyTemplate(tpl){
+  const positions=(tpl.positions||[]).map(p=>({
+    id:newId(),name:p.name||'',status:'idle',
+    works:(p.works||[]).map(w=>({id:newId(),name:w.name||'',contractAmount:0,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false})),
+    mats:(p.mats||[]).map(m=>({id:newId(),name:m.name||'',qty:1,unit:m.unit||'шт',price:0,note:''}))
+  }));
+  const sid=newId();
+  updateStages(ss=>[...ss,{id:sid,name:tpl.name,icon:tpl.icon||'🏗',color:tpl.color||'#7BB8CC',status:'idle',positions}]);
+  closeModal();activeStageId=sid;
+  document.getElementById('pageDash').classList.add('page-hidden-left');
+  document.getElementById('pageDetail').classList.remove('page-hidden-right');
+  renderDetail();
+  showToast(lang==='ru'?'Этап создан из шаблона':'Stage created');
+}
+function saveAsTemplate(){
+  const s=stages().find(st=>st.id===activeStageId);if(!s)return;
+  const myTpls=loadMyTemplates();
+  myTpls.push({id:'my_'+newId(),name:tplName(s),icon:s.icon,color:s.color,
+    positions:(s.positions||[]).map(p=>({name:p.name,works:(p.works||[]).map(w=>({name:w.name})),mats:(p.mats||[]).map(m=>({name:m.name,unit:m.unit||'шт'}))}))
+  });
+  saveMyTemplates(myTpls);
+  showToast(lang==='ru'?'Шаблон сохранён':'Template saved');
+}
 function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-pct/100);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;flex-shrink:0"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="${color}" font-family="'DM Mono',monospace" font-size="${size>50?11:9}" font-weight="700">${Math.round(pct)}%</text></svg>`;}
 // ── TOAST ──
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
@@ -564,12 +641,18 @@ function deleteStage(id){updateStages(ss=>ss.filter(s=>s.id!==id));closeModal();
 function showStageModal(existing){
   const isEdit=!!existing,data=existing||{name:'',icon:'🏠',color:'#7BB8CC'};
   window._sfd={...data};
+  const allTpls=[...BUILTIN_TEMPLATES,...loadMyTemplates()];
+  window._allTpls=allTpls;
+  const tplHtml=!isEdit?('<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+allTpls.map(function(tpl,i){return '<div data-ti="'+i+'" class="tpl-chip">'+tpl.icon+' '+tpl.name+'</div>';}).join('')+'</div></div><hr style="border:none;border-top:1px solid var(--border);margin:0 0 14px"/>'):'';
   showModal(`<div class="modal-handle"></div><div class="modal-title">${isEdit?t('editStage'):t('addStage')}</div>
+    ${tplHtml}
     <div class="form-group"><label class="form-label">${t('stageName')}</label><input type="text" id="sName" placeholder="${t('stageNamePh')}" value="${(tName(data)||data.name||'').replace(/"/g,'&quot;')}"/></div>
     <div class="form-group"><label class="form-label">${t('stageIcon')}</label><div class="icon-grid">${ICONS.map(ic=>`<div class="icon-opt ${ic===data.icon?'sel':''}" onclick="selIcon('${ic}')">${ic}</div>`).join('')}</div></div>
     <div class="form-group"><label class="form-label">${t('stageColor')}</label><div class="color-grid">${COLORS.map(c=>`<div class="color-opt ${c===data.color?'sel':''}" style="background:${c}" onclick="selColor('${c}')"></div>`).join('')}</div></div>
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5">${t('stageHint')}</p>
-    <div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveStage('${isEdit?data.id:''}')">${isEdit?t('save'):t('create')}</button></div>`);}
+    <div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveStage('${isEdit?data.id:''}')">${isEdit?t('save'):t('create')}</button></div>`);
+  document.querySelector('.modal')?.addEventListener('click',function(e){const el=e.target.closest('[data-ti]');if(el)applyTemplate(window._allTpls[+el.dataset.ti]);});
+}
 function selColor(c){window._sfd.color=c;document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',el.getAttribute('onclick')===`selColor('${c}')`))}
 function selIcon(ic){window._sfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic))}
 function saveStage(editId){
