@@ -391,6 +391,7 @@ function renderDash(){
       <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--green);margin-bottom:12px">${fmtShort(tf)}</div>
       <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;position:relative;margin-bottom:8px"><div style="position:absolute;top:0;left:0;height:100%;width:${tb>0?Math.min(tf/tb*100,100):0}%;background:var(--green);border-radius:3px;transition:width .7s ease"></div></div>
       <div style="font-size:11px;color:var(--text3)">${tb>0?Math.round(Math.min(tf/tb*100,100)):0}% ${t('pctDone')}</div>
+      ${(()=>{const totalDebt=stages().reduce((a,s)=>a+stageDebt(s),0);return totalDebt>0?`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${t('debt')}</div><div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--gold)">${fmtShort(totalDebt)}</div></div>`:'';})()}
     </div>
     <div class="section-divider"></div>
     <div class="section-title">${t('stages')}</div>
@@ -603,7 +604,7 @@ function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal
 function addPosition(stageId){
   const name=document.getElementById('newPosName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}
   updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:[...(s.positions||[]),{id:newId(),name,status:'idle',works:[],mats:[]}]}));
-  document.getElementById('newPosName').value='';renderDetail();showToast(t('posAdded'));
+  document.getElementById('newPosName').value='';renderDetail();renderDash();showToast(t('posAdded'));
 }
 
 function deletePosConfirm(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deletePos')} «${p.name}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deletePosConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deletePos(${stageId},${posId})">${t('delete')}</button></div>`);}
@@ -645,14 +646,31 @@ function addMat(stageId,posId){
   if(navigator.vibrate)navigator.vibrate(30);
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
+function autoStageStatus(stageId){
+  updateStages(ss=>ss.map(s=>{
+    if(s.id!==stageId)return s;
+    const pos=s.positions||[];
+    if(!pos.length)return s;
+    const allDone=pos.every(p=>p.status==='done');
+    const anyActive=pos.some(p=>p.status!=='idle');
+    return{...s,status:allDone?'done':anyActive?'active':'idle'};
+  }));
+}
+function cyclePosStatus(stageId,posId){
+  updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>{if(p.id!==posId)return p;const next=p.status==='idle'?'active':p.status==='active'?'done':'idle';return{...p,status:next};})}));
+  autoStageStatus(stageId);
+  if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();
+  else if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
+  renderDash();
+}
 function toggleWork(stageId,posId,workId){
   updatePos(stageId,posId,p=>{
     const works=(p.works||[]).map(w=>w.id!==workId?w:{...w,done:!w.done});
     const anyDone=works.some(w=>w.done);
     const allDone=works.length>0&&works.every(w=>w.done);
-    const status=allDone?'done':anyDone?'active':'idle';
-    return{...p,works,status};
+    return{...p,works,status:allDone?'done':anyDone?'active':'idle'};
   });
+  autoStageStatus(stageId);
   renderPos();renderDetail();renderDash();
 }
 function deleteWork(stageId,posId,workId){updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
