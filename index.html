@@ -441,7 +441,7 @@ const TPL_TR={
   'Отмостка':{az:'Ətraf döşəmə',en:'Pool surround'},
   'Тротуарная плитка':{az:'Yol kafelı',en:'Paving tiles'},
 };
-function tr(key){if(!key)return'';const d=TPL_TR[key];if(!d)return key;return d[lang]||d.en||key;}
+function tr(key){if(!key)return'';if(lang==='ru')return key;const d=TPL_TR[key];if(!d)return key;return d[lang]||key;}
 
 const BUILTIN_TEMPLATES=[
   {id:'f',name:'Фундамент',icon:'⬛',color:'#C9AA7C',positions:[
