@@ -231,6 +231,7 @@ input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
           <div class="logo-sub" id="headerSub"></div>
         </div>
         <div style="display:flex;gap:7px;flex-shrink:0">
+          <button class="btn btn-icon" onclick="showTemplateModal()" style="font-size:18px;color:var(--text2)">📋</button>
           <button class="btn btn-icon" id="btnAdd" style="font-size:22px;color:var(--gold)">＋</button>
         </div>
       </div>
@@ -335,6 +336,282 @@ const totalBudget=()=>curObj().totalBudget||0;
 const OBJ_ICONS=['🏠','🏡','🏗','🏢','🏬','🏭','🌳','🌿','🏊','🔑','⬛','🧱'];
 const ICONS=['🏠','🏗','⬛','🪟','⚙️','🎨','🌿','🧱','🔧','💡','🚿','🛠','🏡','🌲','🪣','🔑','🏊','🌳'];
 const COLORS=['#C9AA7C','#7BB8CC','#CC7B7B','#9E8ED4','#80C89A','#C8C07E','#CC9B7B','#7BC4CC','#B87BB8','#7BA8CC'];
+
+// ── BUILT-IN TEMPLATES ──
+const BUILTIN_TEMPLATES = [
+  {id:'tpl_foundation', name:{ru:'Фундамент',az:'Özül',en:'Foundation'}, icon:'⬛', color:'#C9AA7C', positions:[
+    {name:{ru:'Земляные работы',az:'Torpaq işləri',en:'Earthworks'}, works:[
+      {name:{ru:'Копка котлована',az:'Qazmaq',en:'Excavation'}},
+      {name:{ru:'Вывоз грунта',az:'Torpaq daşıma',en:'Soil removal'}}
+    ], mats:[]},
+    {name:{ru:'Опалубка',az:'Qəlib',en:'Formwork'}, works:[
+      {name:{ru:'Монтаж опалубки',az:'Qəlib qurulması',en:'Formwork installation'}}
+    ], mats:[
+      {name:{ru:'Доски',az:'Taxtalar',en:'Boards'}, unit:'шт'},
+      {name:{ru:'Крепёж',az:'Bərkitmə',en:'Fasteners'}, unit:'шт'}
+    ]},
+    {name:{ru:'Армирование',az:'Armatura',en:'Reinforcement'}, works:[
+      {name:{ru:'Вязка арматуры',az:'Armatura bağlama',en:'Rebar tying'}}
+    ], mats:[
+      {name:{ru:'Арматура 12мм',az:'Armatura 12mm',en:'Rebar 12mm'}, unit:'кг'},
+      {name:{ru:'Проволока вязальная',az:'Bağlama məftili',en:'Binding wire'}, unit:'кг'}
+    ]},
+    {name:{ru:'Бетонирование',az:'Betonlama',en:'Concreting'}, works:[
+      {name:{ru:'Заливка бетона',az:'Beton tökmə',en:'Concrete pouring'}}
+    ], mats:[
+      {name:{ru:'Бетон М300',az:'Beton M300',en:'Concrete M300'}, unit:'м³'}
+    ]}
+  ]},
+  {id:'tpl_shell', name:{ru:'Коробка дома',az:'Ev korpusu',en:'House shell'}, icon:'🏗', color:'#7BB8CC', positions:[
+    {name:{ru:'Кладка стен',az:'Divar hörməsi',en:'Wall masonry'}, works:[
+      {name:{ru:'Каменщики',az:'Hörücülər',en:'Bricklayers'}}
+    ], mats:[
+      {name:{ru:'Кирпич/блок',az:'Kərpic/blok',en:'Brick/block'}, unit:'шт'},
+      {name:{ru:'Цемент',az:'Sement',en:'Cement'}, unit:'мешок'},
+      {name:{ru:'Песок',az:'Qum',en:'Sand'}, unit:'м³'}
+    ]},
+    {name:{ru:'Перекрытие',az:'Döşəmə',en:'Floor slab'}, works:[
+      {name:{ru:'Монтаж плит',az:'Plitələrin quraşdırılması',en:'Slab installation'}}
+    ], mats:[
+      {name:{ru:'Плиты перекрытия',az:'Döşəmə plitələri',en:'Floor slabs'}, unit:'шт'}
+    ]},
+    {name:{ru:'Кровля',az:'Dam',en:'Roof'}, works:[
+      {name:{ru:'Монтаж стропил',az:'Çərçivə quraşdırılması',en:'Rafter installation'}},
+      {name:{ru:'Укладка кровли',az:'Dam örtüyü',en:'Roofing'}}
+    ], mats:[
+      {name:{ru:'Стропила',az:'Çərçivə taxtaları',en:'Rafters'}, unit:'шт'},
+      {name:{ru:'Кровельный материал',az:'Dam örtüyü materialı',en:'Roofing material'}, unit:'м²'}
+    ]}
+  ]},
+  {id:'tpl_windows', name:{ru:'Окна и двери',az:'Pəncərə və qapılar',en:'Windows & doors'}, icon:'🪟', color:'#9E8ED4', positions:[
+    {name:{ru:'Окна',az:'Pəncərələr',en:'Windows'}, works:[
+      {name:{ru:'Установка окон',az:'Pəncərə quraşdırılması',en:'Window installation'}}
+    ], mats:[
+      {name:{ru:'Окна ПВХ',az:'PVC pəncərələr',en:'PVC windows'}, unit:'шт'},
+      {name:{ru:'Откосы',az:'Yan tərəflər',en:'Window reveals'}, unit:'шт'}
+    ]},
+    {name:{ru:'Входная дверь',az:'Giriş qapısı',en:'Front door'}, works:[
+      {name:{ru:'Установка двери',az:'Qapı quraşdırılması',en:'Door installation'}}
+    ], mats:[
+      {name:{ru:'Дверь входная',az:'Giriş qapısı',en:'Front door'}, unit:'шт'}
+    ]},
+    {name:{ru:'Межкомнатные двери',az:'Otaq qapıları',en:'Interior doors'}, works:[
+      {name:{ru:'Установка дверей',az:'Qapı quraşdırılması',en:'Door installation'}}
+    ], mats:[
+      {name:{ru:'Двери межкомнатные',az:'Otaq qapıları',en:'Interior doors'}, unit:'шт'}
+    ]}
+  ]},
+  {id:'tpl_electric', name:{ru:'Электрика',az:'Elektrik',en:'Electrical'}, icon:'💡', color:'#C8C07E', positions:[
+    {name:{ru:'Разводка',az:'Elektrik xətləri',en:'Wiring'}, works:[
+      {name:{ru:'Прокладка кабеля',az:'Kabel çəkilməsi',en:'Cable laying'}}
+    ], mats:[
+      {name:{ru:'Кабель ВВГ 3х2.5',az:'Kabel VVG 3x2.5',en:'Cable VVG 3x2.5'}, unit:'л'},
+      {name:{ru:'Кабель ВВГ 3х1.5',az:'Kabel VVG 3x1.5',en:'Cable VVG 3x1.5'}, unit:'л'},
+      {name:{ru:'Гофра',az:'Qoruyucu boru',en:'Conduit'}, unit:'л'}
+    ]},
+    {name:{ru:'Щиток',az:'Elektrik paneli',en:'Distribution board'}, works:[
+      {name:{ru:'Монтаж щитка',az:'Panel quraşdırılması',en:'Board installation'}}
+    ], mats:[
+      {name:{ru:'Автоматы',az:'Avtomatlar',en:'Circuit breakers'}, unit:'шт'},
+      {name:{ru:'Щиток',az:'Panel',en:'Distribution board'}, unit:'шт'}
+    ]},
+    {name:{ru:'Розетки и выключатели',az:'Rozetkalar',en:'Sockets & switches'}, works:[
+      {name:{ru:'Установка',az:'Quraşdırılma',en:'Installation'}}
+    ], mats:[
+      {name:{ru:'Розетки',az:'Rozetkalar',en:'Sockets'}, unit:'шт'},
+      {name:{ru:'Выключатели',az:'Açarlar',en:'Switches'}, unit:'шт'}
+    ]}
+  ]},
+  {id:'tpl_plumbing', name:{ru:'Водопровод',az:'Su kəməri',en:'Plumbing'}, icon:'🚿', color:'#7BC4CC', positions:[
+    {name:{ru:'Холодная вода',az:'Soyuq su',en:'Cold water'}, works:[
+      {name:{ru:'Монтаж труб',az:'Boru çəkilməsi',en:'Pipe installation'}}
+    ], mats:[
+      {name:{ru:'Трубы ХВС',az:'Soyuq su boruları',en:'Cold water pipes'}, unit:'л'},
+      {name:{ru:'Фитинги',az:'Fitinqlər',en:'Fittings'}, unit:'шт'}
+    ]},
+    {name:{ru:'Горячая вода',az:'İsti su',en:'Hot water'}, works:[
+      {name:{ru:'Монтаж труб',az:'Boru çəkilməsi',en:'Pipe installation'}}
+    ], mats:[
+      {name:{ru:'Трубы ГВС',az:'İsti su boruları',en:'Hot water pipes'}, unit:'л'},
+      {name:{ru:'Фитинги',az:'Fitinqlər',en:'Fittings'}, unit:'шт'}
+    ]},
+    {name:{ru:'Канализация',az:'Kanalizasiya',en:'Sewage'}, works:[
+      {name:{ru:'Монтаж канализации',az:'Kanalizasiya quraşdırılması',en:'Sewage installation'}}
+    ], mats:[
+      {name:{ru:'Трубы канализационные',az:'Kanalizasiya boruları',en:'Sewer pipes'}, unit:'л'},
+      {name:{ru:'Фитинги канализационные',az:'Fitinqlər',en:'Fittings'}, unit:'шт'}
+    ]}
+  ]},
+  {id:'tpl_heating', name:{ru:'Отопление',az:'İstilik',en:'Heating'}, icon:'🔧', color:'#CC9B7B', positions:[
+    {name:{ru:'Котельная',az:'Qazan otağı',en:'Boiler room'}, works:[
+      {name:{ru:'Монтаж котла',az:'Qazan quraşdırılması',en:'Boiler installation'}}
+    ], mats:[
+      {name:{ru:'Котёл',az:'Qazan',en:'Boiler'}, unit:'шт'},
+      {name:{ru:'Расширительный бак',az:'Genişləndirici çən',en:'Expansion tank'}, unit:'шт'}
+    ]},
+    {name:{ru:'Разводка отопления',az:'İstilik xətləri',en:'Heating pipes'}, works:[
+      {name:{ru:'Монтаж труб',az:'Boru çəkilməsi',en:'Pipe installation'}}
+    ], mats:[
+      {name:{ru:'Трубы отопления',az:'İstilik boruları',en:'Heating pipes'}, unit:'л'},
+      {name:{ru:'Фитинги',az:'Fitinqlər',en:'Fittings'}, unit:'шт'}
+    ]},
+    {name:{ru:'Радиаторы',az:'Radiatorlar',en:'Radiators'}, works:[
+      {name:{ru:'Установка радиаторов',az:'Radiator quraşdırılması',en:'Radiator installation'}}
+    ], mats:[
+      {name:{ru:'Радиаторы',az:'Radiatorlar',en:'Radiators'}, unit:'шт'},
+      {name:{ru:'Кронштейны',az:'Kronşteynlər',en:'Brackets'}, unit:'шт'}
+    ]}
+  ]},
+  {id:'tpl_finishing', name:{ru:'Отделка',az:'Bəzək işləri',en:'Finishing'}, icon:'🎨', color:'#80C89A', positions:[
+    {name:{ru:'Стяжка пола',az:'Döşəmə hamarlanması',en:'Floor screed'}, works:[
+      {name:{ru:'Заливка стяжки',az:'Stяжка tökmə',en:'Screed pouring'}}
+    ], mats:[
+      {name:{ru:'Цемент',az:'Sement',en:'Cement'}, unit:'мешок'},
+      {name:{ru:'Песок',az:'Qum',en:'Sand'}, unit:'м³'},
+      {name:{ru:'Маяки',az:'Mayaklar',en:'Screeding rails'}, unit:'шт'}
+    ]},
+    {name:{ru:'Штукатурка стен',az:'Divar suvağı',en:'Wall plastering'}, works:[
+      {name:{ru:'Штукатурка',az:'Suvaq işləri',en:'Plastering'}}
+    ], mats:[
+      {name:{ru:'Штукатурная смесь',az:'Suvaq qarışığı',en:'Plaster mix'}, unit:'мешок'},
+      {name:{ru:'Грунтовка',az:'Astar',en:'Primer'}, unit:'л'}
+    ]},
+    {name:{ru:'Плитка',az:'Kafel',en:'Tiling'}, works:[
+      {name:{ru:'Укладка плитки',az:'Kafel döşənməsi',en:'Tile laying'}}
+    ], mats:[
+      {name:{ru:'Плитка',az:'Kafel',en:'Tiles'}, unit:'м²'},
+      {name:{ru:'Клей плиточный',az:'Kafel yapışdırıcısı',en:'Tile adhesive'}, unit:'мешок'},
+      {name:{ru:'Затирка',az:'Birləşdirici',en:'Grout'}, unit:'кг'}
+    ]},
+    {name:{ru:'Покраска',az:'Rəngləmə',en:'Painting'}, works:[
+      {name:{ru:'Покраска стен',az:'Divar rəngləməsi',en:'Wall painting'}}
+    ], mats:[
+      {name:{ru:'Краска',az:'Boya',en:'Paint'}, unit:'л'},
+      {name:{ru:'Грунтовка',az:'Astar',en:'Primer'}, unit:'л'},
+      {name:{ru:'Валики и кисти',az:'Val və fırçalar',en:'Rollers & brushes'}, unit:'шт'}
+    ]}
+  ]},
+  {id:'tpl_pool', name:{ru:'Бассейн',az:'Hovuz',en:'Swimming pool'}, icon:'🏊', color:'#7BA8CC', positions:[
+    {name:{ru:'Котлован',az:'Qazmaq',en:'Excavation'}, works:[
+      {name:{ru:'Копка котлована',az:'Qazmaq',en:'Excavation'}},
+      {name:{ru:'Вывоз грунта',az:'Torpaq daşıma',en:'Soil removal'}}
+    ], mats:[]},
+    {name:{ru:'Чаша бассейна',az:'Hovuz gövdəsi',en:'Pool shell'}, works:[
+      {name:{ru:'Армирование чаши',az:'Armatura',en:'Rebar work'}},
+      {name:{ru:'Бетонирование',az:'Betonlama',en:'Concreting'}}
+    ], mats:[
+      {name:{ru:'Арматура',az:'Armatura',en:'Rebar'}, unit:'кг'},
+      {name:{ru:'Бетон М350',az:'Beton M350',en:'Concrete M350'}, unit:'м³'},
+      {name:{ru:'Гидроизоляция',az:'Hidroizolyasiya',en:'Waterproofing'}, unit:'м²'}
+    ]},
+    {name:{ru:'Отделка чаши',az:'Hovuz örtüyü',en:'Pool finish'}, works:[
+      {name:{ru:'Укладка мозаики/плитки',az:'Mozaika döşənməsi',en:'Mosaic/tile laying'}}
+    ], mats:[
+      {name:{ru:'Мозаика/плитка',az:'Mozaika/kafel',en:'Mosaic/tiles'}, unit:'м²'},
+      {name:{ru:'Клей водостойкий',az:'Su keçirməz yapışdırıcı',en:'Waterproof adhesive'}, unit:'мешок'},
+      {name:{ru:'Затирка',az:'Birləşdirici',en:'Grout'}, unit:'кг'}
+    ]},
+    {name:{ru:'Оборудование',az:'Avadanlıq',en:'Equipment'}, works:[
+      {name:{ru:'Монтаж оборудования',az:'Avadanlıq quraşdırılması',en:'Equipment installation'}}
+    ], mats:[
+      {name:{ru:'Насос/фильтр',az:'Nasos/filtr',en:'Pump/filter'}, unit:'шт'},
+      {name:{ru:'Скиммеры',az:'Skimmerlər',en:'Skimmers'}, unit:'шт'},
+      {name:{ru:'Форсунки',az:'Forsunkalar',en:'Jets'}, unit:'шт'},
+      {name:{ru:'Прожекторы',az:'Proyektorlar',en:'Spotlights'}, unit:'шт'}
+    ]},
+    {name:{ru:'Обвязка труб',az:'Boru bağlantısı',en:'Pipe connections'}, works:[
+      {name:{ru:'Монтаж труб',az:'Boru çəkilməsi',en:'Pipe installation'}}
+    ], mats:[
+      {name:{ru:'Трубы ПВХ',az:'PVC borular',en:'PVC pipes'}, unit:'л'},
+      {name:{ru:'Фитинги',az:'Fitinqlər',en:'Fittings'}, unit:'шт'}
+    ]},
+    {name:{ru:'Отмостка вокруг',az:'Ətraf döşəmə',en:'Pool surround'}, works:[
+      {name:{ru:'Укладка плитки',en:'Tile laying',az:'Kafel döşənməsi'}}
+    ], mats:[
+      {name:{ru:'Тротуарная плитка',az:'Yol kafelı',en:'Paving tiles'}, unit:'м²'}
+    ]}
+  ]}
+];
+
+const TPLS_KEY='isapp_tpls';
+function loadMyTemplates(){try{return JSON.parse(localStorage.getItem(TPLS_KEY))||[];}catch{return[];}}
+function saveMyTemplates(tpls){localStorage.setItem(TPLS_KEY,JSON.stringify(tpls));}
+function tplName(tpl){return tpl.name?.(lang)||tpl.name?.ru||tpl.name||'';}
+
+function applyTemplate(tpl){
+  const stageId=newId();
+  const positions=(tpl.positions||[]).map(p=>({
+    id:newId(),
+    name:p.name?.[lang]||p.name?.ru||p.name||'',
+    status:'idle',
+    works:(p.works||[]).map(w=>({id:newId(),name:w.name?.[lang]||w.name?.ru||w.name||'',contractAmount:0,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false})),
+    mats:(p.mats||[]).map(m=>({id:newId(),name:m.name?.[lang]||m.name?.ru||m.name||'',qty:1,unit:m.unit||'шт',price:0,note:''}))
+  }));
+  const newStage={id:stageId,name:tplName(tpl),icon:tpl.icon||'🏗',color:tpl.color||'#7BB8CC',status:'idle',positions};
+  updateStages(ss=>[...ss,newStage]);
+  closeModal();
+  activeStageId=stageId;
+  document.getElementById('pageDash').classList.add('page-hidden-left');
+  document.getElementById('pageDetail').classList.remove('page-hidden-right');
+  renderDetail();
+  showToast((lang==='ru'?'Этап создан из шаблона':lang==='az'?'Şablondan yaradıldı':'Stage created from template'));
+}
+
+function saveAsTemplate(){
+  const s=stages().find(st=>st.id===activeStageId);if(!s)return;
+  const myTpls=loadMyTemplates();
+  const tpl={
+    id:'my_'+newId(),
+    name:{ru:tplName(s),az:tplName(s),en:tplName(s)},
+    icon:s.icon,color:s.color,
+    positions:(s.positions||[]).map(p=>({
+      name:{ru:p.name,az:p.name,en:p.name},
+      works:(p.works||[]).map(w=>({name:{ru:w.name,az:w.name,en:w.name}})),
+      mats:(p.mats||[]).map(m=>({name:{ru:m.name,az:m.name,en:m.name},unit:m.unit||'шт'}))
+    }))
+  };
+  myTpls.push(tpl);
+  saveMyTemplates(myTpls);
+  showToast(lang==='ru'?'Шаблон сохранён':lang==='az'?'Şablon saxlanıldı':'Template saved');
+}
+
+function showTemplateModal(){
+  const myTpls=loadMyTemplates();
+  const builtinLabel=lang==='ru'?'Встроенные шаблоны':lang==='az'?'Daxili şablonlar':'Built-in templates';
+  const myLabel=lang==='ru'?'Мои шаблоны':lang==='az'?'Mənim şablonlarım':'My templates';
+  const noMyLabel=lang==='ru'?'Нет сохранённых шаблонов':lang==='az'?'Şablon yoxdur':'No saved templates';
+  showModal(`<div class="modal-handle"></div>
+    <div class="modal-title">📋 ${lang==='ru'?'Шаблоны':lang==='az'?'Şablonlar':'Templates'}</div>
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">${builtinLabel}</div>
+    ${BUILTIN_TEMPLATES.map(tpl=>`
+      <div onclick="applyTemplate(${JSON.stringify(tpl).replace(/"/g,'&quot;')})" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;cursor:pointer;background:var(--bg3);-webkit-user-select:none;user-select:none">
+        <div style="width:36px;height:36px;border-radius:9px;background:${tpl.color}22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${tpl.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${tplName(tpl)}</div>
+          <div style="font-size:11px;color:var(--text3)">${tpl.positions.length} ${lang==='ru'?'позиций':lang==='az'?'mövqe':'positions'}</div>
+        </div>
+        <div style="color:var(--text3);font-size:18px">›</div>
+      </div>`).join('')}
+    ${myTpls.length>0?`
+    <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin:12px 0 8px">${myLabel}</div>
+    ${myTpls.map(tpl=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-bottom:6px;background:var(--bg3)">
+        <div style="width:36px;height:36px;border-radius:9px;background:${tpl.color}22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${tpl.icon}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" onclick="applyTemplate(${JSON.stringify(tpl).replace(/"/g,'&quot;')})">
+          <div style="font-size:13px;font-weight:600">${tplName(tpl)}</div>
+          <div style="font-size:11px;color:var(--text3)">${tpl.positions.length} ${lang==='ru'?'позиций':lang==='az'?'mövqe':'positions'}</div>
+        </div>
+        <button onclick="deleteMyTemplate('${tpl.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:4px">×</button>
+      </div>`).join('')}`:''}
+    <div style="height:4px"></div>`);
+}
+
+function deleteMyTemplate(id){
+  const myTpls=loadMyTemplates().filter(t=>t.id!==id);
+  saveMyTemplates(myTpls);
+  showTemplateModal();
+  showToast(lang==='ru'?'Шаблон удалён':lang==='az'?'Şablon silindi':'Template deleted');
+}
 function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-pct/100);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;flex-shrink:0"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="${color}" font-family="'DM Mono',monospace" font-size="${size>50?11:9}" font-weight="700">${Math.round(pct)}%</text></svg>`;}
 // ── TOAST ──
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
@@ -478,7 +755,10 @@ function renderDetail(){
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
       <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
     </div>
-    <button class="btn btn-danger btn-sm" onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px">${t('deleteStage')}</button>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn btn-secondary btn-sm" style="flex:1" onclick="saveAsTemplate()">💾 ${lang==='ru'?'Сохранить шаблон':lang==='az'?'Şablon saxla':'Save template'}</button>
+      <button class="btn btn-danger btn-sm" style="flex:1" onclick="confirmDeleteStage(${s.id})">${t('deleteStage')}</button>
+    </div>
     <div style="height:8px"></div>`;
 }
 // ── POS PAGE (Works & Mats inside position) ──
