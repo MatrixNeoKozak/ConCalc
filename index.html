@@ -444,7 +444,7 @@ function renderDetail(){
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <span class="status-pill ${sp}" onclick="event.stopPropagation();cyclePosStatus(${s.id},${p.id})">${sl}</span>
+            <span class="status-pill ${sp}">${sl}</span>
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
             <button onclick="event.stopPropagation();deletePosConfirm(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 4px;line-height:1">×</button>
           </div>
@@ -477,7 +477,7 @@ function renderPos(){
     <div style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
         <div class="detail-hero-name" style="flex:1">${p.name}</div>
-        <button class="status-pill ${sp}" onclick="cyclePosStatus(${s.id},${p.id})">${sl}</button>
+        <span class="status-pill ${sp}">${sl}</span>
       </div>
       <div class="detail-hero-sub">${fmt(pf)} ${t('factLabel')} · ${t('smetaLabel')}: ${fmt(ps)}</div>
     </div>
@@ -586,12 +586,7 @@ function addPosition(stageId){
   updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:[...(s.positions||[]),{id:newId(),name,status:'idle',works:[],mats:[]}]}));
   document.getElementById('newPosName').value='';renderDetail();showToast(t('posAdded'));
 }
-function cyclePosStatus(stageId,posId){
-  updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>{if(p.id!==posId)return p;const next=p.status==='idle'?'active':p.status==='active'?'done':'idle';return{...p,status:next};})}));
-  if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();
-  else if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
-  renderDash();
-}
+
 function deletePosConfirm(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deletePos')} «${p.name}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deletePosConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deletePos(${stageId},${posId})">${t('delete')}</button></div>`);}
 function deletePos(stageId,posId){updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).filter(p=>p.id!==posId)}));closeModal();renderDetail();showToast(t('posDeleted'));}
 function editPosPrompt(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editPos')}</div><div class="form-group"><label class="form-label">${t('posName')}</label><input type="text" id="epName" value="${p.name.replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="closeThenDeletePos(${stageId},${posId})">${t('deletePos')}</button><button class="btn btn-primary" style="flex:1" onclick="savePosEdit(${stageId},${posId})">${t('save')}</button></div>`);}
@@ -631,7 +626,16 @@ function addMat(stageId,posId){
   if(navigator.vibrate)navigator.vibrate(30);
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
-function toggleWork(stageId,posId,workId){updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,done:!w.done})}));renderPos();renderDetail();renderDash();}
+function toggleWork(stageId,posId,workId){
+  updatePos(stageId,posId,p=>{
+    const works=(p.works||[]).map(w=>w.id!==workId?w:{...w,done:!w.done});
+    const anyDone=works.some(w=>w.done);
+    const allDone=works.length>0&&works.every(w=>w.done);
+    const status=allDone?'done':anyDone?'active':'idle';
+    return{...p,works,status};
+  });
+  renderPos();renderDetail();renderDash();
+}
 function deleteWork(stageId,posId,workId){updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
 function deleteMat(stageId,posId,matId){updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).filter(m=>m.id!==matId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
 function editWorkPrompt(stageId,posId,workId){
