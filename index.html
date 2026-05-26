@@ -272,17 +272,7 @@ const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(ab
 // Work:{id,name,contractAmount,paid,contractor,phone,startDate,endDate,note,done}
 // Mat:{id,name,qty,unit,price,note}
 const STORE_KEY='isapp_v9';
-const DEFAULT_OBJECT={id:1,name:'Мой дом',icon:'🏠',totalBudget:180000,stages:[
-  {id:1,name:'Фундамент',icon:'⬛',color:'#C9AA7C',status:'idle',positions:[
-    {id:11,name:'Земляные работы',status:'idle',works:[{id:111,name:'Копка котлована',contractAmount:3500,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false}],mats:[]},
-    {id:12,name:'Опалубка',status:'idle',works:[{id:121,name:'Монтаж опалубки',contractAmount:1800,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false}],mats:[{id:122,name:'Доски 50мм',qty:100,unit:'шт',price:45,note:''}]},
-    {id:13,name:'Бетонирование',status:'idle',works:[{id:131,name:'Заливка бетона',contractAmount:5400,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false}],mats:[{id:132,name:'Бетон М300',qty:12,unit:'м³',price:5200,note:''},{id:133,name:'Арматура 12мм',qty:200,unit:'кг',price:95,note:''}]}
-  ]},
-  {id:2,name:'Коробка дома',icon:'🏗',color:'#7BB8CC',status:'idle',positions:[
-    {id:21,name:'Кладка стен',status:'idle',works:[{id:211,name:'Каменщики',contractAmount:23000,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false}],mats:[{id:212,name:'Кирпич',qty:10000,unit:'шт',price:0.8,note:''}]},
-    {id:22,name:'Перекрытие',status:'idle',works:[{id:221,name:'Монтаж плит',contractAmount:8500,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false}],mats:[]}
-  ]}
-]};
+const DEFAULT_OBJECT={id:1,name:'Мой дом',icon:'🏠',totalBudget:0,stages:[]};
 function tName(o){if(!o)return'';return o['name_'+lang]||o.name_ru||o.name||'';}
 function migrateV8toV9(old){
   const db={objects:[],activeObjectId:old.activeObjectId};
