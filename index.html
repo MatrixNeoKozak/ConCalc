@@ -865,17 +865,45 @@ function showStageModal(existing){
   const isEdit=!!existing,data=existing||{name:'',icon:'🏠',color:'#7BB8CC'};
   window._sfd={...data};
   const myTpls=loadMyTemplates();
-  const allTpls=[...BUILTIN_TEMPLATES,...myTpls];
-  window._allTpls=allTpls;
-  const tplBtns=allTpls.map((tpl,idx)=>'<div onclick="applyTemplate(window._allTpls['+idx+'])" style="display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none"><span>'+tpl.icon+'</span><span>'+tplName(tpl)+'</span></div>').join('');
-  const tplSection=!isEdit?'<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+tplBtns+'</div></div><div style="height:1px;background:var(--border);margin:4px 0 16px"></div>':'';
-  showModal(`<div class="modal-handle"></div><div class="modal-title">${isEdit?t('editStage'):t('addStage')}</div>
-    ${tplSection}
-    <div class="form-group"><label class="form-label">${t('stageName')}</label><input type="text" id="sName" placeholder="${t('stageNamePh')}" value="${(tName(data)||data.name||'').replace(/"/g,'&quot;')}"/></div>
-    <div class="form-group"><label class="form-label">${t('stageIcon')}</label><div class="icon-grid">${ICONS.map(ic=>`<div class="icon-opt ${ic===data.icon?'sel':''}" onclick="selIcon('${ic}')">${ic}</div>`).join('')}</div></div>
-    <div class="form-group"><label class="form-label">${t('stageColor')}</label><div class="color-grid">${COLORS.map(c=>`<div class="color-opt ${c===data.color?'sel':''}" style="background:${c}" onclick="selColor('${c}')"></div>`).join('')}</div></div>
-    <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5">${t('stageHint')}</p>
-    <div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveStage('${isEdit?data.id:''}')">${isEdit?t('save'):t('create')}</button></div>`);}
+  window._allTpls=[...BUILTIN_TEMPLATES,...myTpls];
+  let html='<div class="modal-handle"></div><div class="modal-title">'+(isEdit?t('editStage'):t('addStage'))+'</div>';
+  if(!isEdit){
+    html+='<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div id="tplList" style="display:flex;gap:6px;flex-wrap:wrap">';
+    window._allTpls.forEach(function(tpl,i){
+      html+='<div data-tplidx="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(255,255,255,.07);border-radius:10px;cursor:pointer;background:#1A1E27;font-size:12px;font-weight:600">'+tpl.icon+' '+tplName(tpl)+'</div>';
+    });
+    html+='</div></div><div style="height:1px;background:rgba(255,255,255,.07);margin:4px 0 16px"></div>';
+  }
+  let iconOpts='';
+  ICONS.forEach(function(ic){iconOpts+='<div class="icon-opt '+(ic===data.icon?'sel':'')+'" data-icon="'+ic+'">'+ic+'</div>';});
+  let colorOpts='';
+  COLORS.forEach(function(c){colorOpts+='<div class="color-opt '+(c===data.color?'sel':'')+'" data-color="'+c+'" style="background:'+c+'"></div>';});
+  html+='<div class="form-group"><label class="form-label">'+t('stageName')+'</label><input type="text" id="sName" placeholder="'+t('stageNamePh')+'" value="'+(tName(data)||data.name||'').replace(/"/g,'&quot;')+'"/></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('stageIcon')+'</label><div id="iconGrid" class="icon-grid">'+iconOpts+'</div></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('stageColor')+'</label><div id="colorGrid" class="color-grid">'+colorOpts+'</div></div>';
+  html+='<p style="font-size:12px;color:rgba(234,230,222,.28);margin-bottom:16px;line-height:1.5">'+t('stageHint')+'</p>';
+  html+='<div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">'+t('cancel')+'</button><button class="btn btn-primary" id="btnSaveStage">'+( isEdit?t('save'):t('create'))+'</button></div>';
+  showModal(html);
+  // Вешаем обработчики после рендера
+  setTimeout(function(){
+    document.getElementById('btnSaveStage')?.addEventListener('click',function(){saveStage(isEdit?String(data.id):'');});
+    document.getElementById('iconGrid')?.addEventListener('click',function(e){
+      const el=e.target.closest('[data-icon]');if(!el)return;
+      window._sfd.icon=el.dataset.icon;
+      document.querySelectorAll('#iconGrid .icon-opt').forEach(function(d){d.classList.toggle('sel',d.dataset.icon===el.dataset.icon);});
+    });
+    document.getElementById('colorGrid')?.addEventListener('click',function(e){
+      const el=e.target.closest('[data-color]');if(!el)return;
+      window._sfd.color=el.dataset.color;
+      document.querySelectorAll('#colorGrid .color-opt').forEach(function(d){d.classList.toggle('sel',d.dataset.color===el.dataset.color);});
+    });
+    document.getElementById('tplList')?.addEventListener('click',function(e){
+      const el=e.target.closest('[data-tplidx]');if(!el)return;
+      applyTemplate(window._allTpls[parseInt(el.dataset.tplidx)]);
+    });
+  },0);
+}
+
 function selColor(c){window._sfd.color=c;document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',el.getAttribute('onclick')===`selColor('${c}')`))}
 function selIcon(ic){window._sfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic))}
 function saveStage(editId){
