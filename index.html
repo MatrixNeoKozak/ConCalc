@@ -755,7 +755,7 @@ function showStageModal(existing){
   window._sfd={...data};
   const allTpls=[...BUILTIN_TEMPLATES,...loadMyTemplates()];
   window._allTpls=allTpls;
-  const tplHtml=!isEdit?('<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+allTpls.map(function(tpl,i){return '<div data-ti="'+i+'" class="tpl-chip">'+tpl.icon+' '+tpl.name+'</div>';}).join('')+'</div></div><hr style="border:none;border-top:1px solid var(--border);margin:0 0 14px"/>'):'';
+  const tplHtml=!isEdit?('<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+allTpls.map(function(tpl,i){return '<div data-ti="'+i+'" class="tpl-chip">'+tpl.icon+' '+tplName(tpl)+'</div>';}).join('')+'</div></div><hr style="border:none;border-top:1px solid var(--border);margin:0 0 14px"/>'):'';
   showModal(`<div class="modal-handle"></div><div class="modal-title">${isEdit?t('editStage'):t('addStage')}</div>
     ${tplHtml}
     <div class="form-group"><label class="form-label">${t('stageName')}</label><input type="text" id="sName" placeholder="${t('stageNamePh')}" value="${(tName(data)||data.name||'').replace(/"/g,'&quot;')}"/></div>
