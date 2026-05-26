@@ -763,7 +763,7 @@ function showStageModal(existing){
     <div class="form-group"><label class="form-label">${t('stageColor')}</label><div class="color-grid">${COLORS.map(c=>`<div class="color-opt ${c===data.color?'sel':''}" style="background:${c}" onclick="selColor('${c}')"></div>`).join('')}</div></div>
     <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5">${t('stageHint')}</p>
     <div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveStage('${isEdit?data.id:''}')">${isEdit?t('save'):t('create')}</button></div>`);
-  document.querySelector('.modal')?.addEventListener('click',function(e){const el=e.target.closest('[data-ti]');if(el)applyTemplate(window._allTpls[+el.dataset.ti]);});
+  setTimeout(function(){document.querySelector('.modal')?.addEventListener('click',function(e){const el=e.target.closest('[data-ti]');if(el)applyTemplate(window._allTpls[+el.dataset.ti]);});},0);
 }
 function selColor(c){window._sfd.color=c;document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',el.getAttribute('onclick')===`selColor('${c}')`))}
 function selIcon(ic){window._sfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic))}
