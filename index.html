@@ -866,10 +866,8 @@ function showStageModal(existing){
   window._sfd={...data};
   const myTpls=loadMyTemplates();
   const allTpls=[...BUILTIN_TEMPLATES,...myTpls];
-  const tplBtns=allTpls.map((tpl,idx)=>{
-    window['_tpl_'+idx]=tpl;
-    return '<div onclick="applyTemplate(window[\'_tpl_'+idx+'\'])" style="display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none"><span>'+tpl.icon+'</span><span>'+tplName(tpl)+'</span></div>';
-  }).join('');
+  window._allTpls=allTpls;
+  const tplBtns=allTpls.map((tpl,idx)=>'<div onclick="applyTemplate(window._allTpls['+idx+'])" style="display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none"><span>'+tpl.icon+'</span><span>'+tplName(tpl)+'</span></div>').join('');
   const tplSection=!isEdit?'<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+tplBtns+'</div></div><div style="height:1px;background:var(--border);margin:4px 0 16px"></div>':'';
   showModal(`<div class="modal-handle"></div><div class="modal-title">${isEdit?t('editStage'):t('addStage')}</div>
     ${tplSection}
