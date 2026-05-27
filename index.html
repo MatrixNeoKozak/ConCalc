@@ -286,6 +286,36 @@ const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(ab
 // Work:{id,name,contractAmount,paid,contractor,phone,startDate,endDate,note,done}
 // Mat:{id,name,qty,unit,price,note}
 const STORE_KEY='isapp_v9';
+const IDB_NAME='tikinti_db';
+const IDB_STORE='data';
+const IDB_KEY='main';
+
+// ── IndexedDB ──
+let _idb=null;
+function openIDB(){
+  return new Promise((resolve,reject)=>{
+    if(_idb){resolve(_idb);return;}
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=e=>{e.target.result.createObjectStore(IDB_STORE);};
+    req.onsuccess=e=>{_idb=e.target.result;resolve(_idb);};
+    req.onerror=e=>reject(e);
+  });
+}
+function idbSave(data){
+  openIDB().then(db=>{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(JSON.stringify(data),IDB_KEY);
+  }).catch(e=>console.warn('IDB save error:',e));
+  // fallback
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
+}
+function idbLoad(){
+  return openIDB().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(IDB_KEY);
+    req.onsuccess=e=>resolve(e.target.result?JSON.parse(e.target.result):null);
+    req.onerror=e=>reject(e);
+  }));
+}
 const DEFAULT_OBJECT={id:1,name:'Мой дом',icon:'🏠',totalBudget:0,stages:[]};
 function tName(o){if(!o)return'';return o['name_'+lang]||o.name_ru||o.name||'';}
 function migrateV8toV9(old){
@@ -306,16 +336,38 @@ function migrateV8toV9(old){
   });
   return db;
 }
-function loadDB(){
+function loadDBFallback(){
   try{
     const d=JSON.parse(localStorage.getItem(STORE_KEY));
     if(d&&d.objects&&(d.objects[0]?.stages?.length===0||d.objects[0]?.stages?.[0]?.positions))return d;
     const d8=JSON.parse(localStorage.getItem('isapp_v8'));
-    if(d8&&d8.objects){const m=migrateV8toV9(d8);localStorage.setItem(STORE_KEY,JSON.stringify(m));return m;}
+    if(d8&&d8.objects){const m=migrateV8toV9(d8);return m;}
   }catch(e){console.warn(e);}
   return{objects:[JSON.parse(JSON.stringify(DEFAULT_OBJECT))],activeObjectId:1};
 }
-function saveDB(){localStorage.setItem(STORE_KEY,JSON.stringify(db));}
+function loadDB(){
+  // Синхронно из localStorage пока IDB не загрузится
+  return loadDBFallback();
+}
+function initDB(){
+  // Загружаем из IDB асинхронно и обновляем если данные новее
+  idbLoad().then(idbData=>{
+    if(idbData&&idbData.objects){
+      db=idbData;
+      // Также мигрируем старые данные из localStorage в IDB если IDB был пустой
+    } else {
+      const fallback=loadDBFallback();
+      db=fallback;
+      idbSave(fallback);
+    }
+    renderDash();
+  }).catch(e=>{
+    console.warn('IDB load failed, using localStorage:',e);
+    db=loadDBFallback();
+    renderDash();
+  });
+}
+function saveDB(){idbSave(db);}
 function toggleWorkForm(){
   const body=document.getElementById('workFormBody');
   const icon=document.getElementById('workFormToggle');
@@ -1326,7 +1378,13 @@ detailPage.addEventListener('touchend',e=>{if(!dSwing2)return;const dx=e.changed
 // ── INIT ──
 document.getElementById('btnAdd').onclick=()=>showStageModal(null);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-updateDrawerLabels();renderDash();checkPin();
+updateDrawerLabels();
+// Инициализация: сначала показываем из localStorage, потом обновляем из IDB
+db=loadDB();
+renderDash();
+checkPin();
+// Асинхронно подгружаем из IndexedDB
+initDB();
 const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
