@@ -783,14 +783,14 @@ function saveStage(editId){
   else{updateStages(ss=>[...ss,{id:newId(),name,icon,color,status:'idle',positions:[]}]);showToast(t('stageAdded'));}
   closeModal();
   if(!editId){
-    // Новый этап — вернуться на дашборд
     document.getElementById('pageDetail').classList.add('page-hidden-right');
     document.getElementById('pagePos').classList.add('page-hidden-right');
     document.getElementById('pageDash').classList.remove('page-hidden-left');
+    setTimeout(()=>renderDash(),50);
   } else {
     if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
+    renderDash();
   }
-  renderDash();
 }
 function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal(s);}
 // ── POSITION ACTIONS ──
