@@ -378,21 +378,21 @@ function updateStorageBadge(){
 }
 function saveDB(){idbSave(db);}
 function toggleWorkForm(){
-  const body=document.getElementById('workFormBody');
-  const icon=document.getElementById('workFormToggle');
-  if(!body)return;
-  const open=body.style.display==='none';
-  body.style.display=open?'block':'none';
-  if(icon)icon.style.transform=open?'rotate(45deg)':'';
+  const outer=document.getElementById('workFormOuter');
+  const matOuter=document.getElementById('matFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  outer.style.display=open?'block':'none';
+  if(open&&matOuter)matOuter.style.display='none';
   if(open)setTimeout(()=>document.getElementById('newWorkName')?.focus(),50);
 }
 function toggleMatForm(){
-  const body=document.getElementById('matFormBody');
-  const icon=document.getElementById('matFormToggle');
-  if(!body)return;
-  const open=body.style.display==='none';
-  body.style.display=open?'block':'none';
-  if(icon)icon.style.transform=open?'rotate(45deg)':'';
+  const outer=document.getElementById('matFormOuter');
+  const workOuter=document.getElementById('workFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  outer.style.display=open?'block':'none';
+  if(open&&workOuter)workOuter.style.display='none';
   if(open)setTimeout(()=>document.getElementById('newMatName')?.focus(),50);
 }
 function animateNums(){
@@ -841,11 +841,13 @@ function renderPos(){
       </div>`).join('')}
     </div>`:''}
     ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px">📋</div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
-    <div class="add-form" style="border-color:rgba(123,184,204,.2)">
-      <div class="add-form-title" style="color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleWorkForm()">
-        <span>👷 ${t('addWork')}</span><span id="workFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
-      </div>
-      <div id="workFormBody" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn btn-sm" style="flex:1;background:rgba(123,184,204,.1);color:var(--blue);border:1px solid rgba(123,184,204,.3)" onclick="toggleWorkForm()">👷 ${t('addWork')}</button>
+      <button class="btn btn-sm" style="flex:1;background:rgba(201,170,124,.1);color:var(--gold);border:1px solid rgba(201,170,124,.3)" onclick="toggleMatForm()">🧱 ${t('addMat')}</button>
+    </div>
+    <div class="add-form" style="border-color:rgba(123,184,204,.2);display:none" id="workFormOuter">
+      <div class="add-form-title" style="color:var(--blue)">👷 ${t('addWork')}</div>
+      <div id="workFormBody">
       <input type="text" id="newWorkName" placeholder="${t('workName')}"/>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('contractAmount')} ₼</div><input type="number" id="newWorkContract" placeholder="0"/></div>
@@ -861,11 +863,9 @@ function renderPos(){
       <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
       </div>
     </div>
-    <div class="add-form" style="margin-top:10px;border-color:rgba(201,170,124,.2)">
-      <div class="add-form-title" style="color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleMatForm()">
-        <span>🧱 ${t('addMat')}</span><span id="matFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
-      </div>
-      <div id="matFormBody" style="display:none">
+    <div class="add-form" style="margin-top:0;border-color:rgba(201,170,124,.2);display:none" id="matFormOuter">
+      <div class="add-form-title" style="color:var(--gold)">🧱 ${t('addMat')}</div>
+      <div id="matFormBody">
       <input type="text" id="newMatName" placeholder="${t('matName')}"/>
       <div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px;margin-top:8px">
         <input type="number" id="newMatQty" placeholder="${t('qty')}" value="1"/>
