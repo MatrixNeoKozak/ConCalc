@@ -385,50 +385,38 @@ function updateStorageBadge(){
   if(el)el.textContent='💾 '+_storageSource;
 }
 function saveDB(){idbSave(db);}
-let _formAnimating=false;
 function closeForm(el,cb){
   if(!el||el.style.display==='none'){if(cb)cb();return;}
-  el.classList.remove('form-slide');
-  el.classList.add('form-slide-out');
-  setTimeout(()=>{
-    el.style.display='none';
-    el.classList.remove('form-slide-out');
-    _formAnimating=false;
-    if(cb)cb();
-  },150);
+  // Просто скрываем без анимации — анимация вызывает прыжок
+  el.style.display='none';
+  if(cb)cb();
 }
 function toggleWorkForm(){
-  if(_formAnimating)return;
   const outer=document.getElementById('workFormOuter');
   const matOuter=document.getElementById('matFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  _formAnimating=true;
   if(open){
-    closeForm(matOuter,()=>{
-      outer.style.display='block';
-      outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');
-      _formAnimating=false;
-    });
+    if(matOuter)matOuter.style.display='none';
+    outer.style.display='block';
+    outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');
   } else {
-    closeForm(outer);
+    outer.classList.add('form-slide-out');
+    setTimeout(()=>{outer.style.display='none';outer.classList.remove('form-slide-out');},150);
   }
 }
 function toggleMatForm(){
-  if(_formAnimating)return;
   const outer=document.getElementById('matFormOuter');
   const workOuter=document.getElementById('workFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  _formAnimating=true;
   if(open){
-    closeForm(workOuter,()=>{
-      outer.style.display='block';
-      outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');
-      _formAnimating=false;
-    });
+    if(workOuter)workOuter.style.display='none';
+    outer.style.display='block';
+    outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');
   } else {
-    closeForm(outer);
+    outer.classList.add('form-slide-out');
+    setTimeout(()=>{outer.style.display='none';outer.classList.remove('form-slide-out');},150);
   }
 }
 function animateNums(){
