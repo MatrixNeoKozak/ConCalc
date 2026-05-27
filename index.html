@@ -579,7 +579,7 @@ function renderDash(){
       const sm=stageSmeta(s),fc=stageFact(s),fp=sm>0?Math.min(fc/sm*100,100):0;
       const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
       const over=fc>sm&&sm>0;
-      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${.12+i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail(${s.id})"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div><div style="font-size:11px;color:var(--green);margin-left:2px">✓</div></div>`;
+      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${.12+i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail(${s.id})"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
       const sOvCount=stageOverdueCount(s);
       return`<div class="stage-card" style="animation-delay:${.12+i*.07}s;${stageHasOverdue(s)?'border-color:rgba(204,123,123,.4);':''}" onclick="goDetail(${s.id})">
         <div class="stage-card-accent" style="background:linear-gradient(90deg,${s.color},transparent)"></div>
@@ -686,7 +686,7 @@ function renderPos(){
   const wFact=works.reduce((a,w)=>a+(w.paid||0),0);
   document.getElementById('posContent').innerHTML=`
     <div class="stat-grid" style="margin-top:4px">
-      <div class="stat-box" style="border-color:rgba(123,184,204,.2)"><div class="stat-lbl" style="color:var(--blue)">👷 ${t('typeWork')}</div><div class="stat-val" style="color:var(--blue)">${fmtShort(wTotal)}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${t('paid')}: ${fmtShort(wFact)}</div></div>
+      <div class="stat-box" style="border-color:rgba(123,184,204,.2)"><div class="stat-lbl" style="color:var(--blue)">👷 ${t('typeWork')}</div><div class="stat-val" style="color:var(--blue)">${fmtShort(wTotal)}</div><div style="font-size:10px;margin-top:2px"><span style="color:var(--text3)">${t('paid')}: ${fmtShort(wFact)}</span>${posDebt(p)>0?' <span style="color:var(--red);font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>
       <div class="stat-box" style="border-color:rgba(201,170,124,.2)"><div class="stat-lbl" style="color:var(--gold)">🧱 ${t('typeMat')}</div><div class="stat-val" style="color:var(--gold)">${fmtShort(mTotal)}</div></div>
     </div>
     ${works.length>0?`<div class="section-title" style="color:var(--blue)">👷 ${t('typeWork')}</div>
