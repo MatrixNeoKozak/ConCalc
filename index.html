@@ -1108,6 +1108,7 @@ function addWork(stageId,posId){
   const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.textContent='📅 '+t('startDate');sd2.classList.remove('has-value');}
   const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.textContent='🏁 '+t('endDate');ed2.classList.remove('has-value');}
   if(navigator.vibrate)navigator.vibrate(30);
+  toggleWorkForm();
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
 function addMat(stageId,posId){
@@ -1122,6 +1123,7 @@ function addMat(stageId,posId){
   ['newMatName','newMatPrice','newMatNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const qel=document.getElementById('newMatQty');if(qel)qel.value='1';
   if(navigator.vibrate)navigator.vibrate(30);
+  toggleMatForm();
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
 function autoStageStatus(stageId){
