@@ -94,8 +94,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .scc-icon{font-size:18px;flex-shrink:0}
 .scc-name{flex:1;font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scc-sum{font-family:'DM Mono',monospace;font-size:12px;color:var(--green);flex-shrink:0}
-.detail-hero{padding:calc(var(--top) + 14px) 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
-.detail-hero-name{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin-bottom:3px}
+.detail-hero{padding:calc(var(--top) + 8px) 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.detail-hero-name{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;margin-bottom:2px}
 .detail-hero-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin-bottom:10px}
 .detail-two-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;position:relative;margin-bottom:0}
 .dtb-smeta{position:absolute;top:0;left:0;height:100%;border-radius:3px;opacity:.35;transition:width .5s}
@@ -127,9 +127,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .pos-item-cost{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);flex-shrink:0;margin-top:2px;white-space:nowrap}
 .pos-item-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px 6px;flex-shrink:0;line-height:1}
 .add-form{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px}
-.add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.add-form-title{font-size:13px;color:var(--text2);font-weight:600;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
+input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* CONTEXT MENU */
 .ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:6px;z-index:300;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:ctxIn .15s cubic-bezier(.34,1.56,.64,1)}
 @keyframes ctxIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
@@ -142,8 +143,16 @@ input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
 /* HAPTIC SCALE */
 @keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
 .num-pop{animation:numPulse .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+.form-slide{animation:slideDown .2s cubic-bezier(.4,0,.2,1)}
+.form-slide-out{animation:slideUp .15s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
 .num-pop{animation:numPulse .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-8px)}}
+.form-slide{animation:slideDown .2s cubic-bezier(.4,0,.2,1)}
+.form-slide-out{animation:slideUp .15s cubic-bezier(.4,0,.2,1) forwards}
 .tpl-chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none;white-space:nowrap}
 .tpl-chip:active{background:rgba(255,255,255,.08)}
 .btn{cursor:pointer;border:none;border-radius:12px;font-family:'Mulish',sans-serif;font-weight:600;font-size:14px;padding:12px 16px;transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
@@ -233,6 +242,7 @@ input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
     </div>
     <div class="drawer-footer">
       <div style="font-size:11px;color:var(--text3);line-height:1.6" id="drawerFooterText">💾 Данные хранятся на устройстве</div>
+      <div style="font-size:10px;color:var(--gold);margin-top:4px;font-family:'DM Mono',monospace" id="storageBadge">💾 loading...</div>
     </div>
   </div>
 
@@ -276,7 +286,8 @@ en:{appName:'Tikinti',myObjects:'My projects',objects:'MY PROJECTS',newObject:'�
 };
 let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
-function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+l.toUpperCase()));updateDrawerLabels();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
+function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+l.toUpperCase()));updateDrawerLabels();
+setupFormScroll();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
 function updateDrawerLabels(){document.getElementById('drawerSub').textContent=t('myObjects');const il=document.getElementById('importBtnLabel');if(il)il.textContent=t('importJson');document.getElementById('dlObjects').textContent=t('objects');document.getElementById('drawerBtnAdd').innerHTML=t('newObject');document.getElementById('drawerFooterText').textContent=t('dataStored');const pb=document.getElementById('drawerBtnPdf');if(pb)pb.innerHTML=t('pdfExport');const dl=document.getElementById('dlLang');if(dl)dl.textContent=lang==='en'?'LANGUAGE':lang==='az'?'DİL':'ЯЗЫК';['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+lang.toUpperCase()));}
 // ── FORMAT ──
 const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
@@ -286,6 +297,36 @@ const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(ab
 // Work:{id,name,contractAmount,paid,contractor,phone,startDate,endDate,note,done}
 // Mat:{id,name,qty,unit,price,note}
 const STORE_KEY='isapp_v9';
+const IDB_NAME='tikinti_db';
+const IDB_STORE='data';
+const IDB_KEY='main';
+
+// ── IndexedDB ──
+let _idb=null;
+function openIDB(){
+  return new Promise((resolve,reject)=>{
+    if(_idb){resolve(_idb);return;}
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=e=>{e.target.result.createObjectStore(IDB_STORE);};
+    req.onsuccess=e=>{_idb=e.target.result;resolve(_idb);};
+    req.onerror=e=>reject(e);
+  });
+}
+function idbSave(data){
+  openIDB().then(db=>{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(JSON.stringify(data),IDB_KEY);
+  }).catch(e=>console.warn('IDB save error:',e));
+  // fallback
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
+}
+function idbLoad(){
+  return openIDB().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(IDB_KEY);
+    req.onsuccess=e=>resolve(e.target.result?JSON.parse(e.target.result):null);
+    req.onerror=e=>reject(e);
+  }));
+}
 const DEFAULT_OBJECT={id:1,name:'Мой дом',icon:'🏠',totalBudget:0,stages:[]};
 function tName(o){if(!o)return'';return o['name_'+lang]||o.name_ru||o.name||'';}
 function migrateV8toV9(old){
@@ -306,33 +347,110 @@ function migrateV8toV9(old){
   });
   return db;
 }
-function loadDB(){
+function loadDBFallback(){
   try{
     const d=JSON.parse(localStorage.getItem(STORE_KEY));
     if(d&&d.objects&&(d.objects[0]?.stages?.length===0||d.objects[0]?.stages?.[0]?.positions))return d;
     const d8=JSON.parse(localStorage.getItem('isapp_v8'));
-    if(d8&&d8.objects){const m=migrateV8toV9(d8);localStorage.setItem(STORE_KEY,JSON.stringify(m));return m;}
+    if(d8&&d8.objects){const m=migrateV8toV9(d8);return m;}
   }catch(e){console.warn(e);}
   return{objects:[JSON.parse(JSON.stringify(DEFAULT_OBJECT))],activeObjectId:1};
 }
-function saveDB(){localStorage.setItem(STORE_KEY,JSON.stringify(db));}
+function loadDB(){
+  // Синхронно из localStorage пока IDB не загрузится
+  return loadDBFallback();
+}
+let _storageSource='localStorage';
+function initDB(){
+  idbLoad().then(idbData=>{
+    if(idbData&&idbData.objects){
+      db=idbData;
+      _storageSource='IndexedDB';
+    } else {
+      const fallback=loadDBFallback();
+      db=fallback;
+      _storageSource='localStorage→IDB';
+      idbSave(fallback);
+    }
+    renderDash();
+    updateStorageBadge();
+  }).catch(e=>{
+    console.warn('IDB load failed, using localStorage:',e);
+    db=loadDBFallback();
+    _storageSource='localStorage (IDB error)';
+    renderDash();
+    updateStorageBadge();
+  });
+}
+function updateStorageBadge(){
+  const el=document.getElementById('storageBadge');
+  if(el)el.textContent='💾 '+_storageSource;
+}
+function saveDB(){idbSave(db);}
+
+// Скроллим форму в видимую область когда появляется клавиатура
+function setupFormScroll(){
+  document.addEventListener('focusin', e=>{
+    const input=e.target;
+    if(!input.matches('input,textarea'))return;
+    const form=input.closest('#workFormOuter,#matFormOuter');
+    if(!form)return;
+    setTimeout(()=>{
+      form.scrollIntoView({behavior:'smooth',block:'nearest'});
+      input.scrollIntoView({behavior:'smooth',block:'center'});
+    },300);
+  });
+}
+function toggleWorkExtra(){
+  const el=document.getElementById('workExtraFields');
+  const btn=document.getElementById('workExtraBtn');
+  if(!el)return;
+  const open=el.style.display==='none';
+  el.style.display=open?'block':'none';
+  if(btn)btn.textContent=(open?'▾ ':'▸ ')+(lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More');
+}
+function fadeOutForm(el, cb){
+  if(!el||el.style.display==='none'){if(cb)cb();return;}
+  el.style.transition='opacity .2s ease';
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.style.display='none';
+    el.style.opacity='';
+    el.style.transition='';
+    if(cb)cb();
+  },200);
+}
 function toggleWorkForm(){
-  const body=document.getElementById('workFormBody');
-  const icon=document.getElementById('workFormToggle');
-  if(!body)return;
-  const open=body.style.display==='none';
-  body.style.display=open?'block':'none';
-  if(icon)icon.style.transform=open?'rotate(45deg)':'';
-  if(open)setTimeout(()=>document.getElementById('newWorkName')?.focus(),50);
+  const outer=document.getElementById('workFormOuter');
+  const matOuter=document.getElementById('matFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  if(open){
+    if(matOuter)matOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
 }
 function toggleMatForm(){
-  const body=document.getElementById('matFormBody');
-  const icon=document.getElementById('matFormToggle');
-  if(!body)return;
-  const open=body.style.display==='none';
-  body.style.display=open?'block':'none';
-  if(icon)icon.style.transform=open?'rotate(45deg)':'';
-  if(open)setTimeout(()=>document.getElementById('newMatName')?.focus(),50);
+  const outer=document.getElementById('matFormOuter');
+  const workOuter=document.getElementById('workFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  if(open){
+    if(workOuter)workOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
 }
 function animateNums(){
   // Анимируем все числа с классом stat-val на текущей странице
@@ -698,7 +816,7 @@ function renderDetail(){
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <span class="status-pill ${sp}">${sl}</span>
+
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
 
           </div>
@@ -712,7 +830,7 @@ function renderDetail(){
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
       <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
     </div>
-    <button class="btn btn-danger btn-sm" onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px">${t('deleteStage')}</button>
+    <button onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px;background:none;border:1px solid rgba(204,123,123,.2);color:rgba(204,123,123,.5);border-radius:10px;padding:8px;font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer">${t('deleteStage')}</button>
     <div style="height:8px"></div>`;
 }
 // ── POS PAGE (Works & Mats inside position) ──
@@ -780,11 +898,17 @@ function renderPos(){
       </div>`).join('')}
     </div>`:''}
     ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px">📋</div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
-    <div class="add-form" style="border-color:rgba(123,184,204,.2)">
-      <div class="add-form-title" style="color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleWorkForm()">
-        <span>👷 ${t('addWork')}</span><span id="workFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
-      </div>
-      <div id="workFormBody" style="display:none">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button style="flex:1;background:none;border:1px solid rgba(123,184,204,.25);color:var(--blue);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleWorkForm()">
+        <span style="font-size:16px">👷</span> ${lang==='ru'?'Работа':lang==='az'?'İş':'Labour'}
+      </button>
+      <button style="flex:1;background:none;border:1px solid rgba(201,170,124,.25);color:var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleMatForm()">
+        <span style="font-size:16px">🧱</span> ${lang==='ru'?'Материал':lang==='az'?'Material':'Material'}
+      </button>
+    </div>
+    <div class="add-form" style="border-color:rgba(123,184,204,.2);display:none" id="workFormOuter">
+      <div class="add-form-title" style="color:var(--blue)">${t('addWork')}</div>
+      <div id="workFormBody">
       <input type="text" id="newWorkName" placeholder="${t('workName')}"/>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('contractAmount')} ₼</div><input type="number" id="newWorkContract" placeholder="0"/></div>
@@ -792,19 +916,20 @@ function renderPos(){
       </div>
       <input type="text" id="newWorkContractor" placeholder="👤 ${t('contractorPh')}" style="margin-top:8px"/>
       <input type="text" id="newWorkPhone" placeholder="📞 ${t('phonePh')}" style="margin-top:8px"/>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
-        <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+      <div id="workExtraFields" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
+          <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+        </div>
+        <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       </div>
-      <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
+      <button onclick="toggleWorkExtra()" id="workExtraBtn" style="background:none;border:none;color:var(--text3);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:6px 0;text-align:left">▸ ${lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More'}</button>
       <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
       </div>
     </div>
-    <div class="add-form" style="margin-top:10px;border-color:rgba(201,170,124,.2)">
-      <div class="add-form-title" style="color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleMatForm()">
-        <span>🧱 ${t('addMat')}</span><span id="matFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
-      </div>
-      <div id="matFormBody" style="display:none">
+    <div class="add-form" style="margin-top:0;border-color:rgba(201,170,124,.2);display:none" id="matFormOuter">
+      <div class="add-form-title" style="color:var(--gold)">${t('addMat')}</div>
+      <div id="matFormBody">
       <input type="text" id="newMatName" placeholder="${t('matName')}"/>
       <div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px;margin-top:8px">
         <input type="number" id="newMatQty" placeholder="${t('qty')}" value="1"/>
@@ -1035,6 +1160,7 @@ function addWork(stageId,posId){
   const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.textContent='📅 '+t('startDate');sd2.classList.remove('has-value');}
   const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.textContent='🏁 '+t('endDate');ed2.classList.remove('has-value');}
   if(navigator.vibrate)navigator.vibrate(30);
+  toggleWorkForm();
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
 function addMat(stageId,posId){
@@ -1049,6 +1175,7 @@ function addMat(stageId,posId){
   ['newMatName','newMatPrice','newMatNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const qel=document.getElementById('newMatQty');if(qel)qel.value='1';
   if(navigator.vibrate)navigator.vibrate(30);
+  toggleMatForm();
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
 function autoStageStatus(stageId){
@@ -1326,7 +1453,13 @@ detailPage.addEventListener('touchend',e=>{if(!dSwing2)return;const dx=e.changed
 // ── INIT ──
 document.getElementById('btnAdd').onclick=()=>showStageModal(null);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-updateDrawerLabels();renderDash();checkPin();
+updateDrawerLabels();
+// Инициализация: сначала показываем из localStorage, потом обновляем из IDB
+db=loadDB();
+renderDash();
+checkPin();
+// Асинхронно подгружаем из IndexedDB
+initDB();
 const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
