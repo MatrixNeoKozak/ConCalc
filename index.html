@@ -256,9 +256,9 @@ const drawerEl=document.getElementById('drawer');
 const backdropEl=document.getElementById('drawerBackdrop');
 // ── I18N ──
 const LANGS={
-az:{appName:'Tikinti',myObjects:'Mənim obyektlərim',objects:'OBYEKTLƏRİM',newObject:'＋ Yeni obyekt',pdfExport:'📄 PDF export',dataStored:'💾 Məlumatlar bu cihazda saxlanılır',totalBudget:'Ümumi büdcə',budgetNotSet:'Büdcə təyin edilməyib',budgetOver:'⚠️ Smeta büdcəni keçir',budgetLeft:'Qalıq',setBudget:'Büdcəni menyudan təyin edin ☰',smeta:'Smeta (plan)',fact:'Xərcləndi (fakt)',stages:'TİKİNTİ MƏRHƏLƏLƏRİ',factLabel:'fakt',smetaLabel:'Smeta',factShort:'Fakt',remainder:'Qalıq',budget:'Büdcə',addStage:'Yeni mərhələ',editStage:'Mərhələni redaktə et',stageName:'Ad',stageNamePh:'Məs: Fasad',stageIcon:'İkon',stageColor:'Rəng',stageHint:'💡 Mərhələ büdcəsi mövqelərin cəmindən avtomatik hesablanır.',save:'Saxla',cancel:'Ləğv et',create:'Yarat',delete:'Sil',deleteStage:'Mərhələni sil',deleteStageConfirm:'Mərhələ və bütün mövqelər silinəcək.',addPos:'Mövqe əlavə et',posName:'Mövqenin adı',posNamePh:'Məs: Qəlib',statusIdle:'Başlamadı',statusActive:'Davam edir',statusDone:'Tamamlandı',positions:'Mövqelər',posAdded:'Əlavə edildi',posDeleted:'Silindi',editPos:'Mövqeni redaktə et',deletePos:'Mövqeni sil',deletePosConfirm:'Bütün işlər və materiallar silinəcək.',addWork:'👷 İş əlavə et',addMat:'🧱 Material əlavə et',contractAmount:'Müqavilə məbləği',paid:'Ödənildi',unpaid:'Qalıq',contractor:'Podratçı',contractorPh:'Məs: İvan',phone:'Telefon',phonePh:'+994 50 000 00 00',startDate:'Başlama tarixi',endDate:'Bitmə tarixi',note:'Qeyd',notePh:'Əlavə məlumat...',qty:'Miqdar',price:'Qiymət',unit:'Ölçü',unitPcs:'əd',unitM2:'m²',unitM3:'m³',unitLm:'x.m.',unitKg:'kq',unitBag:'kisə',unitL:'l',typeWork:'İş',typeMat:'Material',stageAdded:'Mərhələ əlavə edildi',stageUpdated:'Mərhələ yeniləndi',stageDeleted:'Mərhələ silindi',objCreated:'Obyekt yaradıldı',objUpdated:'Yadda saxlanıldı',objDeleted:'Obyekt silindi',enterName:'Ad daxil edin',enterBudget:'Məbləğ daxil edin',pdfOpening:'PDF açılır...',cantDeleteLast:'Son obyekti silmək olmaz',newObj:'Yeni obyekt',editObj:'Obyekti redaktə et',objName:'Ad',objNamePh:'Bağ evi, Qaraj...',objBudget:'Ümumi büdcə (₼)',objIcon:'İkon',deleteObj:'Obyekti sil',deleteObjConfirm:'Bütün məlumatlar silinəcək.',reportTitle:'Tikinti büdcəsi hesabatı',backBtn:'Geri',shareOfSmeta:'smeta payı',pctDone:'tamamlandı',stagesTitle:'Tikinti mərhələləri',noStages:'Mərhələ yoxdur. + düyməsinə basın',importJson:'İdxal JSON',importSuccess:'Məlumatlar idxal edildi',importError:'Yanlış fayl formatı',install:'Ev ekranına əlavə et',installHint:'Safari → Paylaş → «Ev ekranına əlavə et»',installBtn:'Quraşdır',workName:'İşin adı',matName:'Materialın adı'},
-ru:{appName:'Tikinti',myObjects:'Мои объекты',objects:'МОИ ОБЪЕКТЫ',newObject:'＋ Новый объект',pdfExport:'📄 PDF экспорт',dataStored:'💾 Данные хранятся на устройстве',totalBudget:'Общий бюджет',budgetNotSet:'Бюджет не задан',budgetOver:'⚠️ Смета превышает бюджет',budgetLeft:'Остаток',setBudget:'Задайте бюджет в меню ☰',smeta:'Смета (план)',fact:'Потрачено (факт)',stages:'ЭТАПЫ СТРОИТЕЛЬСТВА',factLabel:'факт',smetaLabel:'Смета',factShort:'Факт',remainder:'Остаток',budget:'Бюджет',addStage:'Новый этап',editStage:'Редактировать этап',stageName:'Название',stageNamePh:'Например: Фасад',stageIcon:'Иконка',stageColor:'Цвет',stageHint:'💡 Бюджет этапа считается автоматически из позиций.',save:'Сохранить',cancel:'Отмена',create:'Создать',delete:'Удалить',deleteStage:'Удалить этап',deleteStageConfirm:'Этап и все позиции будут удалены.',addPos:'Добавить позицию',posName:'Название позиции',posNamePh:'Например: Опалубка',statusIdle:'Не начата',statusActive:'В процессе',statusDone:'Завершена',positions:'Позиции',posAdded:'Добавлено',posDeleted:'Удалено',editPos:'Редактировать позицию',deletePos:'Удалить позицию',deletePosConfirm:'Все работы и материалы будут удалены.',addWork:'👷 Добавить работу',addMat:'🧱 Добавить материал',contractAmount:'Сумма договора',paid:'Выплачено',unpaid:'Остаток',contractor:'Подрядчик',contractorPh:'Напр: Иван, "СтройГрупп"',phone:'Телефон',phonePh:'+7 000 000-00-00',startDate:'Дата начала',endDate:'Дата окончания',note:'Заметка',notePh:'Дополнительная информация...',qty:'Количество',price:'Цена',unit:'Ед. изм.',unitPcs:'шт',unitM2:'м²',unitM3:'м³',unitLm:'п.м.',unitKg:'кг',unitBag:'мешок',unitL:'л',typeWork:'Работа',typeMat:'Материал',stageAdded:'Этап добавлен',stageUpdated:'Этап обновлён',stageDeleted:'Этап удалён',objCreated:'Объект создан',objUpdated:'Сохранено',objDeleted:'Объект удалён',enterName:'Введите название',enterBudget:'Введите сумму',pdfOpening:'Открываю PDF...',cantDeleteLast:'Нельзя удалить единственный объект',newObj:'Новый объект',editObj:'Редактировать объект',objName:'Название',objNamePh:'Дача, Гараж, Квартира...',objBudget:'Общий бюджет (₼)',objIcon:'Иконка',deleteObj:'Удалить объект',deleteObjConfirm:'Все данные будут удалены навсегда.',reportTitle:'Отчёт о бюджете строительства',backBtn:'Назад',shareOfSmeta:'доля в смете',pctDone:'выполнено',stagesTitle:'Этапы строительства',noStages:'Нет этапов. Нажмите + чтобы добавить',importJson:'Импорт JSON',importSuccess:'Данные импортированы',importError:'Неверный формат файла',install:'Установить на рабочий стол',installHint:'Safari → Поделиться → «На экран "Домой"»',installBtn:'Установить',workName:'Название работы',matName:'Название материала'},
-en:{appName:'Tikinti',myObjects:'My projects',objects:'MY PROJECTS',newObject:'＋ New project',pdfExport:'📄 Export PDF',dataStored:'💾 Data stored on this device',totalBudget:'Total budget',budgetNotSet:'Not set',budgetOver:'⚠️ Estimate exceeds budget',budgetLeft:'Remaining',setBudget:'Set budget in menu ☰',smeta:'Estimate (plan)',fact:'Spent (actual)',stages:'CONSTRUCTION STAGES',factLabel:'actual',smetaLabel:'Estimate',factShort:'Actual',remainder:'Left',budget:'Budget',addStage:'New stage',editStage:'Edit stage',stageName:'Name',stageNamePh:'E.g.: Facade',stageIcon:'Icon',stageColor:'Color',stageHint:'💡 Stage budget is calculated automatically from positions.',save:'Save',cancel:'Cancel',create:'Create',delete:'Delete',deleteStage:'Delete stage',deleteStageConfirm:'Stage and all positions will be permanently deleted.',addPos:'Add position',posName:'Position name',posNamePh:'E.g.: Formwork',statusIdle:'Not started',statusActive:'In progress',statusDone:'Completed',positions:'Positions',posAdded:'Added',posDeleted:'Deleted',editPos:'Edit position',deletePos:'Delete position',deletePosConfirm:'All works and materials will be deleted.',addWork:'👷 Add labour',addMat:'🧱 Add material',contractAmount:'Contract amount',paid:'Paid',unpaid:'Remaining',contractor:'Contractor',contractorPh:'E.g.: John, "BuildCo"',phone:'Phone',phonePh:'+1 000-000-0000',startDate:'Start date',endDate:'End date',note:'Note',notePh:'Additional info...',qty:'Quantity',price:'Price',unit:'Unit',unitPcs:'pcs',unitM2:'m²',unitM3:'m³',unitLm:'l.m.',unitKg:'kg',unitBag:'bag',unitL:'l',typeWork:'Labour',typeMat:'Material',stageAdded:'Stage added',stageUpdated:'Stage updated',stageDeleted:'Stage deleted',objCreated:'Project created',objUpdated:'Saved',objDeleted:'Project deleted',enterName:'Enter name',enterBudget:'Enter amount',pdfOpening:'Opening PDF...',cantDeleteLast:'Cannot delete the only project',newObj:'New project',editObj:'Edit project',objName:'Name',objNamePh:'Cottage, Garage...',objBudget:'Total budget (₼)',objIcon:'Icon',deleteObj:'Delete project',deleteObjConfirm:'All data will be permanently deleted.',reportTitle:'Construction budget report',backBtn:'Back',shareOfSmeta:'share of estimate',pctDone:'completed',stagesTitle:'Construction stages',noStages:'No stages. Tap + to add',importJson:'Import JSON',importSuccess:'Data imported',importError:'Invalid file format',install:'Add to home screen',installHint:'Safari → Share → "Add to Home Screen"',installBtn:'Install',workName:'Work name',matName:'Material name'}
+az:{appName:'Tikinti',myObjects:'Mənim obyektlərim',objects:'OBYEKTLƏRİM',newObject:'＋ Yeni obyekt',pdfExport:'📄 PDF export',dataStored:'💾 Məlumatlar bu cihazda saxlanılır',totalBudget:'Ümumi büdcə',budgetNotSet:'Büdcə təyin edilməyib',budgetOver:'⚠️ Smeta büdcəni keçir',budgetLeft:'Qalıq',setBudget:'Büdcəni menyudan təyin edin ☰',smeta:'Smeta (plan)',fact:'Xərcləndi',stages:'TİKİNTİ MƏRHƏLƏLƏRİ',factLabel:'xərcləndi',smetaLabel:'Smeta',factShort:'Xərcləndi',remainder:'Qalıq',debt:'Ödəniləcək',budget:'Büdcə',addStage:'Yeni mərhələ',editStage:'Mərhələni redaktə et',stageName:'Ad',stageNamePh:'Məs: Fasad',stageIcon:'İkon',stageColor:'Rəng',stageHint:'💡 Mərhələ büdcəsi mövqelərin cəmindən avtomatik hesablanır.',save:'Saxla',cancel:'Ləğv et',create:'Yarat',delete:'Sil',deleteStage:'Mərhələni sil',deleteStageConfirm:'Mərhələ və bütün mövqelər silinəcək.',addPos:'Mövqe əlavə et',posName:'Mövqenin adı',posNamePh:'Məs: Qəlib',statusIdle:'Başlamadı',statusActive:'Davam edir',statusDone:'Tamamlandı',positions:'Mövqelər',posAdded:'Əlavə edildi',posDeleted:'Silindi',editPos:'Mövqeni redaktə et',deletePos:'Mövqeni sil',deletePosConfirm:'Bütün işlər və materiallar silinəcək.',addWork:'👷 İş əlavə et',addMat:'🧱 Material əlavə et',contractAmount:'Müqavilə məbləği',paid:'Ödənildi',unpaid:'Qalıq',contractor:'Podratçı',contractorPh:'Məs: İvan',phone:'Telefon',phonePh:'+994 50 000 00 00',startDate:'Başlama tarixi',endDate:'Bitmə tarixi',note:'Qeyd',notePh:'Əlavə məlumat...',qty:'Miqdar',price:'Qiymət',unit:'Ölçü',unitPcs:'əd',unitM2:'m²',unitM3:'m³',unitLm:'x.m.',unitKg:'kq',unitBag:'kisə',unitL:'l',typeWork:'İş',typeMat:'Material',stageAdded:'Mərhələ əlavə edildi',stageUpdated:'Mərhələ yeniləndi',stageDeleted:'Mərhələ silindi',objCreated:'Obyekt yaradıldı',objUpdated:'Yadda saxlanıldı',objDeleted:'Obyekt silindi',enterName:'Ad daxil edin',enterBudget:'Məbləğ daxil edin',pdfOpening:'PDF açılır...',cantDeleteLast:'Son obyekti silmək olmaz',newObj:'Yeni obyekt',editObj:'Obyekti redaktə et',objName:'Ad',objNamePh:'Bağ evi, Qaraj...',objBudget:'Ümumi büdcə (₼)',objIcon:'İkon',deleteObj:'Obyekti sil',deleteObjConfirm:'Bütün məlumatlar silinəcək.',reportTitle:'Tikinti büdcəsi hesabatı',backBtn:'Geri',shareOfSmeta:'smeta payı',pctDone:'tamamlandı',stagesTitle:'Tikinti mərhələləri',noStages:'Mərhələ yoxdur. + düyməsinə basın',importJson:'İdxal JSON',importSuccess:'Məlumatlar idxal edildi',importError:'Yanlış fayl formatı',install:'Ev ekranına əlavə et',installHint:'Safari → Paylaş → «Ev ekranına əlavə et»',installBtn:'Quraşdır',workName:'İşin adı',matName:'Materialın adı'},
+ru:{appName:'Tikinti',myObjects:'Мои объекты',objects:'МОИ ОБЪЕКТЫ',newObject:'＋ Новый объект',pdfExport:'📄 PDF экспорт',dataStored:'💾 Данные хранятся на устройстве',totalBudget:'Общий бюджет',budgetNotSet:'Бюджет не задан',budgetOver:'⚠️ Смета превышает бюджет',budgetLeft:'Остаток',setBudget:'Задайте бюджет в меню ☰',smeta:'Смета (план)',fact:'Потрачено',stages:'ЭТАПЫ СТРОИТЕЛЬСТВА',factLabel:'потрачено',smetaLabel:'Смета',factShort:'Потрачено',remainder:'Остаток',debt:'К выплате',budget:'Бюджет',addStage:'Новый этап',editStage:'Редактировать этап',stageName:'Название',stageNamePh:'Например: Фасад',stageIcon:'Иконка',stageColor:'Цвет',stageHint:'💡 Бюджет этапа считается автоматически из позиций.',save:'Сохранить',cancel:'Отмена',create:'Создать',delete:'Удалить',deleteStage:'Удалить этап',deleteStageConfirm:'Этап и все позиции будут удалены.',addPos:'Добавить позицию',posName:'Название позиции',posNamePh:'Например: Опалубка',statusIdle:'Не начата',statusActive:'В процессе',statusDone:'Завершена',positions:'Позиции',posAdded:'Добавлено',posDeleted:'Удалено',editPos:'Редактировать позицию',deletePos:'Удалить позицию',deletePosConfirm:'Все работы и материалы будут удалены.',addWork:'👷 Добавить работу',addMat:'🧱 Добавить материал',contractAmount:'Сумма договора',paid:'Выплачено',unpaid:'Остаток',contractor:'Подрядчик',contractorPh:'Напр: Иван, "СтройГрупп"',phone:'Телефон',phonePh:'+7 000 000-00-00',startDate:'Дата начала',endDate:'Дата окончания',note:'Заметка',notePh:'Дополнительная информация...',qty:'Количество',price:'Цена',unit:'Ед. изм.',unitPcs:'шт',unitM2:'м²',unitM3:'м³',unitLm:'п.м.',unitKg:'кг',unitBag:'мешок',unitL:'л',typeWork:'Работа',typeMat:'Материал',stageAdded:'Этап добавлен',stageUpdated:'Этап обновлён',stageDeleted:'Этап удалён',objCreated:'Объект создан',objUpdated:'Сохранено',objDeleted:'Объект удалён',enterName:'Введите название',enterBudget:'Введите сумму',pdfOpening:'Открываю PDF...',cantDeleteLast:'Нельзя удалить единственный объект',newObj:'Новый объект',editObj:'Редактировать объект',objName:'Название',objNamePh:'Дача, Гараж, Квартира...',objBudget:'Общий бюджет (₼)',objIcon:'Иконка',deleteObj:'Удалить объект',deleteObjConfirm:'Все данные будут удалены навсегда.',reportTitle:'Отчёт о бюджете строительства',backBtn:'Назад',shareOfSmeta:'доля в смете',pctDone:'выполнено',stagesTitle:'Этапы строительства',noStages:'Нет этапов. Нажмите + чтобы добавить',importJson:'Импорт JSON',importSuccess:'Данные импортированы',importError:'Неверный формат файла',install:'Установить на рабочий стол',installHint:'Safari → Поделиться → «На экран "Домой"»',installBtn:'Установить',workName:'Название работы',matName:'Название материала'},
+en:{appName:'Tikinti',myObjects:'My projects',objects:'MY PROJECTS',newObject:'＋ New project',pdfExport:'📄 Export PDF',dataStored:'💾 Data stored on this device',totalBudget:'Total budget',budgetNotSet:'Not set',budgetOver:'⚠️ Estimate exceeds budget',budgetLeft:'Remaining',setBudget:'Set budget in menu ☰',smeta:'Estimate (plan)',fact:'Spent',stages:'CONSTRUCTION STAGES',factLabel:'spent',smetaLabel:'Estimate',factShort:'Spent',remainder:'Left',debt:'To pay',budget:'Budget',addStage:'New stage',editStage:'Edit stage',stageName:'Name',stageNamePh:'E.g.: Facade',stageIcon:'Icon',stageColor:'Color',stageHint:'💡 Stage budget is calculated automatically from positions.',save:'Save',cancel:'Cancel',create:'Create',delete:'Delete',deleteStage:'Delete stage',deleteStageConfirm:'Stage and all positions will be permanently deleted.',addPos:'Add position',posName:'Position name',posNamePh:'E.g.: Formwork',statusIdle:'Not started',statusActive:'In progress',statusDone:'Completed',positions:'Positions',posAdded:'Added',posDeleted:'Deleted',editPos:'Edit position',deletePos:'Delete position',deletePosConfirm:'All works and materials will be deleted.',addWork:'👷 Add labour',addMat:'🧱 Add material',contractAmount:'Contract amount',paid:'Paid',unpaid:'Remaining',contractor:'Contractor',contractorPh:'E.g.: John, "BuildCo"',phone:'Phone',phonePh:'+1 000-000-0000',startDate:'Start date',endDate:'End date',note:'Note',notePh:'Additional info...',qty:'Quantity',price:'Price',unit:'Unit',unitPcs:'pcs',unitM2:'m²',unitM3:'m³',unitLm:'l.m.',unitKg:'kg',unitBag:'bag',unitL:'l',typeWork:'Labour',typeMat:'Material',stageAdded:'Stage added',stageUpdated:'Stage updated',stageDeleted:'Stage deleted',objCreated:'Project created',objUpdated:'Saved',objDeleted:'Project deleted',enterName:'Enter name',enterBudget:'Enter amount',pdfOpening:'Opening PDF...',cantDeleteLast:'Cannot delete the only project',newObj:'New project',editObj:'Edit project',objName:'Name',objNamePh:'Cottage, Garage...',objBudget:'Total budget (₼)',objIcon:'Icon',deleteObj:'Delete project',deleteObjConfirm:'All data will be permanently deleted.',reportTitle:'Construction budget report',backBtn:'Back',shareOfSmeta:'share of estimate',pctDone:'completed',stagesTitle:'Construction stages',noStages:'No stages. Tap + to add',importJson:'Import JSON',importSuccess:'Data imported',importError:'Invalid file format',install:'Add to home screen',installHint:'Safari → Share → "Add to Home Screen"',installBtn:'Install',workName:'Work name',matName:'Material name'}
 };
 let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
@@ -313,6 +313,13 @@ const matTotal=m=>(m.qty||1)*(m.price||0);
 const posSmeta=p=>(p.works||[]).reduce((a,w)=>a+workTotal(w),0)+(p.mats||[]).reduce((a,m)=>a+matTotal(m),0);
 const posFact=p=>(p.works||[]).reduce((a,w)=>a+(w.paid||0),0)+(p.mats||[]).reduce((a,m)=>a+matTotal(m),0);
 const stageSmeta=s=>(s.positions||[]).reduce((a,p)=>a+posSmeta(p),0);
+const stageDebt=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+Math.max(0,(w.contractAmount||0)-(w.paid||0)),0),0);
+const stagePaid=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+(w.paid||0),0),0);
+const stageContract=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+(w.contractAmount||0),0),0);
+const isOverdue=w=>{if(w.done||!w.endDate)return false;const t=new Date();t.setHours(0,0,0,0);return new Date(w.endDate)<t;};
+const posHasOverdue=p=>(p.works||[]).some(w=>isOverdue(w));
+const stageHasOverdue=s=>(s.positions||[]).some(p=>posHasOverdue(p));
+const stageOverdueCount=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).filter(w=>isOverdue(w)).length,0);
 const stageFact=s=>(s.positions||[]).reduce((a,p)=>a+posFact(p),0);
 const totalSmeta=()=>stages().reduce((a,s)=>a+stageSmeta(s),0);
 const totalFact=()=>stages().reduce((a,s)=>a+stageFact(s),0);
@@ -559,12 +566,11 @@ function renderDash(){
       <div class="bb-label">${t('totalBudget')}</div>
       <div class="bb-val">${tb>0?fmtShort(tb):t('budgetNotSet')}</div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:14px">${tb>0?(isOver?`<span style="color:var(--red)">${t('budgetOver')} +${fmtShort(ts-tb)}</span>`:`${t('budgetLeft')}: ${fmtShort(rem)}`):t('setBudget')}</div>
-      <div class="bb-label">${t('smeta')}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--text);margin-bottom:12px">${fmtShort(ts)}</div>
       <div class="bb-label">${t('fact')}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--green);margin-bottom:12px">${fmtShort(tf)}</div>
-      <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;position:relative;margin-bottom:6px"><div style="position:absolute;inset:0;background:rgba(201,170,124,.3);border-radius:3px"></div><div style="position:absolute;top:0;left:0;height:100%;width:${ts>0?Math.min(tf/ts*100,100):0}%;background:var(--green);border-radius:3px;transition:width .7s ease"></div></div>
-      <div style="font-size:11px;color:var(--text3)">${Math.round(factPct)}% ${t('pctDone')}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--green);margin-bottom:12px">${fmtShort(tf)}</div>
+      <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px"><div style="height:100%;width:${tb>0?Math.min(tf/tb*100,100):0}%;background:var(--green);border-radius:3px;transition:width .7s ease"></div></div>
+      <div style="font-size:11px;color:var(--text3)">${tb>0?Math.round(Math.min(tf/tb*100,100)):0}% ${t('pctDone')}</div>
+      ${(()=>{const d=stages().reduce((a,s)=>a+stageDebt(s),0);return d>0?'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:rgba(234,230,222,.28);text-transform:uppercase;letter-spacing:.6px">'+t('debt')+'</div><div style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:700;color:var(--gold)">'+fmtShort(d)+'</div></div>':''})()}
     </div>
     <div class="section-divider"></div>
     <div class="section-title">${t('stages')}</div>
@@ -573,17 +579,31 @@ function renderDash(){
       const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
       const over=fc>sm&&sm>0;
       if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${.12+i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail(${s.id})"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div><div style="font-size:11px;color:var(--green);margin-left:2px">✓</div></div>`;
-      return`<div class="stage-card" style="animation-delay:${.12+i*.07}s" onclick="goDetail(${s.id})">
+      const sOvCount=stageOverdueCount(s);
+      return`<div class="stage-card" style="animation-delay:${.12+i*.07}s;${stageHasOverdue(s)?'border-color:rgba(204,123,123,.4);':''}" onclick="goDetail(${s.id})">
         <div class="stage-card-accent" style="background:linear-gradient(90deg,${s.color},transparent)"></div>
-        <div class="stage-card-body"><div class="stage-card-icon">${s.icon}</div>
-          <div class="stage-card-info"><div class="stage-card-name">${tName(s)}</div>
-          <div class="stage-card-meta">${pc>0?`${dc}/${pc} ${t('positions').toLowerCase()}`:''}</div></div>
-          <div>${ringHTML(fp,s.color,54)}</div></div>
-        <div class="stage-card-bar-track"><div class="scb-smeta" style="width:100%;background:${s.color}"></div><div class="scb-fact" style="width:${fp}%;background:${s.color}"></div></div>
-        <div class="stage-card-stats">
-          <div class="scs-item"><div class="scs-label">${t('smetaLabel')}</div><div class="scs-val c-gold">${fmtShort(sm)}</div></div>
-          <div class="scs-item"><div class="scs-label">${t('factShort')}</div><div class="scs-val c-green">${fmtShort(fc)}</div></div>
-          <div class="scs-item"><div class="scs-label">${t('remainder')}</div><div class="scs-val ${over?'c-red':'c-blue'}">${fmtShort(sm-fc)}</div></div>
+        <div style="padding:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div style="font-size:26px;flex-shrink:0">${s.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div class="stage-card-name">${tName(s)}</div>
+              ${pc>0?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${dc}/${pc} ${t('positions').toLowerCase()}</div>`:''}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px">
+            <div>
+              <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${t('factShort')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:17px;font-weight:700;color:var(--green)">${fmtShort(fc)}</div>
+            </div>
+            <div>
+              <div style="font-size:9px;color:${stageDebt(s)>0?'var(--gold)':'var(--text3)'};text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${t('debt')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:17px;font-weight:700;color:${stageDebt(s)>0?'var(--gold)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div>
+            </div>
+          </div>
+          <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;${sOvCount>0?'margin-bottom:8px':''}">
+            <div style="height:100%;width:${stageContract(s)>0?Math.min(stagePaid(s)/stageContract(s)*100,100):0}%;background:${s.color};border-radius:2px;transition:width .5s ease"></div>
+          </div>
+          ${sOvCount>0?'<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--red);margin-top:8px">⚠️ '+sOvCount+' '+(lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue')+'</div>':''}
         </div></div>`;
     }).join('')}
     ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px">🏗</div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}`;
@@ -601,14 +621,13 @@ function renderDetail(){
     <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
       <div style="flex:1;min-width:0"><div style="font-size:28px;margin-bottom:5px">${s.icon}</div>
         <div class="detail-hero-name">${tName(s)}</div>
-        <div class="detail-hero-sub">${fmt(fc)} ${t('factLabel')} · ${t('smetaLabel')}: ${fmt(sm)}</div></div>
+        <div class="detail-hero-sub">${t('factShort')}: ${fmt(fc)} · ${t('debt')}: ${stageDebt(s)>0?fmt(stageDebt(s)):'—'}</div></div>
       <div>${ringHTML(fp,s.color,64)}</div></div>
-    <div class="detail-two-bar"><div class="dtb-smeta" style="width:100%;background:${s.color}"></div><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
+    <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
   document.getElementById('detailContent').innerHTML=`
     <div class="stat-grid" style="margin-top:4px">
-      <div class="stat-box"><div class="stat-lbl">${t('smetaLabel')}</div><div class="stat-val c-gold">${fmtShort(sm)}</div></div>
       <div class="stat-box"><div class="stat-lbl">${t('factShort')}</div><div class="stat-val c-green">${fmtShort(fc)}</div></div>
-      <div class="stat-box"><div class="stat-lbl">${t('remainder')}</div><div class="stat-val ${sm-fc<0?'c-red':'c-blue'}">${fmtShort(sm-fc)}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t('debt')}</div><div class="stat-val c-gold">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div></div>
       <div class="stat-box"><div class="stat-lbl">${t('positions')}</div><div class="stat-val">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
     </div>
     <div class="section-title">${t('positions')}</div>
@@ -658,9 +677,9 @@ function renderPos(){
         <div class="detail-hero-name" style="flex:1">${p.name}</div>
         <span class="status-pill ${sp}">${sl}</span>
       </div>
-      <div class="detail-hero-sub">${fmt(pf)} ${t('factLabel')} · ${t('smetaLabel')}: ${fmt(ps)}</div>
+      <div class="detail-hero-sub">${t('factShort')}: ${fmt(pf)}</div>
     </div>
-    <div class="detail-two-bar"><div class="dtb-smeta" style="width:100%;background:${s.color}"></div><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
+    <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
   const wTotal=works.reduce((a,w)=>a+workTotal(w),0);
   const mTotal=mats.reduce((a,m)=>a+matTotal(m),0);
   const wFact=works.reduce((a,w)=>a+(w.paid||0),0);
@@ -811,14 +830,23 @@ function addMat(stageId,posId){
   if(navigator.vibrate)navigator.vibrate(30);
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
+function autoStageStatus(stageId){
+  updateStages(ss=>ss.map(s=>{
+    if(s.id!==stageId)return s;
+    const pos=s.positions||[];if(!pos.length)return s;
+    const allDone=pos.every(p=>p.status==='done');
+    const anyActive=pos.some(p=>p.status!=='idle');
+    return{...s,status:allDone?'done':anyActive?'active':'idle'};
+  }));
+}
 function toggleWork(stageId,posId,workId){
   updatePos(stageId,posId,p=>{
     const works=(p.works||[]).map(w=>w.id!==workId?w:{...w,done:!w.done});
     const anyDone=works.some(w=>w.done);
     const allDone=works.length>0&&works.every(w=>w.done);
-    const status=allDone?'done':anyDone?'active':'idle';
-    return{...p,works,status};
+    return{...p,works,status:allDone?'done':anyDone?'active':'idle'};
   });
+  autoStageStatus(stageId);
   renderPos();renderDetail();renderDash();
 }
 function deleteWork(stageId,posId,workId){updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
