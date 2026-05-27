@@ -71,23 +71,33 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .budget-banner{background:linear-gradient(135deg,rgba(201,170,124,.12),rgba(201,170,124,.04));border:1px solid rgba(201,170,124,.25);border-radius:16px;padding:16px;margin-bottom:14px;display:block;animation:fadeUp .35s ease both}
 .bb-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
 .bb-val{font-family:'DM Mono',monospace;font-size:24px;font-weight:700;color:var(--gold);margin-bottom:2px}
-/* DASHBOARD HERO */
-.dash-hero{background:linear-gradient(145deg,#161921 0%,#0f1118 100%);border:1px solid rgba(201,170,124,.15);border-radius:24px;padding:20px;margin-bottom:14px;animation:fadeUp .35s ease both;position:relative;overflow:hidden}
-.dash-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(201,170,124,.08) 0%,transparent 70%);pointer-events:none}
-.dash-hero-obj{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.dash-hero-icon{width:44px;height:44px;border-radius:12px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.dash-hero-name{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
-.dash-hero-sub{font-size:11px;color:var(--text3);margin-top:2px}
+/* OBJECT SLIDER */
+.obj-slider-wrap{margin:0 -16px 14px;padding:0 16px;overflow:hidden}
+.obj-slider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+.obj-slider::-webkit-scrollbar{display:none}
+.obj-card{min-width:calc(100% - 40px);scroll-snap-align:center;background:linear-gradient(145deg,#1a1e2a 0%,#0f1118 100%);border:1px solid rgba(201,170,124,.2);border-radius:22px;padding:20px;position:relative;overflow:hidden;flex-shrink:0;transition:border-color .3s}
+.obj-card.active-card{border-color:rgba(201,170,124,.4)}
+.obj-card::before{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(201,170,124,.07) 0%,transparent 70%);pointer-events:none}
+.obj-card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.obj-card-icon{width:46px;height:46px;border-radius:14px;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.obj-card-name{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj-card-sub{font-size:11px;color:var(--text3)}
+.obj-card-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.obj-card-stat{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;border:1px solid rgba(255,255,255,.06)}
+.obj-card-stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.obj-card-stat-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:700;line-height:1}
+.obj-card-stat-sub{font-size:10px;color:var(--text3);margin-top:3px}
+.obj-card-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.obj-card-bar-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.obj-dots{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.obj-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+.obj-dot.active{width:18px;border-radius:3px;background:var(--gold)}
+/* DASHBOARD STATS */
 .dash-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .dash-stat{background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;border:1px solid rgba(255,255,255,.06)}
 .dash-stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
 .dash-stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:700;line-height:1}
 .dash-stat-sub{font-size:10px;color:var(--text3);margin-top:4px}
-.dash-progress{margin-top:4px}
-.dash-progress-track{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
-.dash-progress-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
-.dash-progress-labels{display:flex;justify-content:space-between;margin-top:6px}
-.dash-progress-lbl{font-size:11px;color:var(--text3)}
 .section-divider{height:1px;background:var(--border);margin:6px 0 16px;position:relative}
 .section-divider::before{content:'';position:absolute;left:0;top:-1px;width:40px;height:3px;background:var(--gold);border-radius:2px}
 .section-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.9px;margin-bottom:10px;margin-top:4px}
@@ -406,6 +416,27 @@ function updateStorageBadge(){
 function saveDB(){idbSave(db);}
 
 // Скроллим форму в видимую область когда появляется клавиатура
+function initObjSlider(){
+  const slider=document.getElementById('objSlider');
+  if(!slider||db.objects.length<=1)return;
+  // Прокрутим к активному объекту
+  const activeCard=slider.querySelector('.active-card');
+  if(activeCard)activeCard.scrollIntoView({behavior:'auto',block:'nearest',inline:'center'});
+  // Обновляем dots при скролле
+  slider.addEventListener('scroll',()=>{
+    const cards=[...slider.querySelectorAll('.obj-card')];
+    const sliderRect=slider.getBoundingClientRect();
+    let closest=0,minDist=Infinity;
+    cards.forEach((c,i)=>{
+      const rect=c.getBoundingClientRect();
+      const dist=Math.abs(rect.left+rect.width/2-(sliderRect.left+sliderRect.width/2));
+      if(dist<minDist){minDist=dist;closest=i;}
+    });
+    document.querySelectorAll('.obj-dot').forEach((d,i)=>{
+      d.classList.toggle('active',i===closest);
+    });
+  },{passive:true});
+}
 function setupFormScroll(){
   document.addEventListener('focusin', e=>{
     const input=e.target;
@@ -733,6 +764,46 @@ function goBack(){
   else{document.getElementById('pageDetail').classList.add('page-hidden-right');document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();}
 }
 // ── DASH ──
+function renderObjCard(o){
+  const otf=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
+  const otb=o.totalBudget||0;
+  const orem=otb-otf;
+  const oisOver=otf>otb&&otb>0;
+  const odebt=(o.stages||[]).reduce((a,s)=>a+stageDebt(s),0);
+  const opct=otb>0?Math.min(otf/otb*100,100):0;
+  const isActive=o.id===db.activeObjectId;
+  const stagesLabel=lang==='ru'?'этапов':lang==='az'?'mərhələ':'stages';
+  const spentLabel=lang==='ru'?'Потрачено':lang==='az'?'Xərcləndi':'Spent';
+  const leftLabel=lang==='ru'?'Остаток':lang==='az'?'Qalıq':'Left';
+  const budgetLabel=lang==='ru'?'Бюджет':lang==='az'?'Büdcə':'Budget';
+  return `<div class="obj-card ${isActive?'active-card':''}" onclick="switchObject(${o.id})">
+    <div class="obj-card-header">
+      <div class="obj-card-icon">${o.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="obj-card-name">${tName(o)||o.name}</div>
+        <div class="obj-card-sub">${(o.stages||[]).length} ${stagesLabel}</div>
+      </div>
+    </div>
+    <div class="obj-card-stats">
+      <div class="obj-card-stat" style="border-color:rgba(128,200,154,.15)">
+        <div class="obj-card-stat-lbl">${spentLabel}</div>
+        <div class="obj-card-stat-val" style="color:var(--green)">${fmtShort(otf)}</div>
+        ${otb>0?`<div class="obj-card-stat-sub">${Math.round(opct)}% ${t('pctDone')}</div>`:''}
+      </div>
+      <div class="obj-card-stat" style="border-color:${oisOver?'rgba(204,123,123,.2)':'rgba(123,184,204,.12)'}">
+        <div class="obj-card-stat-lbl" style="color:${oisOver?'var(--red)':'inherit'}">${otb>0?leftLabel:budgetLabel}</div>
+        <div class="obj-card-stat-val" style="color:${oisOver?'var(--red)':'var(--blue)'}">${otb>0?fmtShort(orem):t('budgetNotSet')}</div>
+        ${otb>0?`<div class="obj-card-stat-sub">${t('budget')}: ${fmtShort(otb)}</div>`:''}
+      </div>
+    </div>
+    <div class="obj-card-bar"><div class="obj-card-bar-fill" style="width:${opct}%;background:${oisOver?'var(--red)':'var(--green)'}"></div></div>
+    ${odebt>0?`<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span style="color:var(--text3)">${t('debt')}</span><span style="color:var(--red);font-weight:700">⚠ ${fmtShort(odebt)}</span></div>`:''}
+  </div>`;
+}
+function renderObjSlider(){
+  const dots=db.objects.length>1?'<div class="obj-dots">'+db.objects.map(o=>'<div class="obj-dot'+(o.id===db.activeObjectId?' active':'')+'" ></div>').join('')+'</div>':'';
+  return '<div class="obj-slider-wrap"><div class="obj-slider" id="objSlider">'+db.objects.map(o=>renderObjCard(o)).join('')+'</div>'+dots+'</div>';
+}
 function renderDash(){
   const obj=curObj(),st=stages(),tb=totalBudget(),ts=totalSmeta(),tf=totalFact();
   const rem=tb-tf,isOver=tf>tb&&tb>0,factPct=ts>0?Math.min(tf/ts*100,100):0,totalDebt=st.reduce((a,s)=>a+stageDebt(s),0);
@@ -746,42 +817,8 @@ function renderDash(){
       <div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div>
       <div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
 
-    <!-- HERO БАННЕР -->
-    <div class="dash-hero">
-      <div class="dash-hero-obj">
-        <div class="dash-hero-icon">${obj.icon}</div>
-        <div>
-          <div class="dash-hero-name">${tName(obj)||obj.name}</div>
-          <div class="dash-hero-sub">${st.length} ${lang==='ru'?'этапов':lang==='az'?'mərhələ':'stages'}</div>
-        </div>
-        <button onclick="editObjectPrompt(${obj.id})" style="margin-left:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--text3);cursor:pointer;font-family:'Mulish',sans-serif">✏️</button>
-      </div>
-
-      <div class="dash-stats">
-        <div class="dash-stat" style="border-color:rgba(128,200,154,.15)">
-          <div class="dash-stat-lbl">${t('fact')}</div>
-          <div class="dash-stat-val" style="color:var(--green)">${fmtShort(tf)}</div>
-          ${tb>0?`<div class="dash-stat-sub">${Math.round(Math.min(tf/tb*100,100))}% ${t('pctDone')}</div>`:''}
-        </div>
-        <div class="dash-stat" style="border-color:${isOver?'rgba(204,123,123,.2)':'rgba(123,184,204,.15)'}">
-          <div class="dash-stat-lbl" style="color:${isOver?'var(--red)':'inherit'}">${tb>0?t('budgetLeft'):t('totalBudget')}</div>
-          <div class="dash-stat-val" style="color:${isOver?'var(--red)':'var(--blue)'}">${tb>0?fmtShort(rem):t('budgetNotSet')}</div>
-          ${tb>0?`<div class="dash-stat-sub">${t('budget')}: ${fmtShort(tb)}</div>`:`<div class="dash-stat-sub" style="cursor:pointer;color:var(--gold)" onclick="editObjectPrompt(${obj.id})">${t('setBudget')}</div>`}
-        </div>
-      </div>
-
-      ${tb>0?`<div class="dash-progress">
-        <div class="dash-progress-track">
-          <div class="dash-progress-fill" style="width:${Math.min(tf/tb*100,100)}%;background:${isOver?'var(--red)':'var(--green)'}"></div>
-        </div>
-        <div class="dash-progress-labels">
-          <span class="dash-progress-lbl">${fmtShort(tf)} ${t('factLabel')}</span>
-          ${totalDebt>0?`<span style="font-size:11px;color:var(--red);font-weight:600">⚠ ${fmtShort(totalDebt)} ${t('debt')}</span>`:''}
-        </div>
-      </div>`:''}
-    </div>
-
-    <!-- ЭТАПЫ -->
+        <!-- ОБЪЕКТЫ СЛАЙДЕР -->
+    ${renderObjSlider()}    <!-- ЭТАПЫ -->
     <div class="section-title" style="margin-top:4px">${t('stages')}</div>
 
     ${st.map((s,i)=>{
@@ -834,6 +871,7 @@ function renderDash(){
       <div style="font-size:12px;color:var(--text3);margin-bottom:20px">${lang==='ru'?'Нажмите + или выберите шаблон':lang==='az'?'+ düyməsinə basın':'Tap + or choose a template'}</div>
       <button class="btn btn-primary" style="max-width:200px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button>
     </div>`:''}`;
+  setTimeout(initObjSlider, 0);
 }
 // ── DETAIL (Stage → Positions) ──
 function renderDetail(){
