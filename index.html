@@ -758,7 +758,7 @@ function renderPos(){
 // ── STAGE ACTIONS ──
 function updateStages(fn){db.objects=db.objects.map(o=>o.id===db.activeObjectId?{...o,stages:fn(o.stages||[])}:o);saveDB();}
 function confirmDeleteStage(id){const s=stages().find(st=>st.id===id);if(!s)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteStage')} «${tName(s)}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteStageConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteStage(${id})">${t('delete')}</button></div>`);}
-function deleteStage(id){updateStages(ss=>ss.filter(s=>s.id!==id));closeModal();goBack();showToast(t('stageDeleted'));}
+function deleteStage(id){updateStages(ss=>ss.filter(s=>s.id!==id));closeModal();goBack();renderDash();showToast(t('stageDeleted'));}
 function showStageModal(existing){
   const isEdit=!!existing,data=existing||{name:'',icon:'🏠',color:'#7BB8CC'};
   window._sfd={...data};
@@ -781,7 +781,16 @@ function saveStage(editId){
   if(!name){showToast(t('enterName'),'err');return;}
   if(editId){updateStages(ss=>ss.map(s=>s.id==editId?{...s,name,icon,color}:s));showToast(t('stageUpdated'));}
   else{updateStages(ss=>[...ss,{id:newId(),name,icon,color,status:'idle',positions:[]}]);showToast(t('stageAdded'));}
-  closeModal();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
+  closeModal();
+  if(!editId){
+    // Новый этап — вернуться на дашборд
+    document.getElementById('pageDetail').classList.add('page-hidden-right');
+    document.getElementById('pagePos').classList.add('page-hidden-right');
+    document.getElementById('pageDash').classList.remove('page-hidden-left');
+  } else {
+    if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
+  }
+  renderDash();
 }
 function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal(s);}
 // ── POSITION ACTIONS ──
