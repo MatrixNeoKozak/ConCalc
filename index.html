@@ -316,6 +316,24 @@ function loadDB(){
   return{objects:[JSON.parse(JSON.stringify(DEFAULT_OBJECT))],activeObjectId:1};
 }
 function saveDB(){localStorage.setItem(STORE_KEY,JSON.stringify(db));}
+function toggleWorkForm(){
+  const body=document.getElementById('workFormBody');
+  const icon=document.getElementById('workFormToggle');
+  if(!body)return;
+  const open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  if(icon)icon.style.transform=open?'rotate(45deg)':'';
+  if(open)setTimeout(()=>document.getElementById('newWorkName')?.focus(),50);
+}
+function toggleMatForm(){
+  const body=document.getElementById('matFormBody');
+  const icon=document.getElementById('matFormToggle');
+  if(!body)return;
+  const open=body.style.display==='none';
+  body.style.display=open?'block':'none';
+  if(icon)icon.style.transform=open?'rotate(45deg)':'';
+  if(open)setTimeout(()=>document.getElementById('newMatName')?.focus(),50);
+}
 function animateNums(){
   // Анимируем все числа с классом stat-val на текущей странице
   document.querySelectorAll('.stat-val,.bb-val,.scs-val').forEach(el=>{
@@ -675,7 +693,7 @@ function renderDetail(){
       const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
       const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
-      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};cursor:pointer" onclick="_lpTriggered?void 0:goPos(${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};cursor:pointer" onclick="handlePosClick(event,${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
         <div class="pos-card-header">
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
@@ -739,7 +757,7 @@ function renderPos(){
           <div class="pos-item-info" onclick="editWorkPrompt(${s.id},${p.id},${w.id})" style="cursor:pointer">
             <div class="pos-item-name ${w.done?'done':''}">${w.name}${overdue?' <span style="color:var(--red);font-size:10px">⚠️</span>':''}</div>
             <div class="pos-item-sub">${w.contractAmount?`📋 ${fmtShort(w.contractAmount)} `:''} ${w.paid?`<span style="color:var(--green)">✓ ${fmtShort(w.paid)}</span> `:''} ${unpaid>0?`<span style="color:var(--red)">⏳ ${fmtShort(unpaid)}</span>`:''}</div>
-            ${w.contractor?`<div class="pos-item-sub">👤 ${w.contractor}${w.phone?' · 📞 '+w.phone:''}</div>`:''}
+            ${w.contractor?`<div class="pos-item-sub">👤 ${w.contractor}${w.phone?` · <a href="tel:${w.phone}" style="color:var(--blue);text-decoration:none">📞 ${w.phone}</a>`:''}</div>`:''}
             ${(w.startDate||w.endDate)?`<div class="pos-item-sub" style="color:${overdue?'var(--red)':'var(--text3)'}">📅 ${w.startDate?w.startDate.split('-').reverse().join('.'):'?'}${w.endDate?' → '+w.endDate.split('-').reverse().join('.'):''}${overdue?' ⚠️':''}</div>`:''}
             ${w.note?`<div class="pos-item-sub">${w.note}</div>`:''}
           </div>
@@ -763,7 +781,10 @@ function renderPos(){
     </div>`:''}
     ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px">📋</div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
     <div class="add-form" style="border-color:rgba(123,184,204,.2)">
-      <div class="add-form-title" style="color:var(--blue)">👷 ${t('addWork')}</div>
+      <div class="add-form-title" style="color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleWorkForm()">
+        <span>👷 ${t('addWork')}</span><span id="workFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
+      </div>
+      <div id="workFormBody" style="display:none">
       <input type="text" id="newWorkName" placeholder="${t('workName')}"/>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('contractAmount')} ₼</div><input type="number" id="newWorkContract" placeholder="0"/></div>
@@ -777,9 +798,13 @@ function renderPos(){
       </div>
       <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
+      </div>
     </div>
     <div class="add-form" style="margin-top:10px;border-color:rgba(201,170,124,.2)">
-      <div class="add-form-title" style="color:var(--gold)">🧱 ${t('addMat')}</div>
+      <div class="add-form-title" style="color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:space-between" onclick="toggleMatForm()">
+        <span>🧱 ${t('addMat')}</span><span id="matFormToggle" style="font-size:18px;transition:transform .2s">＋</span>
+      </div>
+      <div id="matFormBody" style="display:none">
       <input type="text" id="newMatName" placeholder="${t('matName')}"/>
       <div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px;margin-top:8px">
         <input type="number" id="newMatQty" placeholder="${t('qty')}" value="1"/>
@@ -790,6 +815,7 @@ function renderPos(){
       </div>
       <input type="text" id="newMatNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       <button class="btn btn-sm" style="background:rgba(201,170,124,.12);color:var(--gold);border:1px solid rgba(201,170,124,.3);width:100%;margin-top:8px" onclick="addMat(${s.id},${p.id})">＋ ${t('addMat')}</button>
+      </div>
     </div>
     <div style="height:8px"></div>`;
 }
@@ -849,7 +875,12 @@ function saveStage(editId){
 function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal(s);}
 // ── POSITION ACTIONS ──
 // ── LONG PRESS ──
-let _lpTimer=null,_lpTriggered=false;
+let _lpTimer=null,_lpTriggered=false,_menuJustClosed=false;
+
+function handlePosClick(e,posId){
+  if(_lpTriggered||_menuJustClosed){_lpTriggered=false;return;}
+  goPos(posId);
+}
 
 function startLongPress(e,stageId,posId){
   _lpTriggered=false;
@@ -913,7 +944,9 @@ function closeCtxMenu(){document.getElementById('ctxMenu')?.remove();document.re
 function closeCtxMenuOnOut(e){
   if(!e.target.closest('#ctxMenu')){
     e.stopPropagation();e.preventDefault();
+    _menuJustClosed=true;
     closeCtxMenu();
+    setTimeout(()=>{_menuJustClosed=false;},300);
   }
 }
 function blockNextTap(e){
@@ -1044,8 +1077,38 @@ function toggleWork(stageId,posId,workId){
   renderPos();renderDetail();renderDash();
   setTimeout(animateNums,50);
 }
-function deleteWork(stageId,posId,workId){updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
-function deleteMat(stageId,posId,matId){updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).filter(m=>m.id!==matId)}));renderPos();renderDetail();renderDash();showToast(t('posDeleted'));}
+function deleteWork(stageId,posId,workId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const w=(p?.works||[]).find(wk=>wk.id===workId);
+  if(!w)return;
+  showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Удалить работу?':lang==='az'?'İşi silin?':'Delete work?')+'</div>'+
+    '<p style="color:var(--text2);font-size:14px;margin-bottom:20px">«'+w.name+'»</p>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+t('cancel')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="confirmDeleteWork('+stageId+','+posId+','+workId+')">'+t('delete')+'</button>'+
+    '</div>');
+}
+function confirmDeleteWork(stageId,posId,workId){
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));
+  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+}
+function deleteMat(stageId,posId,matId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const m=(p?.mats||[]).find(mt=>mt.id===matId);
+  if(!m)return;
+  showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Удалить материал?':lang==='az'?'Materialı silin?':'Delete material?')+'</div>'+
+    '<p style="color:var(--text2);font-size:14px;margin-bottom:20px">«'+m.name+'»</p>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+t('cancel')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="confirmDeleteMat('+stageId+','+posId+','+matId+')">'+t('delete')+'</button>'+
+    '</div>');
+}
+function confirmDeleteMat(stageId,posId,matId){
+  updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).filter(m=>m.id!==matId)}));
+  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+}
 function editWorkPrompt(stageId,posId,workId){
   const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const w=(p?.works||[]).find(wk=>wk.id===workId);if(!w)return;
   const sDisp=w.startDate?'📅 '+w.startDate.split('-').reverse().join('.'):'📅 '+t('startDate');
