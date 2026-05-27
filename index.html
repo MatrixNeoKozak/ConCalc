@@ -675,15 +675,15 @@ function renderDetail(){
       const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
       const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
-      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'}">
-        <div class="pos-card-header" onclick="goPos(${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};" onclick="_lpTriggered?void 0:goPos(${p.id})">
+        <div class="pos-card-header" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
             <span class="status-pill ${sp}">${sl}</span>
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
-            <button onclick="event.stopPropagation();quickAddWork(${s.id},${p.id})" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);cursor:pointer;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;line-height:1;font-family:'Mulish',sans-serif">＋</button>
-            <button onclick="event.stopPropagation();deletePosConfirm(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 4px;line-height:1;margin-left:4px">×</button>
+            <button onclick="event.stopPropagation();quickAddWork(${s.id},${p.id})" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);cursor:pointer;font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;line-height:1.4;font-family:'Mulish',sans-serif">＋</button>
+            <button onclick="event.stopPropagation();deletePosConfirm(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 8px;line-height:1;margin-left:8px">×</button>
           </div>
         </div>
         ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span>👷 ${wc}</span>`:''} ${mc>0?`<span>🧱 ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
@@ -868,6 +868,7 @@ function startLongPress(e,stageId,posId){
     ripple.remove();
     if(navigator.vibrate)navigator.vibrate(40);
     showPosMenu(e,stageId,posId);
+    setTimeout(()=>{_lpTriggered=false;},300);
   },500);
 }
 function cancelLongPress(){
