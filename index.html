@@ -610,7 +610,10 @@ function renderDash(){
             </div>
           </div>
           <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;${sOvCount>0?'margin-bottom:8px':''}">
-            <div style="height:100%;width:${stageContract(s)>0?Math.min(stagePaid(s)/stageContract(s)*100,100):0}%;background:${s.color};border-radius:2px;transition:width .5s ease"></div>
+            <div style="height:100%;display:flex;border-radius:2px;overflow:hidden">
+              <div style="width:${stageContract(s)>0?Math.min(stagePaid(s)/stageContract(s)*100,100):0}%;background:var(--green);transition:width .5s ease;flex-shrink:0"></div>
+              <div style="width:${stageContract(s)>0?Math.min(stageDebt(s)/stageContract(s)*100,100):0}%;background:var(--red);transition:width .5s ease;opacity:.7;flex-shrink:0"></div>
+            </div>
           </div>
           ${sOvCount>0?'<div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--red);margin-top:8px">⚠️ '+sOvCount+' '+(lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue')+'</div>':''}
         </div></div>`;
