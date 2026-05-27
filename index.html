@@ -385,23 +385,48 @@ function updateStorageBadge(){
   if(el)el.textContent='💾 '+_storageSource;
 }
 function saveDB(){idbSave(db);}
+function fadeOutForm(el, cb){
+  if(!el||el.style.display==='none'){if(cb)cb();return;}
+  el.style.transition='opacity .2s ease';
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.style.display='none';
+    el.style.opacity='';
+    el.style.transition='';
+    if(cb)cb();
+  },200);
+}
 function toggleWorkForm(){
   const outer=document.getElementById('workFormOuter');
   const matOuter=document.getElementById('matFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  if(matOuter)matOuter.style.display='none';
-  outer.style.display=open?'block':'none';
-  if(open){outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');}
+  if(open){
+    if(matOuter)matOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
 }
 function toggleMatForm(){
   const outer=document.getElementById('matFormOuter');
   const workOuter=document.getElementById('workFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  if(workOuter)workOuter.style.display='none';
-  outer.style.display=open?'block':'none';
-  if(open){outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');}
+  if(open){
+    if(workOuter)workOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
 }
 function animateNums(){
   // Анимируем все числа с классом stat-val на текущей странице
