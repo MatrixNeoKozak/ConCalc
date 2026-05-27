@@ -130,10 +130,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
-@keyframes numPop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
-.num-pop{animation:numPop .25s ease}
-@keyframes flashGreen{0%{color:inherit}50%{color:var(--green)}100%{color:inherit}}
-@keyframes flashRed{0%{color:inherit}50%{color:var(--red)}100%{color:inherit}}
+@keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
+.num-pop{animation:numPulse .4s ease}
 .tpl-chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none;white-space:nowrap}
 .tpl-chip:active{background:rgba(255,255,255,.08)}
 .btn{cursor:pointer;border:none;border-radius:12px;font-family:'Mulish',sans-serif;font-weight:600;font-size:14px;padding:12px 16px;transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
@@ -672,8 +670,8 @@ function renderDetail(){
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
             <span class="status-pill ${sp}">${sl}</span>
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
-            <button onclick="event.stopPropagation();quickAddWork(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px 6px;line-height:1" title="Быстро добавить работу">＋</button>
-            <button onclick="event.stopPropagation();deletePosConfirm(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 4px;line-height:1">×</button>
+            <button onclick="event.stopPropagation();quickAddWork(${s.id},${p.id})" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);cursor:pointer;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;line-height:1;font-family:'Mulish',sans-serif">＋</button>
+            <button onclick="event.stopPropagation();deletePosConfirm(${s.id},${p.id})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;padding:2px 4px;line-height:1;margin-left:4px">×</button>
           </div>
         </div>
         ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span>👷 ${wc}</span>`:''} ${mc>0?`<span>🧱 ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
