@@ -384,7 +384,7 @@ function toggleWorkForm(){
   const open=outer.style.display==='none';
   outer.style.display=open?'block':'none';
   if(open&&matOuter)matOuter.style.display='none';
-  if(open)setTimeout(()=>document.getElementById('newWorkName')?.focus(),50);
+  
 }
 function toggleMatForm(){
   const outer=document.getElementById('matFormOuter');
@@ -393,7 +393,7 @@ function toggleMatForm(){
   const open=outer.style.display==='none';
   outer.style.display=open?'block':'none';
   if(open&&workOuter)workOuter.style.display='none';
-  if(open)setTimeout(()=>document.getElementById('newMatName')?.focus(),50);
+  
 }
 function animateNums(){
   // Анимируем все числа с классом stat-val на текущей странице
