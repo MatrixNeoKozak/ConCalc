@@ -878,7 +878,7 @@ function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal
 let _lpTimer=null,_lpTriggered=false,_menuJustClosed=false;
 
 function handlePosClick(e,posId){
-  if(_lpTriggered||_menuJustClosed){_lpTriggered=false;return;}
+  if(_lpTriggered){_lpTriggered=false;return;}
   goPos(posId);
 }
 
@@ -935,24 +935,18 @@ function showPosMenu(e,stageId,posId){
   menu.style.top=y+'px';
 
   document.body.appendChild(menu);
-  setTimeout(()=>{
-    document.addEventListener('click',closeCtxMenuOnOut);
-    document.addEventListener('pointerdown',blockNextTap,true);
-  },0);
+  // capture:true — перехватываем ДО того как click дойдёт до карточки
+  setTimeout(()=>document.addEventListener('click',closeCtxMenuOnOut,true),0);
 }
-function closeCtxMenu(){document.getElementById('ctxMenu')?.remove();document.removeEventListener('click',closeCtxMenuOnOut);document.removeEventListener('pointerdown',blockNextTap,true);}
+function closeCtxMenu(){
+  document.getElementById('ctxMenu')?.remove();
+  document.removeEventListener('click',closeCtxMenuOnOut,true);
+}
 function closeCtxMenuOnOut(e){
   if(!e.target.closest('#ctxMenu')){
-    e.stopPropagation();e.preventDefault();
-    _menuJustClosed=true;
-    closeCtxMenu();
-    setTimeout(()=>{_menuJustClosed=false;},300);
-  }
-}
-function blockNextTap(e){
-  if(!e.target.closest('#ctxMenu')){
     e.stopPropagation();
-    document.removeEventListener('pointerdown',blockNextTap,true);
+    e.preventDefault();
+    closeCtxMenu();
   }
 }
 
