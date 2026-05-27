@@ -94,8 +94,8 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .scc-icon{font-size:18px;flex-shrink:0}
 .scc-name{flex:1;font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scc-sum{font-family:'DM Mono',monospace;font-size:12px;color:var(--green);flex-shrink:0}
-.detail-hero{padding:calc(var(--top) + 14px) 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
-.detail-hero-name{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin-bottom:3px}
+.detail-hero{padding:calc(var(--top) + 8px) 16px 0;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.detail-hero-name{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;margin-bottom:2px}
 .detail-hero-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin-bottom:10px}
 .detail-two-bar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;position:relative;margin-bottom:0}
 .dtb-smeta{position:absolute;top:0;left:0;height:100%;border-radius:3px;opacity:.35;transition:width .5s}
@@ -127,7 +127,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .pos-item-cost{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);flex-shrink:0;margin-top:2px;white-space:nowrap}
 .pos-item-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px 6px;flex-shrink:0;line-height:1}
 .add-form{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px}
-.add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.add-form-title{font-size:13px;color:var(--text2);font-weight:600;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
 input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
@@ -400,6 +400,14 @@ function setupFormScroll(){
       input.scrollIntoView({behavior:'smooth',block:'center'});
     },300);
   });
+}
+function toggleWorkExtra(){
+  const el=document.getElementById('workExtraFields');
+  const btn=document.getElementById('workExtraBtn');
+  if(!el)return;
+  const open=el.style.display==='none';
+  el.style.display=open?'block':'none';
+  if(btn)btn.textContent=(open?'▾ ':'▸ ')+(lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More');
 }
 function fadeOutForm(el, cb){
   if(!el||el.style.display==='none'){if(cb)cb();return;}
@@ -808,7 +816,7 @@ function renderDetail(){
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            <span class="status-pill ${sp}">${sl}</span>
+
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
 
           </div>
@@ -822,7 +830,7 @@ function renderDetail(){
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
       <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
     </div>
-    <button class="btn btn-danger btn-sm" onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px">${t('deleteStage')}</button>
+    <button onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px;background:none;border:1px solid rgba(204,123,123,.2);color:rgba(204,123,123,.5);border-radius:10px;padding:8px;font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer">${t('deleteStage')}</button>
     <div style="height:8px"></div>`;
 }
 // ── POS PAGE (Works & Mats inside position) ──
@@ -908,11 +916,14 @@ function renderPos(){
       </div>
       <input type="text" id="newWorkContractor" placeholder="👤 ${t('contractorPh')}" style="margin-top:8px"/>
       <input type="text" id="newWorkPhone" placeholder="📞 ${t('phonePh')}" style="margin-top:8px"/>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
-        <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+      <div id="workExtraFields" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
+          <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+        </div>
+        <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       </div>
-      <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
+      <button onclick="toggleWorkExtra()" id="workExtraBtn" style="background:none;border:none;color:var(--text3);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:6px 0;text-align:left">▸ ${lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More'}</button>
       <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
       </div>
     </div>
