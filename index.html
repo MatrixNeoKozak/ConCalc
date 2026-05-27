@@ -142,8 +142,12 @@ input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
 /* HAPTIC SCALE */
 @keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
 .num-pop{animation:numPulse .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.form-slide{animation:slideDown .2s cubic-bezier(.4,0,.2,1)}
 @keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
 .num-pop{animation:numPulse .4s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.form-slide{animation:slideDown .2s cubic-bezier(.4,0,.2,1)}
 .tpl-chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none;white-space:nowrap}
 .tpl-chip:active{background:rgba(255,255,255,.08)}
 .btn{cursor:pointer;border:none;border-radius:12px;font-family:'Mulish',sans-serif;font-weight:600;font-size:14px;padding:12px 16px;transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none}
@@ -382,18 +386,18 @@ function toggleWorkForm(){
   const matOuter=document.getElementById('matFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  outer.style.display=open?'block':'none';
   if(open&&matOuter)matOuter.style.display='none';
-  
+  outer.style.display=open?'block':'none';
+  if(open){outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');}
 }
 function toggleMatForm(){
   const outer=document.getElementById('matFormOuter');
   const workOuter=document.getElementById('workFormOuter');
   if(!outer)return;
   const open=outer.style.display==='none';
-  outer.style.display=open?'block':'none';
   if(open&&workOuter)workOuter.style.display='none';
-  
+  outer.style.display=open?'block':'none';
+  if(open){outer.classList.remove('form-slide');void outer.offsetWidth;outer.classList.add('form-slide');}
 }
 function animateNums(){
   // Анимируем все числа с классом stat-val на текущей странице
