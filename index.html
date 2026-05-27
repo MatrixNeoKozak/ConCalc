@@ -571,7 +571,7 @@ function renderDash(){
       <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--green);margin-bottom:12px">${fmtShort(tf)}</div>
       <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:8px"><div style="height:100%;width:${tb>0?Math.min(tf/tb*100,100):0}%;background:var(--green);border-radius:3px;transition:width .7s ease"></div></div>
       <div style="font-size:11px;color:var(--text3)">${tb>0?Math.round(Math.min(tf/tb*100,100)):0}% ${t('pctDone')}</div>
-      ${(()=>{const d=stages().reduce((a,s)=>a+stageDebt(s),0);return d>0?'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:rgba(234,230,222,.28);text-transform:uppercase;letter-spacing:.6px">'+t('debt')+'</div><div style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:700;color:var(--gold)">'+fmtShort(d)+'</div></div>':''})()}
+      ${(()=>{const d=stages().reduce((a,s)=>a+stageDebt(s),0);return d>0?'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.6px">'+t('debt')+'</div><div style="font-family:\'DM Mono\',monospace;font-size:15px;font-weight:700;color:var(--red)">'+fmtShort(d)+'</div></div>':''})()}
     </div>
     <div class="section-divider"></div>
     <div class="section-title">${t('stages')}</div>
@@ -597,8 +597,8 @@ function renderDash(){
               <div style="font-family:'DM Mono',monospace;font-size:17px;font-weight:700;color:var(--green)">${fmtShort(fc)}</div>
             </div>
             <div>
-              <div style="font-size:9px;color:${stageDebt(s)>0?'var(--gold)':'var(--text3)'};text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${t('debt')}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:17px;font-weight:700;color:${stageDebt(s)>0?'var(--gold)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div>
+              <div style="font-size:9px;color:${stageDebt(s)>0?'var(--red)':'var(--text3)'};text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${t('debt')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:17px;font-weight:700;color:${stageDebt(s)>0?'var(--red)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div>
             </div>
           </div>
           <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;${sOvCount>0?'margin-bottom:8px':''}">
@@ -628,7 +628,7 @@ function renderDetail(){
   document.getElementById('detailContent').innerHTML=`
     <div class="stat-grid" style="margin-top:4px">
       <div class="stat-box"><div class="stat-lbl">${t('factShort')}</div><div class="stat-val c-green">${fmtShort(fc)}</div></div>
-      <div class="stat-box"><div class="stat-lbl">${t('debt')}</div><div class="stat-val c-gold">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t('debt')}</div><div class="stat-val" style="color:${stageDebt(s)>0?'var(--red)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div></div>
       <div class="stat-box"><div class="stat-lbl">${t('positions')}</div><div class="stat-val">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
     </div>
     <div class="section-title">${t('positions')}</div>
