@@ -130,6 +130,18 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
+/* CONTEXT MENU */
+.ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:6px;z-index:300;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:ctxIn .15s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ctxIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.ctx-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;-webkit-user-select:none;user-select:none;transition:background .15s}
+.ctx-item:active{background:rgba(255,255,255,.08)}
+.ctx-item-danger{color:var(--red)}
+/* LONG PRESS RIPPLE */
+@keyframes longPressRipple{0%{transform:scale(0);opacity:.4}100%{transform:scale(1);opacity:0}}
+.lp-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.15);pointer-events:none;animation:longPressRipple .5s ease forwards}
+/* HAPTIC SCALE */
+@keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
+.num-pop{animation:numPulse .4s ease}
 @keyframes numPulse{0%{opacity:1}40%{opacity:.4}100%{opacity:1}}
 .num-pop{animation:numPulse .4s ease}
 .tpl-chip{display:flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;background:var(--bg3);font-size:12px;font-weight:600;-webkit-user-select:none;user-select:none;white-space:nowrap}
@@ -664,9 +676,9 @@ function renderDetail(){
       const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
       return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'}">
-        <div class="pos-card-header" onclick="goPos(${p.id})">
+        <div class="pos-card-header" onclick="goPos(${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
           <div class="pos-status-dot ${sc}"></div>
-          <div class="pos-card-name" onclick="event.stopPropagation()" ondblclick="inlineEditPos(event,${s.id},${p.id})" title="${lang==='ru'?'Двойной клик для редактирования':'Double tap to edit'}">${p.name}</div>
+          <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
             <span class="status-pill ${sp}">${sl}</span>
             <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
@@ -837,44 +849,97 @@ function saveStage(editId){
 }
 function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal(s);}
 // ── POSITION ACTIONS ──
-function inlineEditPos(e,stageId,posId){
-  const el=e.target;
+// ── LONG PRESS ──
+let _lpTimer=null,_lpTriggered=false;
+
+function startLongPress(e,stageId,posId){
+  _lpTriggered=false;
+  // Ripple анимация
+  const card=e.currentTarget;
+  const rect=card.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*1.5;
+  const ripple=document.createElement('div');
+  ripple.className='lp-ripple';
+  ripple.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(e.clientX-rect.left-size/2)+'px;top:'+(e.clientY-rect.top-size/2)+'px';
+  card.style.position='relative';card.style.overflow='hidden';
+  card.appendChild(ripple);
+  _lpTimer=setTimeout(()=>{
+    _lpTriggered=true;
+    ripple.remove();
+    if(navigator.vibrate)navigator.vibrate(40);
+    showPosMenu(e,stageId,posId);
+  },500);
+}
+function cancelLongPress(){
+  clearTimeout(_lpTimer);
+  _lpTimer=null;
+  document.querySelectorAll('.lp-ripple').forEach(r=>r.remove());
+}
+
+function showPosMenu(e,stageId,posId){
+  e.preventDefault();e.stopPropagation();
+  closeCtxMenu();
   const s=stages().find(st=>st.id===stageId);
   const p=(s?.positions||[]).find(pos=>pos.id===posId);
   if(!p)return;
+
+  const menu=document.createElement('div');
+  menu.className='ctx-menu';menu.id='ctxMenu';
+
+  const renameLabel=lang==='ru'?'Переименовать':lang==='az'?'Adını dəyişdir':'Rename';
+  const addLabel=lang==='ru'?'Добавить работу':lang==='az'?'İş əlavə et':'Add work';
+  const delLabel=lang==='ru'?'Удалить позицию':lang==='az'?'Mövqeni sil':'Delete position';
+
+  menu.innerHTML=
+    '<div class="ctx-item" onclick="closeCtxMenu();inlineEditPos('+stageId+','+posId+')">✏️ '+renameLabel+'</div>'+
+    '<div class="ctx-item" onclick="closeCtxMenu();quickAddWork('+stageId+','+posId+')">＋ '+addLabel+'</div>'+
+    '<div style="height:1px;background:var(--border);margin:4px 0"></div>'+
+    '<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deletePosConfirm('+stageId+','+posId+')">🗑 '+delLabel+'</div>';
+
+  // Позиционируем меню
+  const x=Math.min(e.clientX||e.touches?.[0]?.clientX||100, window.innerWidth-220);
+  const y=Math.min(e.clientY||e.touches?.[0]?.clientY||100, window.innerHeight-200);
+  menu.style.left=x+'px';
+  menu.style.top=y+'px';
+
+  document.body.appendChild(menu);
+  setTimeout(()=>document.addEventListener('click',closeCtxMenuOnOut),0);
+}
+function closeCtxMenu(){document.getElementById('ctxMenu')?.remove();document.removeEventListener('click',closeCtxMenuOnOut);}
+function closeCtxMenuOnOut(e){if(!e.target.closest('#ctxMenu'))closeCtxMenu();}
+
+function inlineEditPos(stageId,posId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  if(!p)return;
+  // Найдём элемент с именем позиции
+  const cards=document.querySelectorAll('.pos-card-name');
+  let el=null;
+  cards.forEach(c=>{if(c.textContent.trim()===p.name)el=c;});
+  if(!el)return showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Переименовать':'Rename')+'</div><div class="form-group"><input type="text" id="renameInput" value="'+p.name.replace(/"/g,'&quot;')+'"/></div><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button><button class="btn btn-primary" onclick="saveRename('+stageId+','+posId+')">'+(lang==='ru'?'Сохранить':'Save')+'</button></div>');
   el.contentEditable='true';
-  el.style.outline='1px solid rgba(201,170,124,.5)';
-  el.style.borderRadius='4px';
-  el.style.padding='2px 4px';
+  el.style.cssText='outline:1px solid rgba(201,170,124,.5);border-radius:4px;padding:2px 6px;min-width:60px';
   el.focus();
-  // Выделить всё
   const range=document.createRange();range.selectNodeContents(el);
   const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
   function finish(){
     const newName=el.textContent.trim()||p.name;
-    el.contentEditable='false';
-    el.style.outline='';el.style.padding='';
+    el.contentEditable='false';el.style.cssText='';
     if(newName!==p.name){
       updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(pos=>pos.id!==posId?pos:{...pos,name:newName})}));
       renderDetail();showToast(t('objUpdated'));
     }
   }
   el.onblur=finish;
-  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}if(e.key==='Escape'){el.textContent=p.name;el.blur();}};
+  el.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();el.blur();}if(ev.key==='Escape'){el.textContent=p.name;el.blur();}};
 }
-function quickAddWork(stageId,posId){
-  showModal('<div class="modal-handle"></div><div class="modal-title">👷 '+(lang==='ru'?'Быстрая работа':lang==='az'?'Tez iş':'Quick work')+'</div>'+
-    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Название':'Name')+'</label><input type="text" id="qwName" placeholder="'+(lang==='ru'?'Например: Копка':'E.g.: Digging')+'"/></div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+
-      '<div><label class="form-label">'+(lang==='ru'?'Договор ₼':'Contract ₼')+'</label><input type="number" id="qwContract" placeholder="0"/></div>'+
-      '<div><label class="form-label">'+(lang==='ru'?'Выплачено ₼':'Paid ₼')+'</label><input type="number" id="qwPaid" placeholder="0"/></div>'+
-    '</div>'+
-    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Подрядчик':'Contractor')+'</label><input type="text" id="qwContractor" placeholder="'+(lang==='ru'?'Имя или компания':'Name or company')+'"/></div>'+
-    '<div style="display:flex;gap:10px">'+
-      '<button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button>'+
-      '<button class="btn btn-primary" onclick="saveQuickWork('+stageId+','+posId+')">'+(lang==='ru'?'Добавить':'Add')+'</button>'+
-    '</div>');
+function saveRename(stageId,posId){
+  const name=document.getElementById('renameInput')?.value.trim();
+  if(!name){showToast(t('enterName'),'err');return;}
+  updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>p.id!==posId?p:{...p,name})}));
+  closeModal();renderDetail();showToast(t('objUpdated'));
 }
+
 function saveQuickWork(stageId,posId){
   const name=document.getElementById('qwName')?.value.trim();
   if(!name){showToast(t('enterName'),'err');return;}
