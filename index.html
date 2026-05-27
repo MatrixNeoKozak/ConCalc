@@ -233,6 +233,7 @@ input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
     </div>
     <div class="drawer-footer">
       <div style="font-size:11px;color:var(--text3);line-height:1.6" id="drawerFooterText">💾 Данные хранятся на устройстве</div>
+      <div style="font-size:10px;color:var(--gold);margin-top:4px;font-family:'DM Mono',monospace" id="storageBadge">💾 loading...</div>
     </div>
   </div>
 
@@ -349,23 +350,31 @@ function loadDB(){
   // Синхронно из localStorage пока IDB не загрузится
   return loadDBFallback();
 }
+let _storageSource='localStorage';
 function initDB(){
-  // Загружаем из IDB асинхронно и обновляем если данные новее
   idbLoad().then(idbData=>{
     if(idbData&&idbData.objects){
       db=idbData;
-      // Также мигрируем старые данные из localStorage в IDB если IDB был пустой
+      _storageSource='IndexedDB';
     } else {
       const fallback=loadDBFallback();
       db=fallback;
+      _storageSource='localStorage→IDB';
       idbSave(fallback);
     }
     renderDash();
+    updateStorageBadge();
   }).catch(e=>{
     console.warn('IDB load failed, using localStorage:',e);
     db=loadDBFallback();
+    _storageSource='localStorage (IDB error)';
     renderDash();
+    updateStorageBadge();
   });
+}
+function updateStorageBadge(){
+  const el=document.getElementById('storageBadge');
+  if(el)el.textContent='💾 '+_storageSource;
 }
 function saveDB(){idbSave(db);}
 function toggleWorkForm(){
