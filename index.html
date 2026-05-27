@@ -549,7 +549,7 @@ function goPos(posId){activePosId=posId;document.getElementById('pageDetail').cl
 function goBack(){
   const pp=document.getElementById('pagePos');
   if(!pp.classList.contains('page-hidden-right')){pp.classList.add('page-hidden-right');document.getElementById('pageDetail').classList.remove('page-hidden-left');renderDetail();}
-  else{document.getElementById('pageDetail').classList.add('page-hidden-right');document.getElementById('pageDash').classList.remove('page-hidden-left');}
+  else{document.getElementById('pageDetail').classList.add('page-hidden-right');document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();}
 }
 // ── DASH ──
 function renderDash(){
