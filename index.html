@@ -941,6 +941,19 @@ function saveRename(stageId,posId){
   closeModal();renderDetail();showToast(t('objUpdated'));
 }
 
+function quickAddWork(stageId,posId){
+  showModal('<div class="modal-handle"></div><div class="modal-title">👷 '+(lang==='ru'?'Быстрая работа':lang==='az'?'Tez iş':'Quick work')+'</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Название':'Name')+'</label><input type="text" id="qwName" placeholder="'+(lang==='ru'?'Например: Копка':'E.g.: Digging')+'"/></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+
+      '<div><label class="form-label">'+(lang==='ru'?'Договор ₼':'Contract ₼')+'</label><input type="number" id="qwContract" placeholder="0"/></div>'+
+      '<div><label class="form-label">'+(lang==='ru'?'Выплачено ₼':'Paid ₼')+'</label><input type="number" id="qwPaid" placeholder="0"/></div>'+
+    '</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Подрядчик':'Contractor')+'</label><input type="text" id="qwContractor" placeholder="'+(lang==='ru'?'Имя или компания':'Name or company')+'"/></div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button>'+
+      '<button class="btn btn-primary" onclick="saveQuickWork('+stageId+','+posId+')">'+(lang==='ru'?'Добавить':'Add')+'</button>'+
+    '</div>');
+}
 function saveQuickWork(stageId,posId){
   const name=document.getElementById('qwName')?.value.trim();
   if(!name){showToast(t('enterName'),'err');return;}
