@@ -675,8 +675,8 @@ function renderDetail(){
       const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
       const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
-      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};" onclick="_lpTriggered?void 0:goPos(${p.id})">
-        <div class="pos-card-header" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};cursor:pointer" onclick="_lpTriggered?void 0:goPos(${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+        <div class="pos-card-header">
           <div class="pos-status-dot ${sc}"></div>
           <div class="pos-card-name">${p.name}</div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -879,6 +879,7 @@ function cancelLongPress(){
 
 function showPosMenu(e,stageId,posId){
   e.preventDefault();e.stopPropagation();
+  cancelLongPress();
   closeCtxMenu();
   const s=stages().find(st=>st.id===stageId);
   const p=(s?.positions||[]).find(pos=>pos.id===posId);
