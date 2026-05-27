@@ -130,6 +130,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Mulish
 .add-form-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
 input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 12px;font-family:'Mulish',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
+input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* CONTEXT MENU */
 .ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:6px;z-index:300;min-width:200px;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:ctxIn .15s cubic-bezier(.34,1.56,.64,1)}
 @keyframes ctxIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
@@ -285,7 +286,8 @@ en:{appName:'Tikinti',myObjects:'My projects',objects:'MY PROJECTS',newObject:'�
 };
 let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
-function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+l.toUpperCase()));updateDrawerLabels();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
+function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+l.toUpperCase()));updateDrawerLabels();
+setupFormScroll();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
 function updateDrawerLabels(){document.getElementById('drawerSub').textContent=t('myObjects');const il=document.getElementById('importBtnLabel');if(il)il.textContent=t('importJson');document.getElementById('dlObjects').textContent=t('objects');document.getElementById('drawerBtnAdd').innerHTML=t('newObject');document.getElementById('drawerFooterText').textContent=t('dataStored');const pb=document.getElementById('drawerBtnPdf');if(pb)pb.innerHTML=t('pdfExport');const dl=document.getElementById('dlLang');if(dl)dl.textContent=lang==='en'?'LANGUAGE':lang==='az'?'DİL':'ЯЗЫК';['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+lang.toUpperCase()));}
 // ── FORMAT ──
 const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
@@ -385,6 +387,20 @@ function updateStorageBadge(){
   if(el)el.textContent='💾 '+_storageSource;
 }
 function saveDB(){idbSave(db);}
+
+// Скроллим форму в видимую область когда появляется клавиатура
+function setupFormScroll(){
+  document.addEventListener('focusin', e=>{
+    const input=e.target;
+    if(!input.matches('input,textarea'))return;
+    const form=input.closest('#workFormOuter,#matFormOuter');
+    if(!form)return;
+    setTimeout(()=>{
+      form.scrollIntoView({behavior:'smooth',block:'nearest'});
+      input.scrollIntoView({behavior:'smooth',block:'center'});
+    },300);
+  });
+}
 function fadeOutForm(el, cb){
   if(!el||el.style.display==='none'){if(cb)cb();return;}
   el.style.transition='opacity .2s ease';
