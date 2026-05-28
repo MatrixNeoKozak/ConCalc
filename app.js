@@ -860,7 +860,32 @@ function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
 function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
 function scrollCarouselTo(i){const c=document.getElementById('projCarousel');if(!c)return;const cards=c.querySelectorAll('.proj-carousel-card');if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
-function initCarouselDots(){const c=document.getElementById('projCarousel');if(!c||db.objects.length<=1){const d=document.getElementById('projDots');if(d)d.style.display='none';return;}c.addEventListener('scroll',()=>{const w=c.offsetWidth;const i=Math.round(c.scrollLeft/w);document.querySelectorAll('.proj-dot').forEach((d,j)=>{d.classList.toggle('active',j===i);});},{ passive:true });}
+function initCarouselDots(){
+  const c=document.getElementById('projCarousel');
+  const dotsEl=document.getElementById('projDots');
+  if(!c)return;
+  if(db.objects.length<=1){if(dotsEl)dotsEl.style.display='none';return;}
+  let _lastIdx=-1;
+  c.addEventListener('scroll',()=>{
+    const card=c.querySelector('.proj-carousel-card');
+    if(!card)return;
+    const cardW=card.offsetWidth+12;
+    const i=Math.round(c.scrollLeft/cardW);
+    if(i===_lastIdx)return;
+    _lastIdx=i;
+    // Обновить точки
+    document.querySelectorAll('.proj-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+    // Обновить активную карточку
+    document.querySelectorAll('.proj-carousel-card').forEach((card,j)=>card.classList.toggle('active-proj',j===i));
+    // Переключить активный объект и обновить данные внизу
+    const obj=db.objects[i];
+    if(obj&&obj.id!==db.activeObjectId){
+      db.activeObjectId=obj.id;
+      saveDB();
+      renderDashBottom();
+    }
+  },{passive:true});
+}
 function addObjectPrompt(){window._objfd={icon:'🏠'};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('newObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" placeholder="${t('objNamePh')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" placeholder="200000"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic==='🏠'?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="createObject()">${t('create')}</button></div>`);}
 function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return;window._objfd={id,icon:o.icon};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" value="${tName(o).replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" value="${o.totalBudget||''}"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic===o.icon?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="deleteObjectConfirm(${id})">${t('delete')}</button><button class="btn btn-primary" style="flex:1" onclick="saveObject()">${t('save')}</button></div>`);}
 function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
@@ -957,6 +982,19 @@ function renderDash(){
     <div class="proj-dots" id="projDots">
       ${db.objects.map((_,i)=>`<div class="proj-dot${i===0?' active':''}" onclick="scrollCarouselTo(${i})"></div>`).join('')}
     </div>
+    <div id="dashBottom"></div>`;
+  renderDashBottom();
+}
+function renderDashBottom(){
+  const o=curObj();if(!o)return;
+  const oSt=o.stages||[];
+  const oFact=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
+  const tb=o.totalBudget||0;
+  const totalDebt=oSt.reduce((a,s)=>a+stageDebt(s),0);
+  const isOver=oFact>tb&&tb>0;
+  const st=oSt;
+  const el=document.getElementById('dashBottom');if(!el)return;
+  el.innerHTML=`
     <div class="proj-section-header" style="margin-top:4px">
       <div class="proj-section-title">${lang==='ru'?'РАСХОДЫ':lang==='az'?'XƏRCLƏR':'EXPENSES'}</div>
     </div>
@@ -964,19 +1002,19 @@ function renderDash(){
       <div class="expense-row">
         <div class="expense-vals">
           <div class="expense-lbl">${t('fact')}</div>
-          <div class="expense-amount" style="color:var(--green)">${fmtShort(tf)}</div>
+          <div class="expense-amount" style="color:var(--green)">${fmtShort(oFact)}</div>
           <div class="expense-lbl">${t('budget')}</div>
           <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text2);margin-bottom:10px">${tb>0?fmtShort(tb):'—'}</div>
           <div class="expense-bar-track">
-            <div class="expense-bar-fill" style="width:${tb>0?Math.min(tf/tb*100,100):0}%;background:${isOver?'var(--red)':'var(--gold)'}"></div>
+            <div class="expense-bar-fill" style="width:${tb>0?Math.min(oFact/tb*100,100):0}%;background:${isOver?'var(--red)':'var(--gold)'}"></div>
           </div>
         </div>
-        <div style="flex-shrink:0;margin-left:8px">${tb>0?ringHTML(Math.min(tf/tb*100,100),isOver?'var(--red)':'var(--gold)',68):''}</div>
+        <div style="flex-shrink:0;margin-left:8px">${tb>0?ringHTML(Math.min(oFact/tb*100,100),isOver?'var(--red)':'var(--gold)',68):''}</div>
       </div>
       ${totalDebt>0?`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.6px">${t('debt')}</div><div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div></div>`:''}
     </div>
     <div class="proj-section-header">
-      <div class="proj-section-title">${t('stages')} · ${(tName(curObj())||curObj().name).toUpperCase()}</div>
+      <div class="proj-section-title">${t('stages')} · ${(tName(o)||o.name).toUpperCase()}</div>
       <button class="proj-section-link" onclick="showStageModal(null)">＋</button>
     </div>
     ${st.map((s,i)=>{
