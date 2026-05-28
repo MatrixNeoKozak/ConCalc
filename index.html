@@ -242,7 +242,7 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
         </div>
       </div>
       <div style="margin-top:4px;padding:0 4px">
-        <button class="drawer-btn drawer-btn-pdf" style="margin:0;width:100%;margin-bottom:4px" onclick="showContractorsPage()">👷 ${lang==='ru'?'Подрядчики':lang==='az'?'Podratçılar':'Contractors'}</button>
+        <button class="drawer-btn drawer-btn-pdf" style="margin:0;width:100%;margin-bottom:4px" onclick="showContractorsPage()" id="btnContractors">👷 Подрядчики</button>
       <button class="drawer-btn drawer-btn-pdf" style="margin:0;width:100%" onclick="closeDrawer();pinSettings()">🔐 PIN</button>
       </div>
     </div>
@@ -294,7 +294,7 @@ let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
 function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+l.toUpperCase()));updateDrawerLabels();
 setupFormScroll();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
-function updateDrawerLabels(){document.getElementById('drawerSub').textContent=t('myObjects');const il=document.getElementById('importBtnLabel');if(il)il.textContent=t('importJson');document.getElementById('dlObjects').textContent=t('objects');document.getElementById('drawerBtnAdd').innerHTML=t('newObject');document.getElementById('drawerFooterText').textContent=t('dataStored');const pb=document.getElementById('drawerBtnPdf');if(pb)pb.innerHTML=t('pdfExport');const dl=document.getElementById('dlLang');if(dl)dl.textContent=lang==='en'?'LANGUAGE':lang==='az'?'DİL':'ЯЗЫК';['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+lang.toUpperCase()));}
+function updateDrawerLabels(){document.getElementById('drawerSub').textContent=t('myObjects');const il=document.getElementById('importBtnLabel');if(il)il.textContent=t('importJson');document.getElementById('dlObjects').textContent=t('objects');document.getElementById('drawerBtnAdd').innerHTML=t('newObject');document.getElementById('drawerFooterText').textContent=t('dataStored');const pb=document.getElementById('drawerBtnPdf');if(pb)pb.innerHTML=t('pdfExport');const dl=document.getElementById('dlLang');if(dl)dl.textContent=lang==='en'?'LANGUAGE':lang==='az'?'DİL':'ЯЗЫК';['langAZ','langRU','langEN'].forEach(id=>document.getElementById(id)?.classList.toggle('active',id==='lang'+lang.toUpperCase()));const bc=document.getElementById('btnContractors');if(bc)bc.textContent='👷 '+(lang==='ru'?'Подрядчики':lang==='az'?'Podratçılar':'Contractors');}
 // ── FORMAT ──
 const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
 const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(abs/1e6).toFixed(1).replace('.0','')+' млн ₼';return fmt(n);};
@@ -309,6 +309,7 @@ const IDB_KEY='main';
 
 // ── IndexedDB ──
 let _idb=null;
+
 function openIDB(){
   return new Promise((resolve,reject)=>{
     if(_idb){resolve(_idb);return;}
@@ -535,9 +536,10 @@ function showContractorDetail(id){
 
 function setContractorSpec(id,spec){
   const list=loadContractors();
-  const c=list.find(x=>x.id==id);
+  const c=list.find(x=>String(x.id)===String(id));
   if(c){c.specialization=c.specialization===spec?'':spec;saveContractors(list);}
-  showContractorDetail(id);
+  closeModal();
+  setTimeout(function(){showContractorDetail(id);},50);
 }
 
 function deleteContractor(id){
