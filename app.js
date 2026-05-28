@@ -909,33 +909,6 @@ function renderDash(){
     ${(!isStandalone&&!isIOS&&window._installPrompt)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">${t('install')}</div></div><button class="btn btn-sm" style="background:rgba(201,170,124,.2);color:#C9AA7C;border:1px solid rgba(201,170,124,.3)" onclick="installApp()">${t('installBtn')}</button></div></div>`:''}
     <div class="dash-greeting">
       <div class="dash-greeting-title">${greet} 👋</div>
-      <div class="dash-greeting-sub">${lang==='ru'?'Вот что происходит с вашими проектами':lang==='az'?'Layihələrinizdə baş verənlər':'Here\'s what\'s happening on your projects'}</div>
-    </div>
-    <div class="overview-grid">
-      <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(201,170,124,.12);color:var(--gold)"><i class="ph ph-buildings"></i></div>
-        <div class="overview-card-val">${db.objects.length}</div>
-        <div class="overview-card-lbl">${lang==='ru'?'Проектов':lang==='az'?'Layihə':'Projects'}</div>
-      </div>
-      <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(128,200,154,.12);color:var(--green)"><i class="ph ph-wallet"></i></div>
-        <div class="overview-card-val" style="font-size:16px;color:${isOver?'var(--red)':'var(--gold)'}">${tb>0?fmtShort(Math.abs(rem)):'—'}</div>
-        <div class="overview-card-lbl">${lang==='ru'?(isOver?'Перерасход':'Остаток'):lang==='az'?(isOver?'Artıq':'Qalıq'):(isOver?'Over budget':'Remaining')}</div>
-      </div>
-      <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(123,184,204,.12);color:var(--blue)"><i class="ph ph-chart-bar"></i></div>
-        <div class="overview-card-val" style="color:var(--blue)">${avgCpl}%</div>
-        <div class="overview-card-lbl">${lang==='ru'?'Ср. выполнение':lang==='az'?'Ort. icra':'Avg. done'}</div>
-      </div>
-      <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(204,123,123,.12);color:var(--red)"><i class="ph ph-warning-circle"></i></div>
-        <div class="overview-card-val" style="color:${totalOvd>0?'var(--red)':'var(--text)'}">${totalOvd}</div>
-        <div class="overview-card-lbl">${lang==='ru'?'Просрочено':lang==='az'?'Gecikmiş':'Delayed'}</div>
-      </div>
-    </div>
-    <div class="proj-section-header">
-      <div class="proj-section-title">${lang==='ru'?'МОИ ПРОЕКТЫ':lang==='az'?'LAYİHƏLƏRİM':'MY PROJECTS'}</div>
-      <button class="proj-section-link" onclick="switchTab('projects')">${lang==='ru'?'Все →':lang==='az'?'Hamısı →':'All →'}</button>
     </div>
     <div class="proj-carousel" id="projCarousel">
     ${db.objects.map((o,i)=>{
@@ -944,39 +917,38 @@ function renderDash(){
       const oSmeta=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
       const oPct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
       const isActive=o.id===db.activeObjectId;
-      const deadlines=oSt.filter(s=>s.endDate).map(s=>s.endDate).sort();
-      const nd=deadlines[0];
-      const ndOver=nd&&nd<new Date().toISOString().slice(0,10);
       const oOvd=oSt.reduce((a,s)=>a+stageOverdueCount(s),0);
-      const ringCol=oPct>=80?'var(--green)':oPct>=40?'var(--gold)':'var(--red)';
+      const oDebt=oSt.reduce((a,s)=>a+stageDebt(s),0);
+      const ringCol=oPct>=80?'var(--green)':oPct>=40?'var(--gold)':'var(--blue)';
       const doneStages=oSt.filter(s=>s.status==='done').length;
+      const budgetLeft=o.totalBudget>0?o.totalBudget-oFact:null;
+      const isOverBudget=budgetLeft!==null&&budgetLeft<0;
       return`<div class="proj-carousel-card${isActive?' active-proj':''}" style="animation-delay:${i*.08}s" data-obj-id="${o.id}" onclick="switchObject(${o.id})">
         <div class="proj-carousel-top">
-          <div>
-            <div class="proj-carousel-icon">${o.icon}</div>
-          </div>
-          <div style="flex:1;min-width:0;padding:0 12px">
+          <div class="proj-carousel-icon">${o.icon}</div>
+          <div style="flex:1;min-width:0;padding:0 14px">
             <div class="proj-carousel-name">${tName(o)||o.name}</div>
-            <div class="proj-carousel-sub">${oSt.length} ${lang==='en'?'stages':lang==='az'?'mərhələ':'эт.'} · ${doneStages} ${lang==='ru'?'готово':lang==='az'?'hazır':'done'}</div>
-            ${nd?`<div style="font-size:11px;margin-top:3px;color:${ndOver?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${nd.split('-').reverse().join('.')}</div>`:''}
-            ${oOvd>0?`<div style="font-size:11px;color:var(--red);margin-top:2px"><i class="ph ph-warning"></i> ${oOvd} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
+            <div class="proj-carousel-sub">${oSt.length} ${lang==='ru'?'эт.':lang==='az'?'mərhələ':'stages'} · ${doneStages} ${lang==='ru'?'готово':lang==='az'?'hazır':'done'}</div>
+            ${oOvd>0?`<div style="font-size:12px;color:var(--red);margin-top:5px;font-weight:600"><i class="ph ph-warning"></i> ${oOvd} ${lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue'}</div>`:''}
           </div>
-          <div style="flex-shrink:0">${ringHTML(oPct,ringCol,56)}</div>
+          <div style="flex-shrink:0">${ringHTML(oPct,ringCol,68)}</div>
         </div>
         <div class="proj-carousel-stats">
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
-            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Потрачено':lang==='az'?'Xərcləndi':'Spent'}</div>
+            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Потрачено':'Spent'}</div>
           </div>
           <div style="width:1px;background:var(--border)"></div>
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:${o.totalBudget>0?'var(--text)':'var(--text3)'}">${o.totalBudget>0?fmtShort(o.totalBudget):'—'}</div>
-            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Бюджет':lang==='az'?'Büdcə':'Budget'}</div>
+            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Бюджет':'Budget'}</div>
           </div>
           <div style="width:1px;background:var(--border)"></div>
           <div class="proj-carousel-stat">
-            <div class="proj-carousel-stat-val" style="color:${oPct>=80?'var(--green)':oPct>0?'var(--gold)':'var(--text3)'}">${Math.round(oPct)}%</div>
-            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Прогресс':lang==='az'?'İcra':'Progress'}</div>
+            ${oDebt>0
+              ?`<div class="proj-carousel-stat-val" style="color:var(--red)">${fmtShort(oDebt)}</div><div class="proj-carousel-stat-lbl" style="color:var(--red)">${lang==='ru'?'К выплате':'To pay'}</div>`
+              :`<div class="proj-carousel-stat-val" style="color:${isOverBudget?'var(--red)':'var(--text)'}">${budgetLeft!==null?fmtShort(Math.abs(budgetLeft)):'—'}</div><div class="proj-carousel-stat-lbl" style="color:${isOverBudget?'var(--red)':'var(--text3)'}">${isOverBudget?(lang==='ru'?'Перерасход':'Over'):(lang==='ru'?'Остаток':'Left')}</div>`
+            }
           </div>
         </div>
       </div>`;
@@ -985,7 +957,7 @@ function renderDash(){
     <div class="proj-dots" id="projDots">
       ${db.objects.map((_,i)=>`<div class="proj-dot${i===0?' active':''}" onclick="scrollCarouselTo(${i})"></div>`).join('')}
     </div>
-    <div class="proj-section-header" style="margin-top:6px">
+    <div class="proj-section-header" style="margin-top:4px">
       <div class="proj-section-title">${lang==='ru'?'РАСХОДЫ':lang==='az'?'XƏRCLƏR':'EXPENSES'}</div>
     </div>
     <div class="expense-card">

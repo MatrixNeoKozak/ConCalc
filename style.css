@@ -206,16 +206,16 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* Горизонтальная карусель проектов */
 .proj-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:16px;gap:12px;margin:0 -16px 4px;padding:0 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .proj-carousel::-webkit-scrollbar{display:none}
-.proj-carousel-card{scroll-snap-align:start;flex-shrink:0;width:calc(85vw);max-width:320px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:18px;cursor:pointer;transition:transform .18s;position:relative;overflow:hidden;animation:fadeUp .35s ease both}
+.proj-carousel-card{scroll-snap-align:start;flex-shrink:0;width:calc(88vw);max-width:360px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:20px;cursor:pointer;transition:transform .18s;position:relative;overflow:hidden;animation:fadeUp .35s ease both}
 .proj-carousel-card:active{transform:scale(.97)}
 .proj-carousel-card.active-proj{border-color:rgba(201,170,124,.4);background:linear-gradient(135deg,rgba(201,170,124,.07) 0%,var(--bg2) 100%)}
 .proj-carousel-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
 .proj-carousel-icon{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:28px}
-.proj-carousel-name{font-size:16px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.proj-carousel-name{font-size:17px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .proj-carousel-sub{font-size:11px;color:var(--text3)}
 .proj-carousel-stats{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
 .proj-carousel-stat{flex:1;text-align:center}
-.proj-carousel-stat-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:700;margin-bottom:2px}
+.proj-carousel-stat-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;margin-bottom:2px}
 .proj-carousel-stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
 /* Точки пагинации */
 .proj-dots{display:flex;justify-content:center;gap:5px;margin-bottom:20px}
