@@ -1,83 +1,103 @@
-# Tikinti — PWA для учёта бюджета строительства
+# Tikinti / Construct — PWA для учёта бюджета строительства
 
 ## Что это
-Мобильное PWA приложение для прорабов и хозяев строительства. Позволяет вести учёт этапов, позиций, работ, материалов и подрядчиков. Основная аудитория — частное строительство в Азербайджане/СНГ.
+Мобильное PWA приложение для прорабов и хозяев строительства. Учёт этапов, позиций, работ, материалов и подрядчиков. Аудитория — частное строительство в Азербайджане/СНГ. Пользователь — Дмитрий, работает в том числе на барже.
 
-## Сайт
-https://demohi6.github.io/ConCalc/
+## Репозиторий и деплой
+- GitHub: https://github.com/demohi6/ConCalc
+- Сайт: https://demohi6.github.io/ConCalc/
+- Деплой: GitHub Actions → GitHub Pages (автоматически при каждом push в main)
+- Локальный сервер: `serve.ps1` (PowerShell HttpListener на порту 3000, SVG mime-тип добавлен)
 
 ## Технический стек
-- **Файлы**: `index.html` (4KB) + `style.css` (21KB) + `app.js` (136KB)
-- **Хранилище**: IndexedDB (основное) + localStorage (fallback)
-- **Деплой**: GitHub Actions → GitHub Pages (автоматически при каждом коммите в main)
+- **Файлы**: `index.html` + `style.css` + `app.js` (vanilla JS, без фреймворков)
+- **Хранилище**: IndexedDB (основное) + localStorage (fallback, ключ `isapp_v9`)
+- **Иконки**: Phosphor Icons (локальный шрифт `icons/phosphor/Fonts/regular/`, CSS в `icons/phosphor.css`)
 - **Шрифты**: Unbounded, Mulish, DM Mono (Google Fonts)
-- **Язык**: Vanilla JS, без фреймворков
+- **Лого**: `icons/Construct-light.svg` (текст белый, знак золотой), оригинал `icons/Construct.svg` (чёрный, хранить)
 
 ## Структура данных
 ```
 DB → objects[] → stages[] → positions[] → works[] + mats[]
 ```
-- **Object**: id, name, icon, totalBudget, stages[]
+- **Object**: id, name, icon (emoji), totalBudget, stages[]
 - **Stage**: id, name, icon, color, status, positions[], endDate, note
-- **Position**: id, name, status, works[], mats[]
+- **Position**: id, name, status ('idle'|'active'|'done'), works[], mats[]
 - **Work**: id, name, contractAmount, paid, contractor, phone, startDate, endDate, note, done
 - **Mat**: id, name, qty, unit, price, note
 
 ## Ключевые функции
-- Многоязычность: RU / AZ / EN (функция `t(key)`)
-- Переводы шаблонов: `tr(key)` через словарь `TPL_TR`
-- IndexedDB: `idbSave()`, `idbLoad()`, `initDB()`
-- Расчёт долга: `stageDebt(s)`, `posDebt(p)`, `stagePaid(s)`, `stageContract(s)`
-- Просрочка: `isOverdue(w)`, `posHasOverdue(p)`, `stageHasOverdue(s)`
-- Автостатус этапа: `autoStageStatus(stageId)`
-- PDF экспорт: `exportPDF()`
-- База подрядчиков: `loadContractors()`, `saveContractors()`, `upsertContractor()`, `searchContractors()`
+- `t(key)` — i18n (RU/AZ/EN), `tr(key)` — переводы шаблонов
+- `idbSave()`, `idbLoad()`, `initDB()` — IndexedDB
+- `stageDebt(s)`, `stageFact(s)`, `stageSmeta(s)` — финансовые расчёты
+- `stageOverdueCount(s)`, `stageHasOverdue(s)` — просрочка
+- `ringHTML(pct, color, size)` — SVG прогресс-кольцо
+- `renderDash()` + `renderDashBottom()` — дашборд (разделены: карусель отдельно от расходов/этапов)
+- `renderDetail()`, `renderPos()` — страницы этапа и позиции
+- `renderMasters()`, `renderProjects()`, `renderMore()` — экраны табов
+- `initCarouselDots()` — свайп карусели → меняет activeObjectId → вызывает renderDashBottom()
 
-## Навигация (3 страницы)
-- `pageDash` — дашборд со списком этапов
-- `pageDetail` — страница этапа со списком позиций
-- `pagePos` — страница позиции с работами и материалами
+## Навигация (страницы в #app)
+- `pageDash` — главная
+- `pageDetail` — этап (drill-down из pageDash)
+- `pagePos` — позиция (drill-down из pageDetail)
+- `pageMasters` — подрядчики (таб)
+- `pageProjects` — проекты (таб)
+- `pageMore` — настройки (таб)
 
-## Таб бар
-HTML таб бар находится в `index.html` внутри `#app`, перед `#toast`:
+Переключение табов: `switchTab(tab)` показывает/скрывает через CSS классы `page-hidden-right`.
+
+## Таб бар (index.html)
+5 равных табов, `flex:1` каждый — структура симметрична:
 ```html
-<div class="tab-bar" id="tabBar">
-  🏠 Главная | 👷 Мастера | ➕ | 📁 Проекты | ••• Ещё
-</div>
+<div class="tab-item" id="tab-home">      ph-house
+<div class="tab-item" id="tab-masters">   ph-hard-hat
+<div class="tab-item tab-item-add" id="tabAdd">  .tab-add-bubble (золотой квадрат, без подписи)
+<div class="tab-item" id="tab-projects">  ph-folder-open
+<div class="tab-item" id="tab-more">      ph-dots-three
 ```
-Табы переключаются через `switchTab(tab)`, метки обновляются через `updateTabLabels()`.
+
+## Дашборд — структура renderDash()
+1. Баннер установки PWA (если нужно)
+2. Приветствие (грит по времени суток)
+3. **Карусель проектов** `.proj-carousel` (88vw, scroll-snap, scroll-padding-left:16px, кольцо 68px)
+   - Внутри каждой карточки: просрочка (красным), потрачено, бюджет, к выплате/остаток
+4. Точки `.proj-dots`
+5. `<div id="dashBottom">` — рендерится через `renderDashBottom()` отдельно
 
 ## CSS переменные
 ```css
---bg: #0D0F14
---bg2: #13161C
---bg3: #1A1E27
---gold: #C9AA7C
---green: #80C89A
---red: #CC7B7B
---blue: #7BB8CC
---text: #EAE6DE
---text2: rgba(234,230,222,.55)
---text3: rgba(234,230,222,.28)
+--bg:#0D0F14  --bg2:#13161C  --bg3:#1A1E27
+--gold:#C9AA7C  --green:#80C89A  --red:#CC7B7B  --blue:#7BB8CC
+--text:#EAE6DE  --text2:rgba(234,230,222,.55)  --text3:rgba(234,230,222,.28)
 ```
 
-## Важные правила при редактировании
-1. **Файлы разделены**: HTML в `index.html`, стили в `style.css`, логика в `app.js` — редактировать каждый отдельно
-2. **Всегда проверять синтаксис JS**: проверить `app.js` через `node --check app.js`
-2. **Осторожно с кавычками**: JS строки с HTML внутри легко ломаются — использовать data-атрибуты вместо onclick с параметрами
-3. **После изменений**: `git add . && git commit -m "описание" && git push` — GitHub Actions сам задеплоит
-4. **Бэкап перед большими изменениями**: обновить `index_backup.html`
+## Что сделано (сессия 28 мая 2026)
+- Разбит монолитный index.html → app.js + style.css
+- Удалён drawer/burger, добавлен и отлажен таб бар
+- Phosphor Icons подключены локально, все эмодзи в UI заменены иконками
+- Лого Construct.svg → хедер полностью удалён (лого хранится в icons/)
+- Горизонтальная карусель проектов с scroll-snap
+- Свайп карусели переключает активный объект + обновляет данные без сброса карусели
+- Убраны 4 блока статистики (Проектов / Остаток / Ср.выполнение / Просрочено)
+- Каждый таб — отдельный полноценный экран (не модалка)
+- Исправлен баг: `idbData.objects` пустой массив — truthy, перебивал localStorage → добавлен `.length>0`
+- Исправлен баг: мёртвые ссылки на `headerTitle`/`headerSub` после удаления хедера
+- Симметричный таббар без `justify-content:space-around`
 
-## Цели проекта (ROADMAP)
-1. ✅ UX и функционал (в работе)
-2. 🔄 База подрядчиков (добавлена, нужна доработка)
-3. ✅ Таб бар (починен)
-4. ⏳ Роли (прораб/хозяин/мастер/бухгалтер)
-5. ⏳ Аккаунты + Firebase облако
-6. ⏳ Рейтинг и маркетплейс
-7. ⏳ Кроссплатформ (Capacitor для APK, Tauri для desktop)
+## Правила при редактировании
+1. Файлы разделены: HTML / CSS / JS — редактировать каждый отдельно
+2. Node.js на машине нет — синтаксис проверять через `preview_eval` в браузере
+3. Пуш: `git add [файлы] && git commit -m "..." && git push origin main`
+4. Git credentials: при первом пуше открывается браузер (аккаунт demohi6)
+5. Превью: `preview_start tikinti` (порт 3000); скриншот иногда таймаутит → перезапустить сервер
+6. Тестовые данные: вставлять через `idbSave(data); db=data; renderDash()` в preview_eval
+7. Бекапы (не коммитятся): app_backup.js, style_backup.css, index_backup.html
 
-## Что нужно сделать прямо сейчас
-1. ✅ Разбить index.html на отдельные файлы (app.js, style.css) — сделано
-2. ✅ Починить таб бар — сделано, HTML добавлен в index.html
-3. ⏳ Почистить код от мусора старых версий (ringHTML, неиспользуемые CSS классы)
+## ROADMAP
+- ⏳ Экран Проектов — доработать UX
+- ⏳ SSH с телефона (ошибка 0x80072F8F при установке OpenSSH, WiFi блокирует Windows Update)
+- ⏳ Анимации переходов между табами
+- ⏳ Роли (прораб / хозяин / мастер / бухгалтер)
+- ⏳ Firebase облако + аккаунты
+- ⏳ Кроссплатформ (Capacitor/Tauri)
