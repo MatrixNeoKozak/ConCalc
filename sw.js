@@ -1,8 +1,6 @@
-// v10 - force update
-const CACHE = 'tikinti-v10';
-self.addEventListener('install', e => {
-  self.skipWaiting();
-});
+// v11 - force update
+const CACHE = 'tikinti-v11';
+self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))))
