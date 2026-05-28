@@ -1562,8 +1562,8 @@ function exportPDF(){
       <i class="tab-icon ph ph-hard-hat"></i>
       <div class="tab-label" id="tabLabelMasters">Мастера</div>
     </div>
-    <div class="tab-item" id="tabAdd" onclick="onTabAdd()">
-      <i class="tab-icon ph ph-plus-circle" style="color:var(--gold)"></i>
+    <div class="tab-item tab-item-add" id="tabAdd" onclick="onTabAdd()">
+      <div class="tab-add-bubble"><i class="ph ph-plus"></i></div>
       <div class="tab-label" style="color:var(--gold)">Добавить</div>
     </div>
     <div class="tab-item" id="tab-projects" onclick="switchTab('projects')">
