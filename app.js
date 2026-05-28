@@ -822,8 +822,6 @@ function renderDash(){
   const isOver=tf>tb&&tb>0;
   const rem=tb-tf;
   // ── Header ──
-  document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:28px;display:block">`;
-  document.getElementById('headerSub').textContent='';
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
   const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   const hr=new Date().getHours();
@@ -1630,7 +1628,6 @@ addSwipeBack(document.getElementById('pageDetail'), goBack);
 addSwipeBack(document.getElementById('pagePos'), goBack);
 
 // ── INIT ──
-document.getElementById('btnAdd').onclick=()=>showStageModal(null);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // Инициализация: сначала показываем из localStorage, потом обновляем из IDB
 db=loadDB();
