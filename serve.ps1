@@ -1,5 +1,5 @@
 $listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add('http://+:3000/')
+$listener.Prefixes.Add('http://localhost:3000/')
 $listener.Start()
 while ($listener.IsListening) {
     $ctx = $listener.GetContext()
@@ -16,6 +16,9 @@ while ($listener.IsListening) {
             '.js'   { 'application/javascript' }
             '.json' { 'application/json' }
             '.png'  { 'image/png' }
+            '.svg'  { 'image/svg+xml' }
+            '.ico'  { 'image/x-icon' }
+            '.webp' { 'image/webp' }
             default { 'application/octet-stream' }
         }
         $bytes = [System.IO.File]::ReadAllBytes($file)

@@ -92,12 +92,14 @@ function initDB(){
       idbSave(fallback);
     }
     renderDash();
+    setTimeout(initCarouselDots,50);
     updateStorageBadge();
   }).catch(e=>{
     console.warn('IDB load failed, using localStorage:',e);
     db=loadDBFallback();
     _storageSource='localStorage (IDB error)';
     renderDash();
+    setTimeout(initCarouselDots,50);
     updateStorageBadge();
   });
 }
@@ -162,7 +164,7 @@ function showContractorsPage(){
   const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
   showModal('<div class="modal-handle"></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
-      '<div class="modal-title" style="margin-bottom:0">👷 '+title+'</div>'+
+      '<div class="modal-title" style="margin-bottom:0"><i class="ph ph-hard-hat"></i> '+title+'</div>'+
       '<button onclick="addContractorManual()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ '+addLabel+'</button>'+
     '</div>'+
     (list.length?list.map(c=>{
@@ -172,14 +174,14 @@ function showContractorsPage(){
         '<div style="flex:1;min-width:0">'+
           '<div style="font-size:14px;font-weight:600;margin-bottom:2px">'+c.name+'</div>'+
           '<div style="font-size:11px;color:var(--text3)">'+
-            (c.phone?'📞 '+c.phone+' · ':'')+
+            (c.phone?'<i class="ph ph-phone"></i> '+c.phone+' · ':'')+
             (c.specialization?c.specialization+' · ':'')+
             stats.works.length+' '+(lang==='ru'?'работ':lang==='az'?'iş':'works')+
           '</div>'+
         '</div>'+
         '<div style="text-align:right;flex-shrink:0">'+
-          (stats.debt>0?'<div style="font-size:11px;color:var(--red);font-weight:700">⚠ '+fmtShort(stats.debt)+'</div>':'')+
-          '<div style="font-size:11px;color:var(--text3)">'+fmtShort(stats.paid)+' ✓</div>'+
+          (stats.debt>0?'<div style="font-size:11px;color:var(--red);font-weight:700"><i class="ph ph-warning"></i> '+fmtShort(stats.debt)+'</div>':'')+
+          '<div style="font-size:11px;color:var(--text3);color:var(--green)"><i class="ph ph-check"></i> '+fmtShort(stats.paid)+'</div>'+
         '</div>'+
       '</div>';
     }).join(''):'<div style="text-align:center;padding:32px 0;color:var(--text3)">'+noLabel+'</div>')+
@@ -204,7 +206,7 @@ function showContractorDetail(id){
       '</div>'+
       '<div style="text-align:right;flex-shrink:0">'+
         '<div style="font-size:12px">'+fmtShort(w.contract)+'</div>'+
-        (w.paid>0?'<div style="font-size:10px;color:var(--green)">✓ '+fmtShort(w.paid)+'</div>':'')+
+        (w.paid>0?'<div style="font-size:10px;color:var(--green)"><i class="ph ph-check"></i> '+fmtShort(w.paid)+'</div>':'')+
       '</div>'+
     '</div>';
   }).join('');
@@ -213,7 +215,7 @@ function showContractorDetail(id){
     '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'+
       '<div style="width:50px;height:50px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--gold)">'+c.name[0].toUpperCase()+'</div>'+
       '<div style="flex:1"><div style="font-size:16px;font-weight:700;margin-bottom:2px">'+c.name+'</div>'+
-      (c.phone?'<div><a href="tel:'+c.phone+'" style="color:var(--blue);font-size:12px;text-decoration:none">📞 '+c.phone+'</a></div>':'')+
+      (c.phone?'<div><a href="tel:'+c.phone+'" style="color:var(--blue);font-size:12px;text-decoration:none"><i class="ph ph-phone"></i> '+c.phone+'</a></div>':'')+
       '</div>'+
     '</div>'+
     '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Специализация':lang==='az'?'İxtisas':'Specialization')+'</label>'+
@@ -268,7 +270,7 @@ function deleteContractor(id){
 
 function addContractorManual(){
   showModal('<div class="modal-handle"></div>'+
-    '<div class="modal-title">👷 '+(lang==='ru'?'Новый подрядчик':'New contractor')+'</div>'+
+    '<div class="modal-title"><i class="ph ph-hard-hat"></i> '+(lang==='ru'?'Новый подрядчик':'New contractor')+'</div>'+
     '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Имя':'Name')+'</label><input type="text" id="cnName" placeholder="'+(lang==='ru'?'Иван Петров':'John Smith')+'"/></div>'+
     '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Телефон':'Phone')+'</label><input type="text" id="cnPhone" placeholder="+7 000 000-00-00"/></div>'+
     '<div style="display:flex;gap:10px">'+
@@ -331,7 +333,7 @@ function showProjectsPage(){
   const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
   let html='<div class="modal-handle"></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
-      '<div class="modal-title" style="margin-bottom:0">📁 '+title+'</div>'+
+      '<div class="modal-title" style="margin-bottom:0"><i class="ph ph-folder-open"></i> '+title+'</div>'+
       '<button onclick="closeModal();showObjectModal()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">＋ '+addLabel+'</button>'+
     '</div>';
   objs.forEach(function(o){
@@ -343,7 +345,7 @@ function showProjectsPage(){
         '<div style="font-size:14px;font-weight:700;margin-bottom:2px">'+(o.name||'')+'</div>'+
         '<div style="font-size:11px;color:var(--text3)">'+(o.stages||[]).length+' '+(lang==='ru'?'этапов':'stages')+' · '+fmtShort(tf)+'</div>'+
       '</div>'+
-      (isActive?'<div style="font-size:11px;color:var(--gold);font-weight:600">✓</div>':'')+
+      (isActive?'<div style="font-size:16px;color:var(--gold)"><i class="ph ph-check-circle"></i></div>':'')+
     '</div>';
   });
   showModal(html);
@@ -372,16 +374,16 @@ function showMorePage(){
         '</div>'+
       '</div>'+
       // PDF
-      '<button onclick="closeModal();exportPDF()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">📄 PDF '+(lang==='ru'?'Экспорт':'Export')+'</button>'+
+      '<button onclick="closeModal();exportPDF()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left"><i class="ph ph-file"></i> PDF '+(lang==='ru'?'Экспорт':'Export')+'</button>'+
       // Экспорт JSON
-      '<button onclick="closeModal();exportData()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">💾 '+(lang==='ru'?'Экспорт JSON':'Export JSON')+'</button>'+
+      '<button onclick="closeModal();exportData()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left"><i class="ph ph-export"></i> '+(lang==='ru'?'Экспорт JSON':'Export JSON')+'</button>'+
       // Импорт JSON
-      '<button id="moreImportBtn" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;width:100%">📥 '+(lang==='ru'?'Импорт JSON':'Import JSON')+'</button>'+
+      '<button id="moreImportBtn" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;width:100%"><i class="ph ph-download"></i> '+(lang==='ru'?'Импорт JSON':'Import JSON')+'</button>'+
       // PIN
-      '<button onclick="closeModal();pinSettings()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">🔐 PIN</button>'+
+      '<button onclick="closeModal();pinSettings()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left"><i class="ph ph-lock"></i> PIN</button>'+
       // Хранилище
       '<div style="background:var(--bg3);border-radius:14px;padding:12px 16px;font-size:11px;color:var(--text3)">'+
-        '💾 '+(lang==='ru'?'Данные хранятся на устройстве':'Data stored on device')+
+        '<i class="ph ph-coins"></i> '+(lang==='ru'?'Данные хранятся на устройстве':'Data stored on device')+
         '<span id="storageBadge" style="margin-left:8px;color:var(--gold)"></span>'+
       '</div>'+
     '</div>';
@@ -778,6 +780,8 @@ function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-
 // ── TOAST ──
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
 function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
+function scrollCarouselTo(i){const c=document.getElementById('projCarousel');if(!c)return;const cards=c.querySelectorAll('.proj-carousel-card');if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
+function initCarouselDots(){const c=document.getElementById('projCarousel');if(!c||db.objects.length<=1){const d=document.getElementById('projDots');if(d)d.style.display='none';return;}c.addEventListener('scroll',()=>{const w=c.offsetWidth;const i=Math.round(c.scrollLeft/w);document.querySelectorAll('.proj-dot').forEach((d,j)=>{d.classList.toggle('active',j===i);});},{ passive:true });}
 function addObjectPrompt(){window._objfd={icon:'🏠'};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('newObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" placeholder="${t('objNamePh')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" placeholder="200000"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic==='🏠'?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="createObject()">${t('create')}</button></div>`);}
 function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return;window._objfd={id,icon:o.icon};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" value="${tName(o).replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" value="${o.totalBudget||''}"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic===o.icon?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="deleteObjectConfirm(${id})">${t('delete')}</button><button class="btn btn-primary" style="flex:1" onclick="saveObject()">${t('save')}</button></div>`);}
 function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
@@ -796,11 +800,11 @@ function goBack(){
 // ── DASH ──
 function renderDash(){
   if(db.objects.length===0){
-    document.getElementById('headerTitle').innerHTML=`🏡 <span>Tikinti</span>`;
+    document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block">`;
     document.getElementById('headerSub').textContent='';
     document.getElementById('dashContent').innerHTML=`
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;min-height:60vh">
-        <div style="font-size:64px;margin-bottom:20px">🏗</div>
+        <div style="font-size:64px;margin-bottom:20px;color:var(--gold)"><i class="ph ph-buildings"></i></div>
         <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;color:var(--gold);margin-bottom:10px">Tikinti</div>
         <div style="font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.6">${lang==='ru'?'Учёт бюджета строительства':lang==='az'?'Tikinti büdcəsinin uçotu':'Construction budget tracker'}</div>
         <button class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px" onclick="addObjectPrompt()">＋ ${t('newObj')}</button>
@@ -818,7 +822,7 @@ function renderDash(){
   const isOver=tf>tb&&tb>0;
   const rem=tb-tf;
   // ── Header ──
-  document.getElementById('headerTitle').innerHTML=`🏡 <span>Tikinti</span>`;
+  document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block">`;
   document.getElementById('headerSub').textContent='';
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
   const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
@@ -826,7 +830,7 @@ function renderDash(){
   const greet=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):lang==='az'?(hr<12?'Sabahınız xeyir':hr<17?'Günortanız xeyir':'Axşamınız xeyir'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
   const st=stages();
   document.getElementById('dashContent').innerHTML=`
-    ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px">📲</div><div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div><div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
+    ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px;color:var(--gold)"><i class="ph ph-device-mobile"></i></div><div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div><div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
     ${(!isStandalone&&!isIOS&&window._installPrompt)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">${t('install')}</div></div><button class="btn btn-sm" style="background:rgba(201,170,124,.2);color:#C9AA7C;border:1px solid rgba(201,170,124,.3)" onclick="installApp()">${t('installBtn')}</button></div></div>`:''}
     <div class="dash-greeting">
       <div class="dash-greeting-title">${greet} 👋</div>
@@ -834,22 +838,22 @@ function renderDash(){
     </div>
     <div class="overview-grid">
       <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(201,170,124,.12)">🏗</div>
+        <div class="overview-card-icon" style="background:rgba(201,170,124,.12);color:var(--gold)"><i class="ph ph-buildings"></i></div>
         <div class="overview-card-val">${db.objects.length}</div>
         <div class="overview-card-lbl">${lang==='ru'?'Проектов':lang==='az'?'Layihə':'Projects'}</div>
       </div>
       <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(128,200,154,.12)">💰</div>
+        <div class="overview-card-icon" style="background:rgba(128,200,154,.12);color:var(--green)"><i class="ph ph-wallet"></i></div>
         <div class="overview-card-val" style="font-size:16px;color:${isOver?'var(--red)':'var(--gold)'}">${tb>0?fmtShort(Math.abs(rem)):'—'}</div>
         <div class="overview-card-lbl">${lang==='ru'?(isOver?'Перерасход':'Остаток'):lang==='az'?(isOver?'Artıq':'Qalıq'):(isOver?'Over budget':'Remaining')}</div>
       </div>
       <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(123,184,204,.12)">📊</div>
+        <div class="overview-card-icon" style="background:rgba(123,184,204,.12);color:var(--blue)"><i class="ph ph-chart-bar"></i></div>
         <div class="overview-card-val" style="color:var(--blue)">${avgCpl}%</div>
         <div class="overview-card-lbl">${lang==='ru'?'Ср. выполнение':lang==='az'?'Ort. icra':'Avg. done'}</div>
       </div>
       <div class="overview-card">
-        <div class="overview-card-icon" style="background:rgba(204,123,123,.12)">⏰</div>
+        <div class="overview-card-icon" style="background:rgba(204,123,123,.12);color:var(--red)"><i class="ph ph-warning-circle"></i></div>
         <div class="overview-card-val" style="color:${totalOvd>0?'var(--red)':'var(--text)'}">${totalOvd}</div>
         <div class="overview-card-lbl">${lang==='ru'?'Просрочено':lang==='az'?'Gecikmiş':'Delayed'}</div>
       </div>
@@ -858,6 +862,7 @@ function renderDash(){
       <div class="proj-section-title">${lang==='ru'?'МОИ ПРОЕКТЫ':lang==='az'?'LAYİHƏLƏRİM':'MY PROJECTS'}</div>
       <button class="proj-section-link" onclick="switchTab('projects')">${lang==='ru'?'Все →':lang==='az'?'Hamısı →':'All →'}</button>
     </div>
+    <div class="proj-carousel" id="projCarousel">
     ${db.objects.map((o,i)=>{
       const oSt=o.stages||[];
       const oFact=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
@@ -869,17 +874,42 @@ function renderDash(){
       const ndOver=nd&&nd<new Date().toISOString().slice(0,10);
       const oOvd=oSt.reduce((a,s)=>a+stageOverdueCount(s),0);
       const ringCol=oPct>=80?'var(--green)':oPct>=40?'var(--gold)':'var(--red)';
-      return`<div class="proj-card" style="animation-delay:${i*.07}s;${isActive?'border-color:rgba(201,170,124,.35);':''}${isActive?'background:rgba(201,170,124,.05);':''}" onclick="switchObject(${o.id})">
-        <div class="proj-card-icon" style="background:rgba(255,255,255,.06)">${o.icon}</div>
-        <div class="proj-card-info">
-          <div class="proj-card-name">${tName(o)||o.name}${isActive?'<span style="font-size:10px;color:var(--gold);font-weight:700;margin-left:6px">✓</span>':''}</div>
-          <div class="proj-card-meta">${oSt.length} ${lang==='en'?'stages':lang==='az'?'mərhələ':'эт.'} · ${fmtShort(oFact)}</div>
-          ${nd?`<div class="proj-card-deadline" style="color:${ndOver?'var(--red)':'var(--text3)'}">🏁 ${nd.split('-').reverse().join('.')}</div>`:''}
-          ${oOvd>0?`<div style="font-size:11px;color:var(--red)">⚠️ ${oOvd} ${lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue'}</div>`:''}
+      const doneStages=oSt.filter(s=>s.status==='done').length;
+      return`<div class="proj-carousel-card${isActive?' active-proj':''}" style="animation-delay:${i*.08}s" data-obj-id="${o.id}" onclick="switchObject(${o.id})">
+        <div class="proj-carousel-top">
+          <div>
+            <div class="proj-carousel-icon">${o.icon}</div>
+          </div>
+          <div style="flex:1;min-width:0;padding:0 12px">
+            <div class="proj-carousel-name">${tName(o)||o.name}</div>
+            <div class="proj-carousel-sub">${oSt.length} ${lang==='en'?'stages':lang==='az'?'mərhələ':'эт.'} · ${doneStages} ${lang==='ru'?'готово':lang==='az'?'hazır':'done'}</div>
+            ${nd?`<div style="font-size:11px;margin-top:3px;color:${ndOver?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${nd.split('-').reverse().join('.')}</div>`:''}
+            ${oOvd>0?`<div style="font-size:11px;color:var(--red);margin-top:2px"><i class="ph ph-warning"></i> ${oOvd} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
+          </div>
+          <div style="flex-shrink:0">${ringHTML(oPct,ringCol,56)}</div>
         </div>
-        <div class="proj-card-ring">${ringHTML(oPct,ringCol,52)}</div>
+        <div class="proj-carousel-stats">
+          <div class="proj-carousel-stat">
+            <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
+            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Потрачено':lang==='az'?'Xərcləndi':'Spent'}</div>
+          </div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div class="proj-carousel-stat">
+            <div class="proj-carousel-stat-val" style="color:${o.totalBudget>0?'var(--text)':'var(--text3)'}">${o.totalBudget>0?fmtShort(o.totalBudget):'—'}</div>
+            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Бюджет':lang==='az'?'Büdcə':'Budget'}</div>
+          </div>
+          <div style="width:1px;background:var(--border)"></div>
+          <div class="proj-carousel-stat">
+            <div class="proj-carousel-stat-val" style="color:${oPct>=80?'var(--green)':oPct>0?'var(--gold)':'var(--text3)'}">${Math.round(oPct)}%</div>
+            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Прогресс':lang==='az'?'İcra':'Progress'}</div>
+          </div>
+        </div>
       </div>`;
     }).join('')}
+    </div>
+    <div class="proj-dots" id="projDots">
+      ${db.objects.map((_,i)=>`<div class="proj-dot${i===0?' active':''}" onclick="scrollCarouselTo(${i})"></div>`).join('')}
+    </div>
     <div class="proj-section-header" style="margin-top:6px">
       <div class="proj-section-title">${lang==='ru'?'РАСХОДЫ':lang==='az'?'XƏRCLƏR':'EXPENSES'}</div>
     </div>
@@ -913,13 +943,13 @@ function renderDash(){
         <div class="proj-card-info">
           <div class="proj-card-name">${tName(s)}</div>
           <div class="proj-card-meta">${pc>0?dc+'/'+pc+' '+(lang==='en'?'pos':lang==='az'?'möv':'поз'):'—'} · ${fmtShort(fc)}</div>
-          ${s.endDate?`<div class="proj-card-deadline" style="color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}">🏁 ${s.endDate.split('-').reverse().join('.')}</div>`:''}
-          ${sOvCount>0?`<div style="font-size:11px;color:var(--red)">⚠️ ${sOvCount} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
+          ${s.endDate?`<div class="proj-card-deadline" style="color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+          ${sOvCount>0?`<div style="font-size:11px;color:var(--red)"><i class="ph ph-warning"></i> ${sOvCount} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
         </div>
         <div class="proj-card-ring">${ringHTML(sPct,s.color,52)}</div>
       </div>`;
     }).join('')}
-    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px">🏗</div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}`;
+    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px;color:var(--text2)"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}`;
 }
 // ── DETAIL (Stage → Positions) ──
 function renderDetail(){
@@ -929,14 +959,14 @@ function renderDetail(){
   document.getElementById('detailHero').innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-      <button class="btn btn-icon btn-sm" onclick="editStage(${s.id})" style="margin-left:auto">✏️</button>
+      <button class="btn btn-icon btn-sm" onclick="editStage(${s.id})" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
     </div>
     <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
       <div style="flex:1;min-width:0"><div style="font-size:28px;margin-bottom:5px">${s.icon}</div>
         <div class="detail-hero-name">${tName(s)}</div>
         <div class="detail-hero-sub">${t('factShort')}: ${fmt(fc)} · ${t('debt')}: ${stageDebt(s)>0?fmt(stageDebt(s)):'—'}</div>
       ${s.note?`<div style="font-size:12px;color:var(--text2);margin-top:4px;padding-bottom:4px">${s.note}</div>`:''}
-      ${s.endDate?`<div style="font-size:11px;color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'};padding-bottom:6px">🏁 ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+      ${s.endDate?`<div style="font-size:11px;color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'};padding-bottom:6px"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
     </div>
       <div>${ringHTML(fp,s.color,64)}</div></div>
     <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
@@ -964,10 +994,10 @@ function renderDetail(){
 
           </div>
         </div>
-        ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span>👷 ${wc}</span>`:''} ${mc>0?`<span>🧱 ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
+        ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span><i class="ph ph-hard-hat"></i> ${wc}</span>`:''} ${mc>0?`<span><i class="ph ph-package"></i> ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700"><i class="ph ph-warning"></i> '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
       </div>`;
     }).join('')}
-    ${positions.length===0?`<div class="empty" style="padding:24px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:8px">📋</div><div style="font-size:13px">${lang==='ru'?'Нет позиций':lang==='az'?'Mövqe yoxdur':'No positions'}</div></div>`:''}
+    ${positions.length===0?`<div class="empty" style="padding:24px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:8px;color:var(--text2)"><i class="ph ph-list"></i></div><div style="font-size:13px">${lang==='ru'?'Нет позиций':lang==='az'?'Mövqe yoxdur':'No positions'}</div></div>`:''}
     <div class="add-form">
       <div class="add-form-title">＋ ${t('addPos')}</div>
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
@@ -987,7 +1017,7 @@ function renderPos(){
   document.getElementById('posHero').innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-      <button onclick="editPosPrompt(${s.id},${p.id})" class="btn btn-icon btn-sm" style="margin-left:auto">✏️</button>
+      <button onclick="editPosPrompt(${s.id},${p.id})" class="btn btn-icon btn-sm" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
     </div>
     <div style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
@@ -1002,10 +1032,10 @@ function renderPos(){
   const wFact=works.reduce((a,w)=>a+(w.paid||0),0);
   document.getElementById('posContent').innerHTML=`
     <div class="stat-grid" style="margin-top:4px">
-      <div class="stat-box" style="border-color:rgba(123,184,204,.2)"><div class="stat-lbl" style="color:var(--blue)">👷 ${t('typeWork')}</div><div class="stat-val" style="color:var(--blue)">${fmtShort(wTotal)}</div><div style="font-size:10px;margin-top:2px"><span style="color:var(--text3)">${t('paid')}: ${fmtShort(wFact)}</span>${posDebt(p)>0?' <span style="color:var(--red);font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>
-      <div class="stat-box" style="border-color:rgba(201,170,124,.2)"><div class="stat-lbl" style="color:var(--gold)">🧱 ${t('typeMat')}</div><div class="stat-val" style="color:var(--gold)">${fmtShort(mTotal)}</div></div>
+      <div class="stat-box" style="border-color:rgba(123,184,204,.2)"><div class="stat-lbl" style="color:var(--blue)"><i class="ph ph-hard-hat"></i> ${t('typeWork')}</div><div class="stat-val" style="color:var(--blue)">${fmtShort(wTotal)}</div><div style="font-size:10px;margin-top:2px"><span style="color:var(--text3)">${t('paid')}: ${fmtShort(wFact)}</span>${posDebt(p)>0?' <span style="color:var(--red);font-weight:700"><i class="ph ph-warning"></i> '+fmtShort(posDebt(p))+'</span>':''}</div></div>
+      <div class="stat-box" style="border-color:rgba(201,170,124,.2)"><div class="stat-lbl" style="color:var(--gold)"><i class="ph ph-package"></i> ${t('typeMat')}</div><div class="stat-val" style="color:var(--gold)">${fmtShort(mTotal)}</div></div>
     </div>
-    ${works.length>0?`<div class="section-title" style="color:var(--blue)">👷 ${t('typeWork')}</div>
+    ${works.length>0?`<div class="section-title" style="color:var(--blue)"><i class="ph ph-hard-hat"></i> ${t('typeWork')}</div>
     <div style="background:var(--bg2);border:1px solid rgba(123,184,204,.15);border-radius:14px;overflow:hidden;margin-bottom:14px">
       ${works.map((w,i)=>{
         const unpaid=Math.max(0,(w.contractAmount||0)-(w.paid||0));
@@ -1016,10 +1046,10 @@ function renderPos(){
             ${w.done?'<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#0D0F14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
           </div>
           <div class="pos-item-info" onclick="editWorkPrompt(${s.id},${p.id},${w.id})" style="cursor:pointer">
-            <div class="pos-item-name ${w.done?'done':''}">${w.name}${overdue?' <span style="color:var(--red);font-size:10px">⚠️</span>':''}</div>
-            <div class="pos-item-sub">${w.contractAmount?`📋 ${fmtShort(w.contractAmount)} `:''} ${w.paid?`<span style="color:var(--green)">✓ ${fmtShort(w.paid)}</span> `:''} ${unpaid>0?`<span style="color:var(--red)">⏳ ${fmtShort(unpaid)}</span>`:''}</div>
-            ${w.contractor?`<div class="pos-item-sub">👤 ${w.contractor}${w.phone?` · <a href="tel:${w.phone}" style="color:var(--blue);text-decoration:none">📞 ${w.phone}</a>`:''}</div>`:''}
-            ${(w.startDate||w.endDate)?`<div class="pos-item-sub" style="color:${overdue?'var(--red)':'var(--text3)'}">📅 ${w.startDate?w.startDate.split('-').reverse().join('.'):'?'}${w.endDate?' → '+w.endDate.split('-').reverse().join('.'):''}${overdue?' ⚠️':''}</div>`:''}
+            <div class="pos-item-name ${w.done?'done':''}">${w.name}${overdue?' <i class="ph ph-warning" style="color:var(--red);font-size:11px"></i>':''}</div>
+            <div class="pos-item-sub">${w.contractAmount?`<i class="ph ph-receipt"></i> ${fmtShort(w.contractAmount)} `:''} ${w.paid?`<span style="color:var(--green)"><i class="ph ph-check"></i> ${fmtShort(w.paid)}</span> `:''} ${unpaid>0?`<span style="color:var(--red)"><i class="ph ph-clock"></i> ${fmtShort(unpaid)}</span>`:''}</div>
+            ${w.contractor?`<div class="pos-item-sub"><i class="ph ph-user"></i> ${w.contractor}${w.phone?` · <a href="tel:${w.phone}" style="color:var(--blue);text-decoration:none"><i class="ph ph-phone"></i> ${w.phone}</a>`:''}</div>`:''}
+            ${(w.startDate||w.endDate)?`<div class="pos-item-sub" style="color:${overdue?'var(--red)':'var(--text3)'}"><i class="ph ph-calendar"></i> ${w.startDate?w.startDate.split('-').reverse().join('.'):'?'}${w.endDate?' → '+w.endDate.split('-').reverse().join('.'):''}${overdue?' <i class="ph ph-warning" style="color:var(--red)"></i>':''}</div>`:''}
             ${w.note?`<div class="pos-item-sub">${w.note}</div>`:''}
           </div>
           <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
@@ -1027,10 +1057,10 @@ function renderPos(){
         </div>`;
       }).join('')}
     </div>`:''}
-    ${mats.length>0?`<div class="section-title" style="color:var(--gold)">🧱 ${t('typeMat')}</div>
+    ${mats.length>0?`<div class="section-title" style="color:var(--gold)"><i class="ph ph-package"></i> ${t('typeMat')}</div>
     <div style="background:var(--bg2);border:1px solid rgba(201,170,124,.15);border-radius:14px;overflow:hidden;margin-bottom:14px">
       ${mats.map((m,i)=>`<div class="pos-item-row" style="animation-delay:${i*.04}s">
-        <div style="width:22px;height:22px;border-radius:6px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px">🧱</div>
+        <div style="width:22px;height:22px;border-radius:6px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gold);flex-shrink:0;margin-top:1px"><i class="ph ph-package"></i></div>
         <div class="pos-item-info" onclick="editMatPrompt(${s.id},${p.id},${m.id})" style="cursor:pointer">
           <div class="pos-item-name">${m.name}</div>
           <div class="pos-item-sub">${m.qty||1} ${m.unit||t('unitPcs')} × ${fmtShort(m.price||0)} = <span style="color:var(--gold)">${fmtShort(matTotal(m))}</span></div>
@@ -1040,13 +1070,13 @@ function renderPos(){
         <button class="pos-item-del" onclick="deleteMat(${s.id},${p.id},${m.id})">×</button>
       </div>`).join('')}
     </div>`:''}
-    ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px">📋</div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
+    ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px;color:var(--text2)"><i class="ph ph-list"></i></div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <button style="flex:1;background:none;border:1px solid rgba(123,184,204,.25);color:var(--blue);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleWorkForm()">
-        <span style="font-size:16px">👷</span> ${lang==='ru'?'Работа':lang==='az'?'İş':'Labour'}
+        <i class="ph ph-hard-hat" style="font-size:18px"></i> ${lang==='ru'?'Работа':lang==='az'?'İş':'Labour'}
       </button>
       <button style="flex:1;background:none;border:1px solid rgba(201,170,124,.25);color:var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleMatForm()">
-        <span style="font-size:16px">🧱</span> ${lang==='ru'?'Материал':lang==='az'?'Material':'Material'}
+        <i class="ph ph-package" style="font-size:18px"></i> ${lang==='ru'?'Материал':lang==='az'?'Material':'Material'}
       </button>
     </div>
     <div class="add-form" style="border-color:rgba(123,184,204,.2);display:none" id="workFormOuter">
@@ -1064,8 +1094,8 @@ function renderPos(){
       <input type="text" id="newWorkPhone" placeholder="📞 ${t('phonePh')}" style="margin-top:8px"/>
       <div id="workExtraFields" style="display:none">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-          <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
-          <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+          <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px"><i class="ph ph-calendar"></i> ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
+          <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px"><i class="ph ph-flag"></i> ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
         </div>
         <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       </div>
@@ -1109,7 +1139,7 @@ function showStageModal(existing){
     <div class="form-group">
       <label class="form-label">${lang==='ru'?'Дата завершения':lang==='az'?'Bitmə tarixi':'End date'}</label>
       <div id="stageEndDateDisp" class="drum-date-display ${data.endDate?'has-value':''}" style="cursor:pointer">
-        ${data.endDate?'🏁 '+data.endDate.split('-').reverse().join('.'):'🏁 '+(lang==='ru'?'Дата завершения':lang==='az'?'Bitmə tarixi':'End date')}
+        ${data.endDate?'<i class="ph ph-flag"></i> '+data.endDate.split('-').reverse().join('.'):'<i class="ph ph-flag"></i> '+(lang==='ru'?'Дата завершения':lang==='az'?'Bitmə tarixi':'End date')}
       </div>
       <input type="hidden" id="stageEndDate" value="${data.endDate||''}"/>
     </div>
@@ -1194,10 +1224,10 @@ function showPosMenu(e,stageId,posId){
   const delLabel=lang==='ru'?'Удалить позицию':lang==='az'?'Mövqeni sil':'Delete position';
 
   menu.innerHTML=
-    '<div class="ctx-item" onclick="closeCtxMenu();inlineEditPos('+stageId+','+posId+')">✏️ '+renameLabel+'</div>'+
+    '<div class="ctx-item" onclick="closeCtxMenu();inlineEditPos('+stageId+','+posId+')"><i class="ph ph-pencil"></i> '+renameLabel+'</div>'+
     '<div class="ctx-item" onclick="closeCtxMenu();quickAddWork('+stageId+','+posId+')">＋ '+addLabel+'</div>'+
     '<div style="height:1px;background:var(--border);margin:4px 0"></div>'+
-    '<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deletePosConfirm('+stageId+','+posId+')">🗑 '+delLabel+'</div>';
+    '<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deletePosConfirm('+stageId+','+posId+')"><i class="ph ph-trash"></i> '+delLabel+'</div>';
 
   // Позиционируем меню
   const x=Math.min(e.clientX||e.touches?.[0]?.clientX||100, window.innerWidth-220);
@@ -1254,7 +1284,7 @@ function saveRename(stageId,posId){
 }
 
 function quickAddWork(stageId,posId){
-  showModal('<div class="modal-handle"></div><div class="modal-title">👷 '+(lang==='ru'?'Быстрая работа':lang==='az'?'Tez iş':'Quick work')+'</div>'+
+  showModal('<div class="modal-handle"></div><div class="modal-title"><i class="ph ph-hard-hat"></i> '+(lang==='ru'?'Быстрая работа':lang==='az'?'Tez iş':'Quick work')+'</div>'+
     '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Название':'Name')+'</label><input type="text" id="qwName" placeholder="'+(lang==='ru'?'Например: Копка':'E.g.: Digging')+'"/></div>'+
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+
       '<div><label class="form-label">'+(lang==='ru'?'Договор ₼':'Contract ₼')+'</label><input type="number" id="qwContract" placeholder="0"/></div>'+
@@ -1304,8 +1334,8 @@ function addWork(stageId,posId){
   updatePos(stageId,posId,p=>({...p,works:[...(p.works||[]),{id:newId(),name,contractAmount:ca,paid:pd,contractor:ctr,phone:phn,startDate:sd,endDate:ed,note,done:false}]}));
   if(ctr)upsertContractor(ctr,phn);
   ['newWorkName','newWorkContract','newWorkPaid','newWorkContractor','newWorkPhone','newWorkNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.textContent='📅 '+t('startDate');sd2.classList.remove('has-value');}
-  const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.textContent='🏁 '+t('endDate');ed2.classList.remove('has-value');}
+  const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.innerHTML='<i class="ph ph-calendar"></i> '+t('startDate');sd2.classList.remove('has-value');}
+  const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.innerHTML='<i class="ph ph-flag"></i> '+t('endDate');ed2.classList.remove('has-value');}
   if(navigator.vibrate)navigator.vibrate(30);
   toggleWorkForm();
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
@@ -1379,9 +1409,9 @@ function confirmDeleteMat(stageId,posId,matId){
 }
 function editWorkPrompt(stageId,posId,workId){
   const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const w=(p?.works||[]).find(wk=>wk.id===workId);if(!w)return;
-  const sDisp=w.startDate?'📅 '+w.startDate.split('-').reverse().join('.'):'📅 '+t('startDate');
-  const eDisp=w.endDate?'🏁 '+w.endDate.split('-').reverse().join('.'):'🏁 '+t('endDate');
-  showModal(`<div class="modal-handle"></div><div class="modal-title">👷 ${t('editPos')}</div>
+  const sDisp=w.startDate?'<i class="ph ph-calendar"></i> '+w.startDate.split('-').reverse().join('.'):'<i class="ph ph-calendar"></i> '+t('startDate');
+  const eDisp=w.endDate?'<i class="ph ph-flag"></i> '+w.endDate.split('-').reverse().join('.'):'<i class="ph ph-flag"></i> '+t('endDate');
+  showModal(`<div class="modal-handle"></div><div class="modal-title"><i class="ph ph-hard-hat"></i> ${t('editPos')}</div>
     <div class="form-group"><label class="form-label">${t('workName')}</label><input type="text" id="ewName" value="${w.name.replace(/"/g,'&quot;')}"/></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
       <div><label class="form-label">${t('contractAmount')} ₼</label><input type="number" id="ewContract" value="${w.contractAmount||0}"/></div>
@@ -1454,13 +1484,13 @@ function initDrum(name,items,activeIdx){
 function confirmDrumDate(){
   const d=String(_drum.day).padStart(2,'0'),m=String(_drum.month).padStart(2,'0'),y=String(_drum.year);
   const val=y+'-'+m+'-'+d,disp=d+'.'+m+'.'+y,f=_drum.field;
-  const MAP={nwStart:['nwStartVal','nwStartDisp','📅 '],nwEnd:['nwEndVal','nwEndDisp','🏁 '],ewStart:['ewStartVal','ewStartDisp','📅 '],ewEnd:['ewEndVal','ewEndDisp','🏁 '],stageEnd:['stageEndDate','stageEndDateDisp','🏁 ']};
-  const e=MAP[f];if(e){const h=document.getElementById(e[0]);if(h)h.value=val;const dis=document.getElementById(e[1]);if(dis){dis.textContent=e[2]+disp;dis.classList.add('has-value');}}
+  const MAP={nwStart:['nwStartVal','nwStartDisp','<i class="ph ph-calendar"></i> '],nwEnd:['nwEndVal','nwEndDisp','<i class="ph ph-flag"></i> '],ewStart:['ewStartVal','ewStartDisp','<i class="ph ph-calendar"></i> '],ewEnd:['ewEndVal','ewEndDisp','<i class="ph ph-flag"></i> '],stageEnd:['stageEndDate','stageEndDateDisp','<i class="ph ph-flag"></i> ']};
+  const e=MAP[f];if(e){const h=document.getElementById(e[0]);if(h)h.value=val;const dis=document.getElementById(e[1]);if(dis){dis.innerHTML=e[2]+disp;dis.classList.add('has-value');}}
   if(f==='ewStart'||f==='ewEnd')closeDrumOverlay();else closeModal();showToast(disp);
 }
 function clearDrumDate(field){
-  const MAP={nwStart:['nwStartVal','nwStartDisp','📅 '+t('startDate')],nwEnd:['nwEndVal','nwEndDisp','🏁 '+t('endDate')],ewStart:['ewStartVal','ewStartDisp','📅 '+t('startDate')],ewEnd:['ewEndVal','ewEndDisp','🏁 '+t('endDate')]};
-  const e=MAP[field];if(e){const h=document.getElementById(e[0]);if(h)h.value='';const dis=document.getElementById(e[1]);if(dis){dis.textContent=e[2];dis.classList.remove('has-value');}}
+  const MAP={nwStart:['nwStartVal','nwStartDisp','<i class="ph ph-calendar"></i> '+t('startDate')],nwEnd:['nwEndVal','nwEndDisp','<i class="ph ph-flag"></i> '+t('endDate')],ewStart:['ewStartVal','ewStartDisp','<i class="ph ph-calendar"></i> '+t('startDate')],ewEnd:['ewEndVal','ewEndDisp','<i class="ph ph-flag"></i> '+t('endDate')]};
+  const e=MAP[field];if(e){const h=document.getElementById(e[0]);if(h)h.value='';const dis=document.getElementById(e[1]);if(dis){dis.innerHTML=e[2];dis.classList.remove('has-value');}}
   if(field==='ewStart'||field==='ewEnd')closeDrumOverlay();else closeModal();
 }
 // ── PDF EXPORT ──
@@ -1527,20 +1557,20 @@ function exportPDF(){
     <!-- TAB BAR -->
   <div class="tab-bar" id="tabBar">
     <div class="tab-item active" id="tab-home" onclick="switchTab('home')">
-      <div class="tab-icon">🏠</div>
+      <i class="tab-icon ph ph-house"></i>
       <div class="tab-label" id="tabLabelHome">Главная</div>
     </div>
     <div class="tab-item" id="tab-masters" onclick="switchTab('masters')">
-      <div class="tab-icon">👷</div>
+      <i class="tab-icon ph ph-hard-hat"></i>
       <div class="tab-label" id="tabLabelMasters">Мастера</div>
     </div>
-    <div class="tab-add" id="tabAdd" onclick="onTabAdd()">＋</div>
+    <div class="tab-add" id="tabAdd" onclick="onTabAdd()"><i class="ph ph-plus"></i></div>
     <div class="tab-item" id="tab-projects" onclick="switchTab('projects')">
-      <div class="tab-icon">📁</div>
+      <i class="tab-icon ph ph-folder-open"></i>
       <div class="tab-label" id="tabLabelProjects">Проекты</div>
     </div>
     <div class="tab-item" id="tab-more" onclick="switchTab('more')">
-      <div class="tab-icon">•••</div>
+      <i class="tab-icon ph ph-dots-three"></i>
       <div class="tab-label" id="tabLabelMore">Ещё</div>
     </div>
   </div>
@@ -1605,6 +1635,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
 // Инициализация: сначала показываем из localStorage, потом обновляем из IDB
 db=loadDB();
 renderDash();
+setTimeout(initCarouselDots,50);
 checkPin();
 // Асинхронно подгружаем из IndexedDB
 initDB();

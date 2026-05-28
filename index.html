@@ -16,6 +16,7 @@
 <title>Tikinti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Mulish:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="icons/phosphor.css"/>
 <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
@@ -25,7 +26,7 @@
     <div class="header">
       <div class="header-row">
         <div class="header-title">
-          <div class="logo" id="headerTitle">🏡 <span>Tikinti</span></div>
+          <div class="logo" id="headerTitle"><img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block"/></div>
           <div class="logo-sub" id="headerSub"></div>
         </div>
         <div style="display:flex;gap:7px;flex-shrink:0">
@@ -48,20 +49,20 @@
 </div>
 <div class="tab-bar" id="tabBar">
   <div class="tab-item active" id="tab-home" onclick="switchTab('home')">
-    <div class="tab-icon">🏠</div>
+    <i class="tab-icon ph ph-house"></i>
     <div class="tab-label" id="tabLabelHome">Главная</div>
   </div>
   <div class="tab-item" id="tab-masters" onclick="switchTab('masters')">
-    <div class="tab-icon">👷</div>
+    <i class="tab-icon ph ph-hard-hat"></i>
     <div class="tab-label" id="tabLabelMasters">Мастера</div>
   </div>
-  <div class="tab-add" id="tabAdd" onclick="onTabAdd()">＋</div>
+  <div class="tab-add" id="tabAdd" onclick="onTabAdd()"><i class="ph ph-plus"></i></div>
   <div class="tab-item" id="tab-projects" onclick="switchTab('projects')">
-    <div class="tab-icon">📁</div>
+    <i class="tab-icon ph ph-folder-open"></i>
     <div class="tab-label" id="tabLabelProjects">Проекты</div>
   </div>
   <div class="tab-item" id="tab-more" onclick="switchTab('more')">
-    <div class="tab-icon">•••</div>
+    <i class="tab-icon ph ph-dots-three"></i>
     <div class="tab-label" id="tabLabelMore">Ещё</div>
   </div>
 </div>
