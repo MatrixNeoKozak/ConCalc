@@ -92,6 +92,7 @@ input[type=text],input[type=number],textarea{background:rgba(255,255,255,.05);bo
 input:focus,textarea:focus{border-color:rgba(255,255,255,.3)}
 /* TAB BAR */
 .tab-bar{position:fixed;bottom:0;left:0;right:0;height:64px;background:rgba(13,15,20,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:0 4px;padding-bottom:env(safe-area-inset-bottom);z-index:100}
+.tab-group{flex:1;display:flex;align-items:center}
 .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;cursor:pointer;padding:8px 4px;border-radius:12px;transition:all .2s;-webkit-user-select:none;user-select:none;position:relative}
 .tab-item:active{background:rgba(255,255,255,.06)}
 .tab-icon{font-size:24px;line-height:1;transition:transform .2s,color .2s;color:var(--text3);display:block}
