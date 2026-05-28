@@ -800,7 +800,7 @@ function goBack(){
 // ── DASH ──
 function renderDash(){
   if(db.objects.length===0){
-    document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block">`;
+    document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:28px;display:block">`;
     document.getElementById('headerSub').textContent='';
     document.getElementById('dashContent').innerHTML=`
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;min-height:60vh">
@@ -822,7 +822,7 @@ function renderDash(){
   const isOver=tf>tb&&tb>0;
   const rem=tb-tf;
   // ── Header ──
-  document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block">`;
+  document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:28px;display:block">`;
   document.getElementById('headerSub').textContent='';
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
   const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
