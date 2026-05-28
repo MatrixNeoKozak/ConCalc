@@ -482,11 +482,7 @@ function showContractorDetail(id){
   const specs=getSpecializations();
   const specHTML=specs.map(function(s){
     const active=c.specialization===s;
-    const el=document.createElement('div');
-    el.textContent=s;
-    el.style.cssText='padding:5px 10px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid '+(active?'var(--gold)':'var(--border)')+';background:'+(active?'rgba(201,170,124,.15)':'none')+';color:'+(active?'var(--gold)':'var(--text2)');
-    el.onclick=function(){setContractorSpec(id,s);};
-    return el.outerHTML;
+    return '<div data-spec="'+s+'" style="padding:5px 10px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid '+(active?'var(--gold)':'var(--border)')+';background:'+(active?'rgba(201,170,124,.15)':'none')+';color:'+(active?'var(--gold)':'var(--text2)')+'">'+s+'</div>';
   }).join('');
 
   const worksHTML=stats.works.map(function(w){
@@ -532,6 +528,15 @@ function showContractorDetail(id){
       '<button class="btn btn-danger" style="flex:1" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
     '</div>';
   showModal(html);
+  setTimeout(function(){
+    const specWrap=document.querySelector('[data-spec]')?.parentElement;
+    if(specWrap){
+      specWrap.addEventListener('click',function(e){
+        const el=e.target.closest('[data-spec]');
+        if(el)setContractorSpec(id,el.dataset.spec);
+      });
+    }
+  },0);
 }
 
 function setContractorSpec(id,spec){
