@@ -293,26 +293,107 @@ function saveNewContractor(){
 // ── TAB BAR ──
 let _activeTab='home';
 
+const TAB_PAGES={home:'pageDash',masters:'pageMasters',projects:'pageProjects',more:'pageMore'};
 function switchTab(tab){
   _activeTab=tab;
-  // Обновим активный стиль
   ['home','masters','projects','more'].forEach(t=>{
     document.getElementById('tab-'+t)?.classList.toggle('active',t===tab);
   });
-  if(tab==='home'){
-    // Вернуться на дашборд
-    document.getElementById('pageDetail').classList.add('page-hidden-right');
-    document.getElementById('pagePos').classList.add('page-hidden-right');
-    document.getElementById('pageDash').classList.remove('page-hidden-left');
-    renderDash();
-  } else if(tab==='masters'){
-    showContractorsPage();
-    // Вернуть активный таб после закрытия модалки
-  } else if(tab==='projects'){
-    showProjectsPage();
-  } else if(tab==='more'){
-    showMorePage();
-  }
+  // Скрыть детали/позиции
+  document.getElementById('pageDetail').classList.add('page-hidden-right');
+  document.getElementById('pagePos').classList.add('page-hidden-right');
+  // Переключить страницы
+  Object.entries(TAB_PAGES).forEach(([t,pg])=>{
+    const el=document.getElementById(pg);
+    if(!el)return;
+    if(t===tab){el.classList.remove('page-hidden-right','page-hidden-left');}
+    else{el.classList.add('page-hidden-right');}
+  });
+  if(tab==='home'){renderDash();setTimeout(initCarouselDots,50);}
+  else if(tab==='masters'){renderMasters();}
+  else if(tab==='projects'){renderProjects();}
+  else if(tab==='more'){renderMore();}
+}
+function renderMasters(){
+  syncContractorsFromData();
+  const list=loadContractors().sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0));
+  const title=lang==='ru'?'Мастера':lang==='az'?'Ustalar':'Masters';
+  const addLabel=lang==='ru'?'Добавить':lang==='az'?'Əlavə et':'Add';
+  const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
+  document.getElementById('mastersContent').innerHTML=`
+    <div class="tab-page-title">${title}</div>
+    <div style="padding:0 16px">
+      <button onclick="addContractorManual()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
+      ${list.length?list.map(c=>{
+        const stats=getContractorStats(c.name);
+        return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--gold);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:600;margin-bottom:2px">${c.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${c.phone?'<i class="ph ph-phone"></i> '+c.phone+' · ':''}${stats.works.length} ${lang==='ru'?'работ':'works'}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            ${stats.debt>0?`<div style="font-size:11px;color:var(--red);font-weight:700"><i class="ph ph-warning"></i> ${fmtShort(stats.debt)}</div>`:''}
+            <div style="font-size:11px;color:var(--green)"><i class="ph ph-check"></i> ${fmtShort(stats.paid)}</div>
+          </div>
+        </div>`;
+      }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${noLabel}</div>`}
+    </div>`;
+}
+function renderProjects(){
+  const title=lang==='ru'?'Проекты':lang==='az'?'Layihələr':'Projects';
+  const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
+  document.getElementById('projectsContent').innerHTML=`
+    <div class="tab-page-title">${title}</div>
+    <div style="padding:0 16px">
+      <button onclick="closeModal();showObjectModal()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
+      ${db.objects.map(o=>{
+        const tf=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
+        const oSmeta=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
+        const pct=oSmeta>0?Math.min(tf/oSmeta*100,100):0;
+        const isActive=o.id===db.activeObjectId;
+        const ringCol=pct>=80?'var(--green)':pct>=40?'var(--gold)':'var(--red)';
+        return`<div style="display:flex;align-items:center;gap:14px;padding:14px;background:${isActive?'rgba(201,170,124,.06)':'var(--bg2)'};border:1px solid ${isActive?'rgba(201,170,124,.3)':'var(--border)'};border-radius:16px;margin-bottom:10px;cursor:pointer" onclick="switchToObject(${o.id})">
+          <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${o.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:700;margin-bottom:3px">${o.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${(o.stages||[]).length} ${lang==='ru'?'эт.':'stages'} · ${fmtShort(tf)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+            ${isActive?`<i class="ph ph-check-circle" style="font-size:18px;color:var(--gold)"></i>`:''}
+            ${ringHTML(pct,ringCol,44)}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function renderMore(){
+  const title=lang==='ru'?'Ещё':lang==='az'?'Daha çox':'More';
+  document.getElementById('moreContent').innerHTML=`
+    <div class="tab-page-title">${title}</div>
+    <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">${lang==='ru'?'Язык':lang==='az'?'Dil':'Language'}</div>
+        <div style="display:flex;gap:8px">
+          ${['az','ru','en'].map(l=>`<button onclick="setLang('${l}')" style="flex:1;padding:10px;border-radius:10px;border:1px solid ${lang===l?'var(--gold)':'var(--border)'};background:${lang===l?'rgba(201,170,124,.1)':'none'};color:${lang===l?'var(--gold)':'var(--text2)'};font-size:13px;font-weight:700;cursor:pointer;font-family:'Mulish',sans-serif">${l.toUpperCase()}</button>`).join('')}
+        </div>
+      </div>
+      <button onclick="exportPDF()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-file" style="font-size:20px"></i> PDF ${lang==='ru'?'Экспорт':'Export'}</button>
+      <button onclick="exportData()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-export" style="font-size:20px"></i> ${lang==='ru'?'Экспорт JSON':'Export JSON'}</button>
+      <button id="moreImportBtn" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px;width:100%"><i class="ph ph-download" style="font-size:20px"></i> ${lang==='ru'?'Импорт JSON':'Import JSON'}</button>
+      <button onclick="pinSettings()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-lock" style="font-size:20px"></i> PIN</button>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:10px">
+        <i class="ph ph-coins" style="font-size:16px"></i>
+        ${lang==='ru'?'Данные хранятся на устройстве':'Data stored on device'}
+        <span id="storageBadge" style="margin-left:4px;color:var(--gold)"></span>
+      </div>
+    </div>`;
+  // Импорт
+  setTimeout(()=>{
+    const btn=document.getElementById('moreImportBtn');
+    if(btn)btn.onclick=()=>document.getElementById('importFile').click();
+  },0);
+  updateStorageBadge();
 }
 
 function onTabAdd(){
@@ -354,9 +435,7 @@ function showProjectsPage(){
 function switchToObject(id){
   db.activeObjectId=id;
   saveDB();
-  closeModal();
   switchTab('home');
-  renderDash();
 }
 
 function showMorePage(){
@@ -800,8 +879,6 @@ function goBack(){
 // ── DASH ──
 function renderDash(){
   if(db.objects.length===0){
-    document.getElementById('headerTitle').innerHTML=`<img src="icons/Construct-light.svg" alt="Construct" style="height:28px;display:block">`;
-    document.getElementById('headerSub').textContent='';
     document.getElementById('dashContent').innerHTML=`
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;min-height:60vh">
         <div style="font-size:64px;margin-bottom:20px;color:var(--gold)"><i class="ph ph-buildings"></i></div>
