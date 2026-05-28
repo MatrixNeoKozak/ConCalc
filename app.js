@@ -1,0 +1,1614 @@
+﻿// ── I18N ──
+const LANGS={
+az:{appName:'Tikinti',myObjects:'Mənim obyektlərim',objects:'OBYEKTLƏRİM',newObject:'＋ Yeni obyekt',pdfExport:'📄 PDF export',dataStored:'💾 Məlumatlar bu cihazda saxlanılır',totalBudget:'Ümumi büdcə',budgetNotSet:'Büdcə təyin edilməyib',budgetOver:'⚠️ Xərclər büdcəni keçir',budgetLeft:'Qalıq',setBudget:'Büdcəni ••• bölməsindən təyin edin',smeta:'Smeta (plan)',fact:'Xərcləndi',stages:'TİKİNTİ MƏRHƏLƏLƏRİ',factLabel:'xərcləndi',smetaLabel:'Smeta',factShort:'Xərcləndi',remainder:'Qalıq',debt:'Ödəniləcək',budget:'Büdcə',addStage:'Yeni mərhələ',editStage:'Mərhələni redaktə et',stageName:'Ad',stageNamePh:'Məs: Fasad',stageIcon:'İkon',stageColor:'Rəng',stageHint:'💡 Mərhələ büdcəsi mövqelərin cəmindən avtomatik hesablanır.',save:'Saxla',cancel:'Ləğv et',create:'Yarat',delete:'Sil',deleteStage:'Mərhələni sil',deleteStageConfirm:'Mərhələ və bütün mövqelər silinəcək.',addPos:'Mövqe əlavə et',posName:'Mövqenin adı',posNamePh:'Məs: Qəlib',statusIdle:'Başlamadı',statusActive:'Davam edir',statusDone:'Tamamlandı',positions:'Mövqelər',posAdded:'Əlavə edildi',posDeleted:'Silindi',editPos:'Mövqeni redaktə et',deletePos:'Mövqeni sil',deletePosConfirm:'Bütün işlər və materiallar silinəcək.',addWork:'👷 İş əlavə et',addMat:'🧱 Material əlavə et',contractAmount:'Müqavilə məbləği',paid:'Ödənildi',unpaid:'Qalıq',contractor:'Podratçı',contractorPh:'Məs: İvan',phone:'Telefon',phonePh:'+994 50 000 00 00',startDate:'Başlama tarixi',endDate:'Bitmə tarixi',note:'Qeyd',notePh:'Əlavə məlumat...',qty:'Miqdar',price:'Qiymət',unit:'Ölçü',unitPcs:'əd',unitM2:'m²',unitM3:'m³',unitLm:'x.m.',unitKg:'kq',unitBag:'kisə',unitL:'l',typeWork:'İş',typeMat:'Material',stageAdded:'Mərhələ əlavə edildi',stageUpdated:'Mərhələ yeniləndi',stageDeleted:'Mərhələ silindi',objCreated:'Obyekt yaradıldı',objUpdated:'Yadda saxlanıldı',objDeleted:'Obyekt silindi',enterName:'Ad daxil edin',enterBudget:'Məbləğ daxil edin',pdfOpening:'PDF açılır...',cantDeleteLast:'Son obyekti silmək olmaz',newObj:'Yeni obyekt',editObj:'Obyekti redaktə et',objName:'Ad',objNamePh:'Bağ evi, Qaraj...',objBudget:'Ümumi büdcə (₼)',objIcon:'İkon',deleteObj:'Obyekti sil',deleteObjConfirm:'Bütün məlumatlar silinəcək.',reportTitle:'Tikinti büdcəsi hesabatı',backBtn:'Geri',shareOfSmeta:'smeta payı',pctDone:'tamamlandı',stagesTitle:'Tikinti mərhələləri',noStages:'Mərhələ yoxdur. + düyməsinə basın',importJson:'İdxal JSON',importSuccess:'Məlumatlar idxal edildi',importError:'Yanlış fayl formatı',install:'Ev ekranına əlavə et',installHint:'Safari → Paylaş → «Ev ekranına əlavə et»',installBtn:'Quraşdır',workName:'İşin adı',matName:'Materialın adı'},
+ru:{appName:'Tikinti',myObjects:'Мои объекты',objects:'МОИ ОБЪЕКТЫ',newObject:'＋ Новый объект',pdfExport:'📄 PDF экспорт',dataStored:'💾 Данные хранятся на устройстве',totalBudget:'Общий бюджет',budgetNotSet:'Бюджет не задан',budgetOver:'⚠️ Потрачено превышает бюджет',budgetLeft:'Остаток',setBudget:'Задайте бюджет во вкладке •••',smeta:'Смета (план)',fact:'Потрачено',stages:'ЭТАПЫ СТРОИТЕЛЬСТВА',factLabel:'потрачено',smetaLabel:'Смета',factShort:'Потрачено',remainder:'Остаток',debt:'К выплате',budget:'Бюджет',addStage:'Новый этап',editStage:'Редактировать этап',stageName:'Название',stageNamePh:'Например: Фасад',stageIcon:'Иконка',stageColor:'Цвет',stageHint:'💡 Бюджет этапа считается автоматически из позиций.',save:'Сохранить',cancel:'Отмена',create:'Создать',delete:'Удалить',deleteStage:'Удалить этап',deleteStageConfirm:'Этап и все позиции будут удалены.',addPos:'Добавить позицию',posName:'Название позиции',posNamePh:'Например: Опалубка',statusIdle:'Не начата',statusActive:'В процессе',statusDone:'Завершена',positions:'Позиции',posAdded:'Добавлено',posDeleted:'Удалено',editPos:'Редактировать позицию',deletePos:'Удалить позицию',deletePosConfirm:'Все работы и материалы будут удалены.',addWork:'👷 Добавить работу',addMat:'🧱 Добавить материал',contractAmount:'Сумма договора',paid:'Выплачено',unpaid:'Остаток',contractor:'Подрядчик',contractorPh:'Напр: Иван, "СтройГрупп"',phone:'Телефон',phonePh:'+7 000 000-00-00',startDate:'Дата начала',endDate:'Дата окончания',note:'Заметка',notePh:'Дополнительная информация...',qty:'Количество',price:'Цена',unit:'Ед. изм.',unitPcs:'шт',unitM2:'м²',unitM3:'м³',unitLm:'п.м.',unitKg:'кг',unitBag:'мешок',unitL:'л',typeWork:'Работа',typeMat:'Материал',stageAdded:'Этап добавлен',stageUpdated:'Этап обновлён',stageDeleted:'Этап удалён',objCreated:'Объект создан',objUpdated:'Сохранено',objDeleted:'Объект удалён',enterName:'Введите название',enterBudget:'Введите сумму',pdfOpening:'Открываю PDF...',cantDeleteLast:'Нельзя удалить единственный объект',newObj:'Новый объект',editObj:'Редактировать объект',objName:'Название',objNamePh:'Дача, Гараж, Квартира...',objBudget:'Общий бюджет (₼)',objIcon:'Иконка',deleteObj:'Удалить объект',deleteObjConfirm:'Все данные будут удалены навсегда.',reportTitle:'Отчёт о бюджете строительства',backBtn:'Назад',shareOfSmeta:'доля в смете',pctDone:'выполнено',stagesTitle:'Этапы строительства',noStages:'Нет этапов. Нажмите + чтобы добавить',importJson:'Импорт JSON',importSuccess:'Данные импортированы',importError:'Неверный формат файла',install:'Установить на рабочий стол',installHint:'Safari → Поделиться → «На экран "Домой"»',installBtn:'Установить',workName:'Название работы',matName:'Название материала'},
+en:{appName:'Tikinti',myObjects:'My projects',objects:'MY PROJECTS',newObject:'＋ New project',pdfExport:'📄 Export PDF',dataStored:'💾 Data stored on this device',totalBudget:'Total budget',budgetNotSet:'Not set',budgetOver:'⚠️ Spent exceeds budget',budgetLeft:'Remaining',setBudget:'Set budget in ••• tab',smeta:'Estimate (plan)',fact:'Spent',stages:'CONSTRUCTION STAGES',factLabel:'spent',smetaLabel:'Estimate',factShort:'Spent',remainder:'Left',debt:'To pay',budget:'Budget',addStage:'New stage',editStage:'Edit stage',stageName:'Name',stageNamePh:'E.g.: Facade',stageIcon:'Icon',stageColor:'Color',stageHint:'💡 Stage budget is calculated automatically from positions.',save:'Save',cancel:'Cancel',create:'Create',delete:'Delete',deleteStage:'Delete stage',deleteStageConfirm:'Stage and all positions will be permanently deleted.',addPos:'Add position',posName:'Position name',posNamePh:'E.g.: Formwork',statusIdle:'Not started',statusActive:'In progress',statusDone:'Completed',positions:'Positions',posAdded:'Added',posDeleted:'Deleted',editPos:'Edit position',deletePos:'Delete position',deletePosConfirm:'All works and materials will be deleted.',addWork:'👷 Add labour',addMat:'🧱 Add material',contractAmount:'Contract amount',paid:'Paid',unpaid:'Remaining',contractor:'Contractor',contractorPh:'E.g.: John, "BuildCo"',phone:'Phone',phonePh:'+1 000-000-0000',startDate:'Start date',endDate:'End date',note:'Note',notePh:'Additional info...',qty:'Quantity',price:'Price',unit:'Unit',unitPcs:'pcs',unitM2:'m²',unitM3:'m³',unitLm:'l.m.',unitKg:'kg',unitBag:'bag',unitL:'l',typeWork:'Labour',typeMat:'Material',stageAdded:'Stage added',stageUpdated:'Stage updated',stageDeleted:'Stage deleted',objCreated:'Project created',objUpdated:'Saved',objDeleted:'Project deleted',enterName:'Enter name',enterBudget:'Enter amount',pdfOpening:'Opening PDF...',cantDeleteLast:'Cannot delete the only project',newObj:'New project',editObj:'Edit project',objName:'Name',objNamePh:'Cottage, Garage...',objBudget:'Total budget (₼)',objIcon:'Icon',deleteObj:'Delete project',deleteObjConfirm:'All data will be permanently deleted.',reportTitle:'Construction budget report',backBtn:'Back',shareOfSmeta:'share of estimate',pctDone:'completed',stagesTitle:'Construction stages',noStages:'No stages. Tap + to add',importJson:'Import JSON',importSuccess:'Data imported',importError:'Invalid file format',install:'Add to home screen',installHint:'Safari → Share → "Add to Home Screen"',installBtn:'Install',workName:'Work name',matName:'Material name'}
+};
+let lang=localStorage.getItem('isapp_lang')||'ru';
+const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
+function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);setupFormScroll();updateTabLabels();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
+// ── FORMAT ──
+const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
+const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(abs/1e6).toFixed(1).replace('.0','')+' млн ₼';return fmt(n);};
+// ── DATA SCHEMA v9 ──
+// Object → Stage → Position{id,name,status,works[],mats[]}
+// Work:{id,name,contractAmount,paid,contractor,phone,startDate,endDate,note,done}
+// Mat:{id,name,qty,unit,price,note}
+const STORE_KEY='isapp_v9';
+const IDB_NAME='tikinti_db';
+const IDB_STORE='data';
+const IDB_KEY='main';
+
+// ── IndexedDB ──
+let _idb=null;
+
+function openIDB(){
+  return new Promise((resolve,reject)=>{
+    if(_idb){resolve(_idb);return;}
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=e=>{e.target.result.createObjectStore(IDB_STORE);};
+    req.onsuccess=e=>{_idb=e.target.result;resolve(_idb);};
+    req.onerror=e=>reject(e);
+  });
+}
+function idbSave(data){
+  openIDB().then(db=>{
+    const tx=db.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).put(JSON.stringify(data),IDB_KEY);
+  }).catch(e=>console.warn('IDB save error:',e));
+  // fallback
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(data));}catch(e){}
+}
+function idbLoad(){
+  return openIDB().then(db=>new Promise((resolve,reject)=>{
+    const req=db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(IDB_KEY);
+    req.onsuccess=e=>resolve(e.target.result?JSON.parse(e.target.result):null);
+    req.onerror=e=>reject(e);
+  }));
+}
+const DEFAULT_OBJECT={id:1,name:'Мой дом',icon:'🏠',totalBudget:0,stages:[]};
+function tName(o){if(!o)return'';return o['name_'+lang]||o.name_ru||o.name||'';}
+function migrateV8toV9(old){
+  const db={objects:[],activeObjectId:old.activeObjectId};
+  (old.objects||[]).forEach(o=>{
+    const no={id:o.id,name:tName(o)||'Object',icon:o.icon||'🏠',totalBudget:o.totalBudget||0,stages:[]};
+    (o.stages||[]).forEach(s=>{
+      const ns={id:s.id,name:tName(s)||'Stage',icon:s.icon||'🏗',color:s.color||'#C9AA7C',status:s.status||'idle',positions:[]};
+      (s.items||[]).forEach(item=>{
+        const pos={id:newId(),name:tName(item)||item.name||'Позиция',status:item.done?'done':'idle',works:[],mats:[]};
+        if(item.type==='mat'){pos.mats.push({id:newId(),name:tName(item)||item.name||'',qty:item.qty||1,unit:item.unit||'шт',price:item.price||0,note:item.note||''});}
+        else{pos.works.push({id:newId(),name:tName(item)||item.name||'',contractAmount:item.contractAmount||item.price||0,paid:item.paid||0,contractor:item.contractor||'',phone:item.phone||'',startDate:item.startDate||'',endDate:item.endDate||'',note:item.note||'',done:item.done||false});}
+        ns.positions.push(pos);
+      });
+      no.stages.push(ns);
+    });
+    db.objects.push(no);
+  });
+  return db;
+}
+function loadDBFallback(){
+  try{
+    const d=JSON.parse(localStorage.getItem(STORE_KEY));
+    if(d&&d.objects&&(d.objects[0]?.stages?.length===0||d.objects[0]?.stages?.[0]?.positions))return d;
+    const d8=JSON.parse(localStorage.getItem('isapp_v8'));
+    if(d8&&d8.objects){const m=migrateV8toV9(d8);return m;}
+  }catch(e){console.warn(e);}
+  return{objects:[],activeObjectId:null};
+}
+function loadDB(){
+  // Синхронно из localStorage пока IDB не загрузится
+  return loadDBFallback();
+}
+let _storageSource='localStorage';
+function initDB(){
+  idbLoad().then(idbData=>{
+    if(idbData&&idbData.objects&&idbData.objects.length>0){
+      db=idbData;
+      _storageSource='IndexedDB';
+    } else {
+      const fallback=loadDBFallback();
+      db=fallback;
+      _storageSource='localStorage→IDB';
+      idbSave(fallback);
+    }
+    renderDash();
+    updateStorageBadge();
+  }).catch(e=>{
+    console.warn('IDB load failed, using localStorage:',e);
+    db=loadDBFallback();
+    _storageSource='localStorage (IDB error)';
+    renderDash();
+    updateStorageBadge();
+  });
+}
+function updateStorageBadge(){
+  const el=document.getElementById('storageBadge');
+  if(el)el.textContent='💾 '+_storageSource;
+}
+function saveDB(){idbSave(db);}
+
+// ── АВТОДОПОЛНЕНИЕ ПОДРЯДЧИКОВ ──
+function showContractorSuggest(input, nameId, phoneId){
+  const query=input.value.trim();
+  const list=document.getElementById('contractorSuggest');
+  if(!list)return;
+  if(!query){list.style.display='none';return;}
+  const results=searchContractors(query);
+  if(!results.length){list.style.display='none';return;}
+  window._cSuggests=results;
+  list.innerHTML=results.map(function(c,i){
+    const avatar='<div style="width:32px;height:32px;border-radius:50%;background:rgba(201,170,124,.15);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0">'+c.name[0].toUpperCase()+'</div>';
+    const info='<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">'+c.name+'</div>'+(c.phone?'<div style="font-size:11px;color:var(--text3)">'+c.phone+'</div>':'')+(c.specialization?'<div style="font-size:10px;color:var(--gold)">'+c.specialization+'</div>':'')+'</div>';
+    return '<div class="autocomplete-item" data-idx="'+i+'">'+avatar+info+'</div>';
+  }).join('');
+  list.querySelectorAll('.autocomplete-item').forEach(function(el){
+    el.addEventListener('click',function(){
+      selectContractorByIdx(parseInt(el.dataset.idx),nameId,phoneId);
+    });
+  });
+  list.style.display='block';
+}
+
+function selectContractorByIdx(idx, nameId, phoneId){
+  const c=window._cSuggests&&window._cSuggests[idx];
+  if(!c)return;
+  const nameEl=document.getElementById(nameId);
+  const phoneEl=document.getElementById(phoneId);
+  if(nameEl)nameEl.value=c.name;
+  if(phoneEl&&c.phone)phoneEl.value=c.phone;
+  const list=document.getElementById('contractorSuggest');
+  if(list)list.style.display='none';
+}
+function selectContractor(name, phone, nameId, phoneId){
+  const nameEl=document.getElementById(nameId);
+  const phoneEl=document.getElementById(phoneId);
+  if(nameEl)nameEl.value=name;
+  if(phoneEl&&phone)phoneEl.value=phone;
+  const list=document.getElementById('contractorSuggest');
+  if(list)list.style.display='none';
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.autocomplete-wrap')){
+    document.querySelectorAll('.autocomplete-list').forEach(l=>l.style.display='none');
+  }
+});
+
+// ── СТРАНИЦА ПОДРЯДЧИКОВ ──
+function showContractorsPage(){
+  syncContractorsFromData();
+  const list=loadContractors().sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0));
+  const title=lang==='ru'?'Подрядчики':lang==='az'?'Podratçılar':'Contractors';
+  const addLabel=lang==='ru'?'Добавить':lang==='az'?'Əlavə et':'Add';
+  const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
+  showModal('<div class="modal-handle"></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+      '<div class="modal-title" style="margin-bottom:0">👷 '+title+'</div>'+
+      '<button onclick="addContractorManual()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ '+addLabel+'</button>'+
+    '</div>'+
+    (list.length?list.map(c=>{
+      const stats=getContractorStats(c.name);
+      return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick=showContractorDetail('+c.id+')>'+
+        '<div style="width:40px;height:40px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--gold);flex-shrink:0">'+c.name[0].toUpperCase()+'</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:14px;font-weight:600;margin-bottom:2px">'+c.name+'</div>'+
+          '<div style="font-size:11px;color:var(--text3)">'+
+            (c.phone?'📞 '+c.phone+' · ':'')+
+            (c.specialization?c.specialization+' · ':'')+
+            stats.works.length+' '+(lang==='ru'?'работ':lang==='az'?'iş':'works')+
+          '</div>'+
+        '</div>'+
+        '<div style="text-align:right;flex-shrink:0">'+
+          (stats.debt>0?'<div style="font-size:11px;color:var(--red);font-weight:700">⚠ '+fmtShort(stats.debt)+'</div>':'')+
+          '<div style="font-size:11px;color:var(--text3)">'+fmtShort(stats.paid)+' ✓</div>'+
+        '</div>'+
+      '</div>';
+    }).join(''):'<div style="text-align:center;padding:32px 0;color:var(--text3)">'+noLabel+'</div>')+
+  '</div>');
+}
+
+function showContractorDetail(id){
+  const c=loadContractors().find(function(x){return x.id==id;});
+  if(!c)return;
+  const stats=getContractorStats(c.name);
+  const specs=getSpecializations();
+  const specHTML=specs.map(function(s){
+    const active=c.specialization===s;
+    return '<div data-spec="'+s+'" style="padding:5px 10px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid '+(active?'var(--gold)':'var(--border)')+';background:'+(active?'rgba(201,170,124,.15)':'none')+';color:'+(active?'var(--gold)':'var(--text2)')+'">'+s+'</div>';
+  }).join('');
+
+  const worksHTML=stats.works.map(function(w){
+    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="font-size:13px;font-weight:500">'+w.workName+'</div>'+
+        '<div style="font-size:11px;color:var(--text3)">'+w.stageName+' → '+w.posName+'</div>'+
+      '</div>'+
+      '<div style="text-align:right;flex-shrink:0">'+
+        '<div style="font-size:12px">'+fmtShort(w.contract)+'</div>'+
+        (w.paid>0?'<div style="font-size:10px;color:var(--green)">✓ '+fmtShort(w.paid)+'</div>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  const html='<div class="modal-handle"></div>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'+
+      '<div style="width:50px;height:50px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--gold)">'+c.name[0].toUpperCase()+'</div>'+
+      '<div style="flex:1"><div style="font-size:16px;font-weight:700;margin-bottom:2px">'+c.name+'</div>'+
+      (c.phone?'<div><a href="tel:'+c.phone+'" style="color:var(--blue);font-size:12px;text-decoration:none">📞 '+c.phone+'</a></div>':'')+
+      '</div>'+
+    '</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Специализация':lang==='az'?'İxtisas':'Specialization')+'</label>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">'+specHTML+'</div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
+        '<div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Договор':'Contract')+'</div>'+
+        '<div style="font-size:13px;font-weight:700">'+fmtShort(stats.total)+'</div>'+
+      '</div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
+        '<div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Выплачено':'Paid')+'</div>'+
+        '<div style="font-size:13px;font-weight:700;color:var(--green)">'+fmtShort(stats.paid)+'</div>'+
+      '</div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
+        '<div style="font-size:9px;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+';text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Долг':'Debt')+'</div>'+
+        '<div style="font-size:13px;font-weight:700;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+'">'+( stats.debt>0?fmtShort(stats.debt):'—')+'</div>'+
+      '</div>'+
+    '</div>'+
+    (stats.works.length?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'История работ':'Work history')+'</div>'+worksHTML:'')+
+    '<div style="margin-top:12px;display:flex;gap:8px">'+
+      '<button onclick="closeModal()" class="btn btn-secondary" style="flex:1">'+(lang==='ru'?'Закрыть':'Close')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
+    '</div>';
+  showModal(html);
+  setTimeout(function(){
+    const specWrap=document.querySelector('[data-spec]')?.parentElement;
+    if(specWrap){
+      specWrap.addEventListener('click',function(e){
+        const el=e.target.closest('[data-spec]');
+        if(el)setContractorSpec(id,el.dataset.spec);
+      });
+    }
+  },0);
+}
+
+function setContractorSpec(id,spec){
+  const list=loadContractors();
+  const c=list.find(x=>String(x.id)===String(id));
+  if(c){c.specialization=c.specialization===spec?'':spec;saveContractors(list);}
+  closeModal();
+  setTimeout(function(){showContractorDetail(id);},50);
+}
+
+function deleteContractor(id){
+  const list=loadContractors().filter(c=>c.id!=id);
+  saveContractors(list);
+  closeModal();
+  showContractorsPage();
+  showToast(lang==='ru'?'Подрядчик удалён':'Contractor deleted');
+}
+
+function addContractorManual(){
+  showModal('<div class="modal-handle"></div>'+
+    '<div class="modal-title">👷 '+(lang==='ru'?'Новый подрядчик':'New contractor')+'</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Имя':'Name')+'</label><input type="text" id="cnName" placeholder="'+(lang==='ru'?'Иван Петров':'John Smith')+'"/></div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Телефон':'Phone')+'</label><input type="text" id="cnPhone" placeholder="+7 000 000-00-00"/></div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button>'+
+      '<button class="btn btn-primary" onclick="saveNewContractor()">'+(lang==='ru'?'Добавить':'Add')+'</button>'+
+    '</div>');
+}
+
+function saveNewContractor(){
+  const name=document.getElementById('cnName')?.value.trim();
+  const phone=document.getElementById('cnPhone')?.value.trim()||'';
+  if(!name){showToast(t('enterName'),'err');return;}
+  upsertContractor(name,phone);
+  closeModal();
+  showContractorsPage();
+  showToast(lang==='ru'?'Добавлен':'Added');
+}
+
+// Скроллим форму в видимую область когда появляется клавиатура
+// ── TAB BAR ──
+let _activeTab='home';
+
+function switchTab(tab){
+  _activeTab=tab;
+  // Обновим активный стиль
+  ['home','masters','projects','more'].forEach(t=>{
+    document.getElementById('tab-'+t)?.classList.toggle('active',t===tab);
+  });
+  if(tab==='home'){
+    // Вернуться на дашборд
+    document.getElementById('pageDetail').classList.add('page-hidden-right');
+    document.getElementById('pagePos').classList.add('page-hidden-right');
+    document.getElementById('pageDash').classList.remove('page-hidden-left');
+    renderDash();
+  } else if(tab==='masters'){
+    showContractorsPage();
+    // Вернуть активный таб после закрытия модалки
+  } else if(tab==='projects'){
+    showProjectsPage();
+  } else if(tab==='more'){
+    showMorePage();
+  }
+}
+
+function onTabAdd(){
+  // Если на странице этапа — добавить позицию, иначе добавить этап
+  const onDetail=!document.getElementById('pageDetail').classList.contains('page-hidden-right');
+  if(onDetail){
+    // Прокрутить к форме добавления
+    toggleWorkForm();
+    document.getElementById('workFormOuter')?.scrollIntoView({behavior:'smooth',block:'center'});
+  } else {
+    showStageModal(null);
+  }
+}
+
+function showProjectsPage(){
+  const objs=db.objects;
+  const title=lang==='ru'?'Проекты':lang==='az'?'Layihələr':'Projects';
+  const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
+  let html='<div class="modal-handle"></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+      '<div class="modal-title" style="margin-bottom:0">📁 '+title+'</div>'+
+      '<button onclick="closeModal();showObjectModal()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">＋ '+addLabel+'</button>'+
+    '</div>';
+  objs.forEach(function(o){
+    const tf=(o.stages||[]).reduce(function(a,s){return (s.positions||[]).reduce(function(b,p){return b+posFact(p);},a);},0);
+    const isActive=o.id===db.activeObjectId;
+    html+='<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:8px;background:'+(isActive?'rgba(201,170,124,.08)':'var(--bg3)')+';border:1px solid '+(isActive?'rgba(201,170,124,.25)':'var(--border)')+';cursor:pointer" onclick="switchToObject('+o.id+')">'+
+      '<div style="width:44px;height:44px;border-radius:12px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.15);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+o.icon+'</div>'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="font-size:14px;font-weight:700;margin-bottom:2px">'+(o.name||'')+'</div>'+
+        '<div style="font-size:11px;color:var(--text3)">'+(o.stages||[]).length+' '+(lang==='ru'?'этапов':'stages')+' · '+fmtShort(tf)+'</div>'+
+      '</div>'+
+      (isActive?'<div style="font-size:11px;color:var(--gold);font-weight:600">✓</div>':'')+
+    '</div>';
+  });
+  showModal(html);
+}
+
+function switchToObject(id){
+  db.activeObjectId=id;
+  saveDB();
+  closeModal();
+  switchTab('home');
+  renderDash();
+}
+
+function showMorePage(){
+  const title=lang==='ru'?'Ещё':lang==='az'?'Daha çox':'More';
+  const html='<div class="modal-handle"></div>'+
+    '<div class="modal-title">••• '+title+'</div>'+
+    '<div style="display:flex;flex-direction:column;gap:8px">'+
+      // Язык
+      '<div style="background:var(--bg3);border-radius:14px;padding:14px 16px">'+
+        '<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">'+(lang==='ru'?'Язык':lang==='az'?'Dil':'Language')+'</div>'+
+        '<div style="display:flex;gap:8px">'+
+          '<button data-lang="az" style="flex:1;padding:8px;border-radius:10px;border:1px solid '+(lang==='az'?'var(--gold)':'var(--border)')+';background:'+(lang==='az'?'rgba(201,170,124,.1)':'none')+';color:'+(lang==='az'?'var(--gold)':'var(--text2)')+';font-size:13px;font-weight:600;cursor:pointer">AZ</button>'+
+          '<button data-lang="ru" style="flex:1;padding:8px;border-radius:10px;border:1px solid '+(lang==='ru'?'var(--gold)':'var(--border)')+';background:'+(lang==='ru'?'rgba(201,170,124,.1)':'none')+';color:'+(lang==='ru'?'var(--gold)':'var(--text2)')+';font-size:13px;font-weight:600;cursor:pointer">RU</button>'+
+          '<button data-lang="en" style="flex:1;padding:8px;border-radius:10px;border:1px solid '+(lang==='en'?'var(--gold)':'var(--border)')+';background:'+(lang==='en'?'rgba(201,170,124,.1)':'none')+';color:'+(lang==='en'?'var(--gold)':'var(--text2)')+';font-size:13px;font-weight:600;cursor:pointer">EN</button>'+
+        '</div>'+
+      '</div>'+
+      // PDF
+      '<button onclick="closeModal();exportPDF()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">📄 PDF '+(lang==='ru'?'Экспорт':'Export')+'</button>'+
+      // Экспорт JSON
+      '<button onclick="closeModal();exportData()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">💾 '+(lang==='ru'?'Экспорт JSON':'Export JSON')+'</button>'+
+      // Импорт JSON
+      '<button id="moreImportBtn" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left;width:100%">📥 '+(lang==='ru'?'Импорт JSON':'Import JSON')+'</button>'+
+      // PIN
+      '<button onclick="closeModal();pinSettings()" style="background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;text-align:left">🔐 PIN</button>'+
+      // Хранилище
+      '<div style="background:var(--bg3);border-radius:14px;padding:12px 16px;font-size:11px;color:var(--text3)">'+
+        '💾 '+(lang==='ru'?'Данные хранятся на устройстве':'Data stored on device')+
+        '<span id="storageBadge" style="margin-left:8px;color:var(--gold)"></span>'+
+      '</div>'+
+    '</div>';
+  showModal(html);
+  setTimeout(function(){
+    document.querySelectorAll('[data-lang]').forEach(function(btn){
+      btn.addEventListener('click',function(){setLang(btn.dataset.lang);});
+    });
+    const ib=document.getElementById('moreImportBtn');
+    if(ib)ib.addEventListener('click',function(){closeModal();document.getElementById('importFile').click();});
+  },0);
+}
+
+function setLang(l){
+  lang=l;
+  localStorage.setItem('tikinti_lang',l);
+  closeModal();
+  updateTabLabels();
+  renderDash();
+}
+
+function updateTabLabels(){
+  const labels={
+    home:{ru:'Главная',az:'Əsas',en:'Home'},
+    masters:{ru:'Мастера',az:'Ustalar',en:'Masters'},
+    projects:{ru:'Проекты',az:'Layihələr',en:'Projects'},
+    more:{ru:'Ещё',az:'Daha',en:'More'}
+  };
+  Object.keys(labels).forEach(function(t){
+    const el=document.getElementById('tabLabel'+t.charAt(0).toUpperCase()+t.slice(1));
+    if(el)el.textContent=labels[t][lang]||labels[t].ru;
+  });
+}
+
+function setupFormScroll(){
+  document.addEventListener('focusin', e=>{
+    const input=e.target;
+    if(!input.matches('input,textarea'))return;
+    const form=input.closest('#workFormOuter,#matFormOuter');
+    if(!form)return;
+    setTimeout(()=>{
+      form.scrollIntoView({behavior:'smooth',block:'nearest'});
+      input.scrollIntoView({behavior:'smooth',block:'center'});
+    },300);
+  });
+}
+function toggleWorkExtra(){
+  const el=document.getElementById('workExtraFields');
+  const btn=document.getElementById('workExtraBtn');
+  if(!el)return;
+  const open=el.style.display==='none';
+  el.style.display=open?'block':'none';
+  if(btn)btn.textContent=(open?'▾ ':'▸ ')+(lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More');
+}
+function fadeOutForm(el, cb){
+  if(!el||el.style.display==='none'){if(cb)cb();return;}
+  el.style.transition='opacity .2s ease';
+  el.style.opacity='0';
+  setTimeout(()=>{
+    el.style.display='none';
+    el.style.opacity='';
+    el.style.transition='';
+    if(cb)cb();
+  },200);
+}
+function toggleWorkForm(){
+  const outer=document.getElementById('workFormOuter');
+  const matOuter=document.getElementById('matFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  if(open){
+    if(matOuter)matOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
+}
+function toggleMatForm(){
+  const outer=document.getElementById('matFormOuter');
+  const workOuter=document.getElementById('workFormOuter');
+  if(!outer)return;
+  const open=outer.style.display==='none';
+  if(open){
+    if(workOuter)workOuter.style.display='none';
+    outer.style.display='block';
+    outer.style.opacity='0';
+    outer.classList.remove('form-slide');void outer.offsetWidth;
+    outer.classList.add('form-slide');
+    outer.style.opacity='';
+  } else {
+    fadeOutForm(outer);
+  }
+}
+function animateNums(){
+  // Анимируем все числа с классом stat-val на текущей странице
+  document.querySelectorAll('.stat-val,.bb-val,.scs-val').forEach(el=>{
+    el.classList.remove('num-pop');
+    void el.offsetWidth;
+    el.classList.add('num-pop');
+  });
+}
+let db=loadDB();
+let activeStageId=null,activePosId=null;
+const curObj=()=>db.objects.find(o=>o.id===db.activeObjectId)||db.objects[0];
+const stages=()=>curObj().stages||[];
+const newId=()=>Date.now()+Math.floor(Math.random()*9999);
+// calcs
+const workTotal=w=>w.contractAmount||0;
+const matTotal=m=>(m.qty||1)*(m.price||0);
+const posSmeta=p=>(p.works||[]).reduce((a,w)=>a+workTotal(w),0)+(p.mats||[]).reduce((a,m)=>a+matTotal(m),0);
+const posDebt=p=>(p.works||[]).reduce((a,w)=>a+Math.max(0,(w.contractAmount||0)-(w.paid||0)),0);
+const posFact=p=>(p.works||[]).reduce((a,w)=>a+(w.paid||0),0)+(p.mats||[]).reduce((a,m)=>a+matTotal(m),0);
+const stageSmeta=s=>(s.positions||[]).reduce((a,p)=>a+posSmeta(p),0);
+const stageDebt=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+Math.max(0,(w.contractAmount||0)-(w.paid||0)),0),0);
+const stagePaid=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+(w.paid||0),0),0);
+const stageContract=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+(w.contractAmount||0),0),0);
+const isOverdue=w=>{if(w.done||!w.endDate)return false;const t=new Date();t.setHours(0,0,0,0);return new Date(w.endDate)<t;};
+const posHasOverdue=p=>(p.works||[]).some(w=>isOverdue(w));
+const stageHasOverdue=s=>(s.positions||[]).some(p=>posHasOverdue(p));
+const stageOverdueCount=s=>(s.positions||[]).reduce((a,p)=>a+(p.works||[]).filter(w=>isOverdue(w)).length,0);
+const isStageDeadlineOverdue=s=>{if(!s.endDate||s.status==='done')return false;const t=new Date();t.setHours(0,0,0,0);return new Date(s.endDate)<t;};
+const stageFact=s=>(s.positions||[]).reduce((a,p)=>a+posFact(p),0);
+const totalSmeta=()=>stages().reduce((a,s)=>a+stageSmeta(s),0);
+const totalFact=()=>stages().reduce((a,s)=>a+stageFact(s),0);
+const totalBudget=()=>curObj().totalBudget||0;
+const OBJ_ICONS=['🏠','🏡','🏗','🏢','🏬','🏭','🌳','🌿','🏊','🔑','⬛','🧱'];
+const ICONS=['🏠','🏗','⬛','🪟','⚙️','🎨','🌿','🧱','🔧','💡','🚿','🛠','🏡','🌲','🪣','🔑','🏊','🌳'];
+const COLORS=['#C9AA7C','#7BB8CC','#CC7B7B','#9E8ED4','#80C89A','#C8C07E','#CC9B7B','#7BC4CC','#B87BB8','#7BA8CC'];
+
+// Словарь переводов для шаблонов
+const TPL_TR={
+  'Фундамент':{az:'Özül',en:'Foundation'},
+  'Коробка дома':{az:'Ev korpusu',en:'House shell'},
+  'Окна и двери':{az:'Pəncərə və qapılar',en:'Windows & doors'},
+  'Электрика':{az:'Elektrik',en:'Electrical'},
+  'Водопровод':{az:'Su kəməri',en:'Plumbing'},
+  'Отопление':{az:'İstilik',en:'Heating'},
+  'Отделка':{az:'Bəzək işləri',en:'Finishing'},
+  'Бассейн':{az:'Hovuz',en:'Swimming pool'},
+  'Земляные работы':{az:'Torpaq işləri',en:'Earthworks'},
+  'Копка котлована':{az:'Qazmaq',en:'Excavation'},
+  'Вывоз грунта':{az:'Torpaq daşıma',en:'Soil removal'},
+  'Опалубка':{az:'Qəlib',en:'Formwork'},
+  'Монтаж опалубки':{az:'Qəlib qurulması',en:'Formwork installation'},
+  'Доски':{az:'Taxtalar',en:'Boards'},
+  'Крепёж':{az:'Bərkitmə',en:'Fasteners'},
+  'Армирование':{az:'Armatura işləri',en:'Reinforcement'},
+  'Вязка арматуры':{az:'Armatura bağlama',en:'Rebar tying'},
+  'Арматура 12мм':{az:'Armatura 12mm',en:'Rebar 12mm'},
+  'Проволока':{az:'Məftil',en:'Wire'},
+  'Бетонирование':{az:'Betonlama',en:'Concreting'},
+  'Заливка бетона':{az:'Beton tökmə',en:'Concrete pouring'},
+  'Бетон М300':{az:'Beton M300',en:'Concrete M300'},
+  'Кладка стен':{az:'Divar hörməsi',en:'Wall masonry'},
+  'Каменщики':{az:'Hörücülər',en:'Bricklayers'},
+  'Кирпич/блок':{az:'Kərpic/blok',en:'Brick/block'},
+  'Цемент':{az:'Sement',en:'Cement'},
+  'Песок':{az:'Qum',en:'Sand'},
+  'Перекрытие':{az:'Döşəmə',en:'Floor slab'},
+  'Монтаж плит':{az:'Plitələrin quraşdırılması',en:'Slab installation'},
+  'Плиты перекрытия':{az:'Döşəmə plitələri',en:'Floor slabs'},
+  'Кровля':{az:'Dam',en:'Roof'},
+  'Монтаж стропил':{az:'Çərçivə quraşdırılması',en:'Rafter installation'},
+  'Укладка кровли':{az:'Dam örtüyü',en:'Roofing'},
+  'Стропила':{az:'Çərçivə taxtaları',en:'Rafters'},
+  'Кровельный материал':{az:'Dam örtüyü materialı',en:'Roofing material'},
+  'Окна':{az:'Pəncərələr',en:'Windows'},
+  'Установка окон':{az:'Pəncərə quraşdırılması',en:'Window installation'},
+  'Окна ПВХ':{az:'PVC pəncərələr',en:'PVC windows'},
+  'Откосы':{az:'Yan tərəflər',en:'Window reveals'},
+  'Входная дверь':{az:'Giriş qapısı',en:'Front door'},
+  'Установка двери':{az:'Qapı quraşdırılması',en:'Door installation'},
+  'Дверь входная':{az:'Giriş qapısı',en:'Front door'},
+  'Межкомнатные двери':{az:'Otaq qapıları',en:'Interior doors'},
+  'Установка дверей':{az:'Qapıların quraşdırılması',en:'Doors installation'},
+  'Двери':{az:'Qapılar',en:'Doors'},
+  'Разводка':{az:'Elektrik xətləri',en:'Wiring'},
+  'Прокладка кабеля':{az:'Kabel çəkilməsi',en:'Cable laying'},
+  'Кабель ВВГ 3х2.5':{az:'Kabel VVG 3x2.5',en:'Cable VVG 3x2.5'},
+  'Кабель ВВГ 3х1.5':{az:'Kabel VVG 3x1.5',en:'Cable VVG 3x1.5'},
+  'Гофра':{az:'Qoruyucu boru',en:'Conduit'},
+  'Щиток':{az:'Elektrik paneli',en:'Distribution board'},
+  'Монтаж щитка':{az:'Panel quraşdırılması',en:'Board installation'},
+  'Автоматы':{az:'Avtomatlar',en:'Circuit breakers'},
+  'Розетки и выключатели':{az:'Rozetkalar və açarlar',en:'Sockets & switches'},
+  'Установка':{az:'Quraşdırılma',en:'Installation'},
+  'Розетки':{az:'Rozetkalar',en:'Sockets'},
+  'Выключатели':{az:'Açarlar',en:'Switches'},
+  'Холодная вода':{az:'Soyuq su',en:'Cold water'},
+  'Монтаж труб':{az:'Boru çəkilməsi',en:'Pipe installation'},
+  'Трубы ХВС':{az:'Soyuq su boruları',en:'Cold water pipes'},
+  'Фитинги':{az:'Fitinqlər',en:'Fittings'},
+  'Горячая вода':{az:'İsti su',en:'Hot water'},
+  'Трубы ГВС':{az:'İsti su boruları',en:'Hot water pipes'},
+  'Канализация':{az:'Kanalizasiya',en:'Sewage'},
+  'Монтаж':{az:'Quraşdırılma',en:'Installation'},
+  'Трубы канализационные':{az:'Kanalizasiya boruları',en:'Sewer pipes'},
+  'Котельная':{az:'Qazan otağı',en:'Boiler room'},
+  'Монтаж котла':{az:'Qazan quraşdırılması',en:'Boiler installation'},
+  'Котёл':{az:'Qazan',en:'Boiler'},
+  'Расширительный бак':{az:'Genişləndirici çən',en:'Expansion tank'},
+  'Трубы отопления':{az:'İstilik boruları',en:'Heating pipes'},
+  'Радиаторы':{az:'Radiatorlar',en:'Radiators'},
+  'Установка радиаторов':{az:'Radiator quraşdırılması',en:'Radiator installation'},
+  'Кронштейны':{az:'Kronşteynlər',en:'Brackets'},
+  'Стяжка пола':{az:'Döşəmə hamarlanması',en:'Floor screed'},
+  'Заливка стяжки':{az:'Stяжка tökmə',en:'Screed pouring'},
+  'Маяки':{az:'Mayaklar',en:'Screeding rails'},
+  'Штукатурка':{az:'Divar suvağı',en:'Wall plastering'},
+  'Штукатурка стен':{az:'Divar suvağı',en:'Wall plastering'},
+  'Штукатурная смесь':{az:'Suvaq qarışığı',en:'Plaster mix'},
+  'Грунтовка':{az:'Astar',en:'Primer'},
+  'Плитка':{az:'Kafel',en:'Tiling'},
+  'Укладка плитки':{az:'Kafel döşənməsi',en:'Tile laying'},
+  'Клей плиточный':{az:'Kafel yapışdırıcısı',en:'Tile adhesive'},
+  'Затирка':{az:'Birləşdirici',en:'Grout'},
+  'Покраска':{az:'Rəngləmə',en:'Painting'},
+  'Покраска стен':{az:'Divar rəngləməsi',en:'Wall painting'},
+  'Краска':{az:'Boya',en:'Paint'},
+  'Валики и кисти':{az:'Val və fırçalar',en:'Rollers & brushes'},
+  'Котлован':{az:'Qazmaq',en:'Excavation pit'},
+  'Чаша бассейна':{az:'Hovuz gövdəsi',en:'Pool shell'},
+  'Бетон М350':{az:'Beton M350',en:'Concrete M350'},
+  'Гидроизоляция':{az:'Hidroizolyasiya',en:'Waterproofing'},
+  'Отделка чаши':{az:'Hovuz örtüyü',en:'Pool finish'},
+  'Укладка мозаики':{az:'Mozaika döşənməsi',en:'Mosaic laying'},
+  'Мозаика/плитка':{az:'Mozaika/kafel',en:'Mosaic/tiles'},
+  'Клей водостойкий':{az:'Su keçirməz yapışdırıcı',en:'Waterproof adhesive'},
+  'Оборудование':{az:'Avadanlıq',en:'Equipment'},
+  'Монтаж оборудования':{az:'Avadanlıq quraşdırılması',en:'Equipment installation'},
+  'Насос/фильтр':{az:'Nasos/filtr',en:'Pump/filter'},
+  'Скиммеры':{az:'Skimmerlər',en:'Skimmers'},
+  'Форсунки':{az:'Forsunkalar',en:'Jets'},
+  'Прожекторы':{az:'Proyektorlar',en:'Spotlights'},
+  'Обвязка труб':{az:'Boru bağlantısı',en:'Pipe connections'},
+  'Трубы ПВХ':{az:'PVC borular',en:'PVC pipes'},
+  'Отмостка':{az:'Ətraf döşəmə',en:'Pool surround'},
+  'Тротуарная плитка':{az:'Yol kafelı',en:'Paving tiles'},
+};
+function tr(key){if(!key)return'';if(lang==='ru')return key;const d=TPL_TR[key];if(!d)return key;return d[lang]||key;}
+
+const BUILTIN_TEMPLATES=[
+  {id:'f',name:'Фундамент',icon:'⬛',color:'#C9AA7C',positions:[
+    {name:'Земляные работы',works:[{name:'Копка котлована'},{name:'Вывоз грунта'}],mats:[]},
+    {name:'Опалубка',works:[{name:'Монтаж опалубки'}],mats:[{name:'Доски',unit:'шт'},{name:'Крепёж',unit:'шт'}]},
+    {name:'Армирование',works:[{name:'Вязка арматуры'}],mats:[{name:'Арматура 12мм',unit:'кг'},{name:'Проволока',unit:'кг'}]},
+    {name:'Бетонирование',works:[{name:'Заливка бетона'}],mats:[{name:'Бетон М300',unit:'м³'}]}
+  ]},
+  {id:'s',name:'Коробка дома',icon:'🏗',color:'#7BB8CC',positions:[
+    {name:'Кладка стен',works:[{name:'Каменщики'}],mats:[{name:'Кирпич/блок',unit:'шт'},{name:'Цемент',unit:'мешок'},{name:'Песок',unit:'м³'}]},
+    {name:'Перекрытие',works:[{name:'Монтаж плит'}],mats:[{name:'Плиты перекрытия',unit:'шт'}]},
+    {name:'Кровля',works:[{name:'Монтаж стропил'},{name:'Укладка кровли'}],mats:[{name:'Стропила',unit:'шт'},{name:'Кровельный материал',unit:'м²'}]}
+  ]},
+  {id:'w',name:'Окна и двери',icon:'🪟',color:'#9E8ED4',positions:[
+    {name:'Окна',works:[{name:'Установка окон'}],mats:[{name:'Окна ПВХ',unit:'шт'},{name:'Откосы',unit:'шт'}]},
+    {name:'Входная дверь',works:[{name:'Установка двери'}],mats:[{name:'Дверь входная',unit:'шт'}]},
+    {name:'Межкомнатные двери',works:[{name:'Установка дверей'}],mats:[{name:'Двери',unit:'шт'}]}
+  ]},
+  {id:'e',name:'Электрика',icon:'💡',color:'#C8C07E',positions:[
+    {name:'Разводка',works:[{name:'Прокладка кабеля'}],mats:[{name:'Кабель ВВГ 3х2.5',unit:'л'},{name:'Кабель ВВГ 3х1.5',unit:'л'},{name:'Гофра',unit:'л'}]},
+    {name:'Щиток',works:[{name:'Монтаж щитка'}],mats:[{name:'Автоматы',unit:'шт'},{name:'Щиток',unit:'шт'}]},
+    {name:'Розетки и выключатели',works:[{name:'Установка'}],mats:[{name:'Розетки',unit:'шт'},{name:'Выключатели',unit:'шт'}]}
+  ]},
+  {id:'p',name:'Водопровод',icon:'🚿',color:'#7BC4CC',positions:[
+    {name:'Холодная вода',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ХВС',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Горячая вода',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ГВС',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Канализация',works:[{name:'Монтаж'}],mats:[{name:'Трубы канализационные',unit:'л'},{name:'Фитинги',unit:'шт'}]}
+  ]},
+  {id:'h',name:'Отопление',icon:'🔧',color:'#CC9B7B',positions:[
+    {name:'Котельная',works:[{name:'Монтаж котла'}],mats:[{name:'Котёл',unit:'шт'},{name:'Расширительный бак',unit:'шт'}]},
+    {name:'Разводка',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы отопления',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Радиаторы',works:[{name:'Установка радиаторов'}],mats:[{name:'Радиаторы',unit:'шт'},{name:'Кронштейны',unit:'шт'}]}
+  ]},
+  {id:'fin',name:'Отделка',icon:'🎨',color:'#80C89A',positions:[
+    {name:'Стяжка пола',works:[{name:'Заливка стяжки'}],mats:[{name:'Цемент',unit:'мешок'},{name:'Песок',unit:'м³'},{name:'Маяки',unit:'шт'}]},
+    {name:'Штукатурка',works:[{name:'Штукатурка стен'}],mats:[{name:'Штукатурная смесь',unit:'мешок'},{name:'Грунтовка',unit:'л'}]},
+    {name:'Плитка',works:[{name:'Укладка плитки'}],mats:[{name:'Плитка',unit:'м²'},{name:'Клей плиточный',unit:'мешок'},{name:'Затирка',unit:'кг'}]},
+    {name:'Покраска',works:[{name:'Покраска стен'}],mats:[{name:'Краска',unit:'л'},{name:'Грунтовка',unit:'л'},{name:'Валики и кисти',unit:'шт'}]}
+  ]},
+  {id:'pool',name:'Бассейн',icon:'🏊',color:'#7BA8CC',positions:[
+    {name:'Котлован',works:[{name:'Копка котлована'},{name:'Вывоз грунта'}],mats:[]},
+    {name:'Чаша бассейна',works:[{name:'Армирование'},{name:'Бетонирование'}],mats:[{name:'Арматура',unit:'кг'},{name:'Бетон М350',unit:'м³'},{name:'Гидроизоляция',unit:'м²'}]},
+    {name:'Отделка чаши',works:[{name:'Укладка мозаики'}],mats:[{name:'Мозаика/плитка',unit:'м²'},{name:'Клей водостойкий',unit:'мешок'},{name:'Затирка',unit:'кг'}]},
+    {name:'Оборудование',works:[{name:'Монтаж оборудования'}],mats:[{name:'Насос/фильтр',unit:'шт'},{name:'Скиммеры',unit:'шт'},{name:'Форсунки',unit:'шт'},{name:'Прожекторы',unit:'шт'}]},
+    {name:'Обвязка труб',works:[{name:'Монтаж труб'}],mats:[{name:'Трубы ПВХ',unit:'л'},{name:'Фитинги',unit:'шт'}]},
+    {name:'Отмостка',works:[{name:'Укладка плитки'}],mats:[{name:'Тротуарная плитка',unit:'м²'}]}
+  ]}
+];
+const TPLS_KEY='isapp_tpls';
+const CONTRACTORS_KEY='tikinti_contractors';
+
+// ── БАЗА ПОДРЯДЧИКОВ ──
+const SPECIALIZATIONS={
+  ru:['Каменщик','Электрик','Сантехник','Кровельщик','Плотник','Штукатур','Плиточник','Маляр','Сварщик','Разнорабочий','Другое'],
+  az:['Hörücü','Elektrik','Santexnik','Damçı','Dülgər','Suvaqçı','Kafelçi','Rəngkar','Qaynaqçı','Fəhlə','Digər'],
+  en:['Mason','Electrician','Plumber','Roofer','Carpenter','Plasterer','Tiler','Painter','Welder','Labourer','Other']
+};
+function getSpecializations(){return SPECIALIZATIONS[lang]||SPECIALIZATIONS.ru;}
+
+function loadContractors(){try{return JSON.parse(localStorage.getItem(CONTRACTORS_KEY))||[];}catch{return[];}}
+function saveContractors(list){localStorage.setItem(CONTRACTORS_KEY,JSON.stringify(list));}
+
+function upsertContractor(name,phone){
+  if(!name)return;
+  const list=loadContractors();
+  const existing=list.find(c=>c.name.toLowerCase()===name.toLowerCase());
+  if(existing){
+    if(phone&&!existing.phone)existing.phone=phone;
+    existing.lastUsed=Date.now();
+  } else {
+    list.push({id:newId(),name,phone:phone||'',specialization:'',lastUsed:Date.now()});
+  }
+  saveContractors(list);
+}
+
+function getContractorByName(name){
+  return loadContractors().find(c=>c.name.toLowerCase()===name.toLowerCase());
+}
+
+function searchContractors(query){
+  if(!query)return[];
+  return loadContractors()
+    .filter(c=>c.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0))
+    .slice(0,5);
+}
+
+// Собрать всех подрядчиков из всех объектов и добавить в базу
+function syncContractorsFromData(){
+  db.objects.forEach(o=>{
+    (o.stages||[]).forEach(s=>{
+      (s.positions||[]).forEach(p=>{
+        (p.works||[]).forEach(w=>{
+          if(w.contractor)upsertContractor(w.contractor,w.phone||'');
+        });
+      });
+    });
+  });
+}
+
+// Получить статистику подрядчика
+function getContractorStats(name){
+  let total=0,paid=0,works=[];
+  db.objects.forEach(o=>{
+    (o.stages||[]).forEach(s=>{
+      (s.positions||[]).forEach(p=>{
+        (p.works||[]).forEach(w=>{
+          if(w.contractor&&w.contractor.toLowerCase()===name.toLowerCase()){
+            total+=w.contractAmount||0;
+            paid+=w.paid||0;
+            works.push({stageName:tName(s),posName:p.name,workName:w.name,contract:w.contractAmount||0,paid:w.paid||0,done:w.done});
+          }
+        });
+      });
+    });
+  });
+  return{total,paid,debt:total-paid,works};
+}
+function loadMyTemplates(){try{return JSON.parse(localStorage.getItem(TPLS_KEY))||[];}catch{return[];}}
+function openStageDatePicker(){
+  const cur=document.getElementById('stageEndDate')?.value||'';
+  openDrumPicker('stageEnd',cur);
+}
+function saveMyTemplates(t){localStorage.setItem(TPLS_KEY,JSON.stringify(t));}
+function tplName(tpl){return tr(tpl.name)||tpl.name||'';}
+function applyTemplate(tpl){
+  const positions=(tpl.positions||[]).map(p=>({
+    id:newId(),name:tr(p.name)||p.name||'',status:'idle',
+    works:(p.works||[]).map(w=>({id:newId(),name:tr(w.name)||w.name||'',contractAmount:0,paid:0,contractor:'',phone:'',startDate:'',endDate:'',note:'',done:false})),
+    mats:(p.mats||[]).map(m=>({id:newId(),name:tr(m.name)||m.name||'',qty:1,unit:m.unit||'шт',price:0,note:''}))
+  }));
+  const sid=newId();
+  updateStages(ss=>[...ss,{id:sid,name:tplName(tpl),icon:tpl.icon||'🏗',color:tpl.color||'#7BB8CC',status:'idle',positions}]);
+  closeModal();activeStageId=sid;
+  document.getElementById('pageDash').classList.add('page-hidden-left');
+  document.getElementById('pageDetail').classList.remove('page-hidden-right');
+  renderDetail();
+  showToast(lang==='ru'?'Этап создан из шаблона':lang==='az'?'Şablondan yaradıldı':'Stage created from template');
+}
+function saveAsTemplate(){
+  const s=stages().find(st=>st.id===activeStageId);if(!s)return;
+  const myTpls=loadMyTemplates();
+  myTpls.push({id:'my_'+newId(),name:tplName(s),icon:s.icon,color:s.color,
+    positions:(s.positions||[]).map(p=>({name:p.name,works:(p.works||[]).map(w=>({name:w.name})),mats:(p.mats||[]).map(m=>({name:m.name,unit:m.unit||'шт'}))}))
+  });
+  saveMyTemplates(myTpls);
+  showToast(lang==='ru'?'Шаблон сохранён':'Template saved');
+}
+function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-pct/100);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;flex-shrink:0"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="${color}" font-family="'DM Mono',monospace" font-size="${size>50?11:9}" font-weight="700">${Math.round(pct)}%</text></svg>`;}
+// ── TOAST ──
+function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
+function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
+function addObjectPrompt(){window._objfd={icon:'🏠'};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('newObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" placeholder="${t('objNamePh')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" placeholder="200000"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic==='🏠'?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="createObject()">${t('create')}</button></div>`);}
+function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return;window._objfd={id,icon:o.icon};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" value="${tName(o).replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" value="${o.totalBudget||''}"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic===o.icon?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="deleteObjectConfirm(${id})">${t('delete')}</button><button class="btn btn-primary" style="flex:1" onclick="saveObject()">${t('save')}</button></div>`);}
+function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
+function createObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=newId();db.objects.push({id,name,icon:window._objfd.icon||'🏠',totalBudget:budget,stages:[]});db.activeObjectId=id;saveDB();closeModal();renderDash();showToast(t('objCreated'));}
+function saveObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=window._objfd.id;db.objects=db.objects.map(o=>o.id===id?{...o,name,icon:window._objfd.icon||o.icon,totalBudget:budget}:o);saveDB();closeModal();renderDash();showToast(t('objUpdated'));}
+function deleteObjectConfirm(id){showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteObj')}?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteObjConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteObject(${id})">${t('delete')}</button></div>`);}
+function deleteObject(id){if(db.objects.length<=1){showToast(t('cantDeleteLast'),'err');closeModal();return;}db.objects=db.objects.filter(o=>o.id!==id);db.activeObjectId=db.objects[0].id;saveDB();closeModal();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));renderDash();showToast(t('objDeleted'));}
+// ── NAVIGATION ──
+function goDetail(stageId){activeStageId=stageId;document.getElementById('pageDash').classList.add('page-hidden-left');document.getElementById('pageDetail').classList.remove('page-hidden-right');document.getElementById('pagePos').classList.add('page-hidden-right');renderDetail();}
+function goPos(posId){activePosId=posId;document.getElementById('pageDetail').classList.add('page-hidden-left');document.getElementById('pagePos').classList.remove('page-hidden-right');renderPos();}
+function goBack(){
+  const pp=document.getElementById('pagePos');
+  if(!pp.classList.contains('page-hidden-right')){pp.classList.add('page-hidden-right');document.getElementById('pageDetail').classList.remove('page-hidden-left');renderDetail();}
+  else{document.getElementById('pageDetail').classList.add('page-hidden-right');document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();}
+}
+// ── DASH ──
+function renderDash(){
+  if(db.objects.length===0){
+    document.getElementById('headerTitle').innerHTML=`🏡 <span>Tikinti</span>`;
+    document.getElementById('headerSub').textContent='';
+    document.getElementById('dashContent').innerHTML=`
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;min-height:60vh">
+        <div style="font-size:64px;margin-bottom:20px">🏗</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;color:var(--gold);margin-bottom:10px">Tikinti</div>
+        <div style="font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.6">${lang==='ru'?'Учёт бюджета строительства':lang==='az'?'Tikinti büdcəsinin uçotu':'Construction budget tracker'}</div>
+        <button class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px" onclick="addObjectPrompt()">＋ ${t('newObj')}</button>
+      </div>`;
+    return;
+  }
+  // ── Stats across all objects ──
+  const allStages=db.objects.flatMap(o=>o.stages||[]);
+  const allPos=allStages.flatMap(s=>s.positions||[]);
+  const tb=db.objects.reduce((a,o)=>a+(o.totalBudget||0),0);
+  const tf=allPos.reduce((a,p)=>a+posFact(p),0);
+  const avgCpl=allStages.length>0?Math.round(allStages.reduce((a,s)=>{const sm=stageSmeta(s),fc=stageFact(s);return a+(sm>0?Math.min(fc/sm*100,100):0);},0)/allStages.length):0;
+  const totalOvd=allStages.reduce((a,s)=>a+stageOverdueCount(s),0);
+  const totalDebt=allStages.reduce((a,s)=>a+stageDebt(s),0);
+  const isOver=tf>tb&&tb>0;
+  const rem=tb-tf;
+  // ── Header ──
+  document.getElementById('headerTitle').innerHTML=`🏡 <span>Tikinti</span>`;
+  document.getElementById('headerSub').textContent='';
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+  const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+  const hr=new Date().getHours();
+  const greet=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):lang==='az'?(hr<12?'Sabahınız xeyir':hr<17?'Günortanız xeyir':'Axşamınız xeyir'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
+  const st=stages();
+  document.getElementById('dashContent').innerHTML=`
+    ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px">📲</div><div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div><div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
+    ${(!isStandalone&&!isIOS&&window._installPrompt)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">${t('install')}</div></div><button class="btn btn-sm" style="background:rgba(201,170,124,.2);color:#C9AA7C;border:1px solid rgba(201,170,124,.3)" onclick="installApp()">${t('installBtn')}</button></div></div>`:''}
+    <div class="dash-greeting">
+      <div class="dash-greeting-title">${greet} 👋</div>
+      <div class="dash-greeting-sub">${lang==='ru'?'Вот что происходит с вашими проектами':lang==='az'?'Layihələrinizdə baş verənlər':'Here\'s what\'s happening on your projects'}</div>
+    </div>
+    <div class="overview-grid">
+      <div class="overview-card">
+        <div class="overview-card-icon" style="background:rgba(201,170,124,.12)">🏗</div>
+        <div class="overview-card-val">${db.objects.length}</div>
+        <div class="overview-card-lbl">${lang==='ru'?'Проектов':lang==='az'?'Layihə':'Projects'}</div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-card-icon" style="background:rgba(128,200,154,.12)">💰</div>
+        <div class="overview-card-val" style="font-size:16px;color:${isOver?'var(--red)':'var(--gold)'}">${tb>0?fmtShort(Math.abs(rem)):'—'}</div>
+        <div class="overview-card-lbl">${lang==='ru'?(isOver?'Перерасход':'Остаток'):lang==='az'?(isOver?'Artıq':'Qalıq'):(isOver?'Over budget':'Remaining')}</div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-card-icon" style="background:rgba(123,184,204,.12)">📊</div>
+        <div class="overview-card-val" style="color:var(--blue)">${avgCpl}%</div>
+        <div class="overview-card-lbl">${lang==='ru'?'Ср. выполнение':lang==='az'?'Ort. icra':'Avg. done'}</div>
+      </div>
+      <div class="overview-card">
+        <div class="overview-card-icon" style="background:rgba(204,123,123,.12)">⏰</div>
+        <div class="overview-card-val" style="color:${totalOvd>0?'var(--red)':'var(--text)'}">${totalOvd}</div>
+        <div class="overview-card-lbl">${lang==='ru'?'Просрочено':lang==='az'?'Gecikmiş':'Delayed'}</div>
+      </div>
+    </div>
+    <div class="proj-section-header">
+      <div class="proj-section-title">${lang==='ru'?'МОИ ПРОЕКТЫ':lang==='az'?'LAYİHƏLƏRİM':'MY PROJECTS'}</div>
+      <button class="proj-section-link" onclick="switchTab('projects')">${lang==='ru'?'Все →':lang==='az'?'Hamısı →':'All →'}</button>
+    </div>
+    ${db.objects.map((o,i)=>{
+      const oSt=o.stages||[];
+      const oFact=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
+      const oSmeta=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
+      const oPct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
+      const isActive=o.id===db.activeObjectId;
+      const deadlines=oSt.filter(s=>s.endDate).map(s=>s.endDate).sort();
+      const nd=deadlines[0];
+      const ndOver=nd&&nd<new Date().toISOString().slice(0,10);
+      const oOvd=oSt.reduce((a,s)=>a+stageOverdueCount(s),0);
+      const ringCol=oPct>=80?'var(--green)':oPct>=40?'var(--gold)':'var(--red)';
+      return`<div class="proj-card" style="animation-delay:${i*.07}s;${isActive?'border-color:rgba(201,170,124,.35);':''}${isActive?'background:rgba(201,170,124,.05);':''}" onclick="switchObject(${o.id})">
+        <div class="proj-card-icon" style="background:rgba(255,255,255,.06)">${o.icon}</div>
+        <div class="proj-card-info">
+          <div class="proj-card-name">${tName(o)||o.name}${isActive?'<span style="font-size:10px;color:var(--gold);font-weight:700;margin-left:6px">✓</span>':''}</div>
+          <div class="proj-card-meta">${oSt.length} ${lang==='en'?'stages':lang==='az'?'mərhələ':'эт.'} · ${fmtShort(oFact)}</div>
+          ${nd?`<div class="proj-card-deadline" style="color:${ndOver?'var(--red)':'var(--text3)'}">🏁 ${nd.split('-').reverse().join('.')}</div>`:''}
+          ${oOvd>0?`<div style="font-size:11px;color:var(--red)">⚠️ ${oOvd} ${lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue'}</div>`:''}
+        </div>
+        <div class="proj-card-ring">${ringHTML(oPct,ringCol,52)}</div>
+      </div>`;
+    }).join('')}
+    <div class="proj-section-header" style="margin-top:6px">
+      <div class="proj-section-title">${lang==='ru'?'РАСХОДЫ':lang==='az'?'XƏRCLƏR':'EXPENSES'}</div>
+    </div>
+    <div class="expense-card">
+      <div class="expense-row">
+        <div class="expense-vals">
+          <div class="expense-lbl">${t('fact')}</div>
+          <div class="expense-amount" style="color:var(--green)">${fmtShort(tf)}</div>
+          <div class="expense-lbl">${t('budget')}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text2);margin-bottom:10px">${tb>0?fmtShort(tb):'—'}</div>
+          <div class="expense-bar-track">
+            <div class="expense-bar-fill" style="width:${tb>0?Math.min(tf/tb*100,100):0}%;background:${isOver?'var(--red)':'var(--gold)'}"></div>
+          </div>
+        </div>
+        <div style="flex-shrink:0;margin-left:8px">${tb>0?ringHTML(Math.min(tf/tb*100,100),isOver?'var(--red)':'var(--gold)',68):''}</div>
+      </div>
+      ${totalDebt>0?`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.6px">${t('debt')}</div><div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div></div>`:''}
+    </div>
+    <div class="proj-section-header">
+      <div class="proj-section-title">${t('stages')} · ${(tName(curObj())||curObj().name).toUpperCase()}</div>
+      <button class="proj-section-link" onclick="showStageModal(null)">＋</button>
+    </div>
+    ${st.map((s,i)=>{
+      const sm=stageSmeta(s),fc=stageFact(s);
+      const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
+      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail(${s.id})"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
+      const sOvCount=stageOverdueCount(s);
+      const sPct=sm>0?Math.min(fc/sm*100,100):0;
+      return`<div class="proj-card" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color};${stageHasOverdue(s)?'border-color:rgba(204,123,123,.5);':''}" onclick="goDetail(${s.id})">
+        <div class="proj-card-icon" style="background:rgba(255,255,255,.06);border-radius:12px">${s.icon}</div>
+        <div class="proj-card-info">
+          <div class="proj-card-name">${tName(s)}</div>
+          <div class="proj-card-meta">${pc>0?dc+'/'+pc+' '+(lang==='en'?'pos':lang==='az'?'möv':'поз'):'—'} · ${fmtShort(fc)}</div>
+          ${s.endDate?`<div class="proj-card-deadline" style="color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}">🏁 ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+          ${sOvCount>0?`<div style="font-size:11px;color:var(--red)">⚠️ ${sOvCount} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
+        </div>
+        <div class="proj-card-ring">${ringHTML(sPct,s.color,52)}</div>
+      </div>`;
+    }).join('')}
+    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px">🏗</div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}`;
+}
+// ── DETAIL (Stage → Positions) ──
+function renderDetail(){
+  const s=stages().find(st=>st.id===activeStageId);if(!s)return;
+  const sm=stageSmeta(s),fc=stageFact(s),fp=sm>0?Math.min(fc/sm*100,100):0;
+  const positions=s.positions||[];
+  document.getElementById('detailHero').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <button class="btn btn-icon btn-sm" onclick="editStage(${s.id})" style="margin-left:auto">✏️</button>
+    </div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
+      <div style="flex:1;min-width:0"><div style="font-size:28px;margin-bottom:5px">${s.icon}</div>
+        <div class="detail-hero-name">${tName(s)}</div>
+        <div class="detail-hero-sub">${t('factShort')}: ${fmt(fc)} · ${t('debt')}: ${stageDebt(s)>0?fmt(stageDebt(s)):'—'}</div>
+      ${s.note?`<div style="font-size:12px;color:var(--text2);margin-top:4px;padding-bottom:4px">${s.note}</div>`:''}
+      ${s.endDate?`<div style="font-size:11px;color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'};padding-bottom:6px">🏁 ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+    </div>
+      <div>${ringHTML(fp,s.color,64)}</div></div>
+    <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
+  document.getElementById('detailContent').innerHTML=`
+    <div class="stat-grid" style="margin-top:4px">
+      <div class="stat-box"><div class="stat-lbl">${t('factShort')}</div><div class="stat-val c-green">${fmtShort(fc)}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t('debt')}</div><div class="stat-val" style="color:${stageDebt(s)>0?'var(--red)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div></div>
+      <div class="stat-box"><div class="stat-lbl">${t('positions')}</div><div class="stat-val">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
+    </div>
+    <div class="section-title">${t('positions')}</div>
+    ${positions.map((p,i)=>{
+      const ps=posSmeta(p),pf=posFact(p);
+      const wc=(p.works||[]).length,mc=(p.mats||[]).length;
+      const sc=p.status==='done'?'pos-status-done':p.status==='active'?'pos-status-active':'pos-status-idle';
+      const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
+      const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
+      const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};cursor:pointer" onclick="handlePosClick(event,${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+        <div class="pos-card-header">
+          <div class="pos-status-dot ${sc}"></div>
+          <div class="pos-card-name">${p.name}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+
+            <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
+
+          </div>
+        </div>
+        ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span>👷 ${wc}</span>`:''} ${mc>0?`<span>🧱 ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
+      </div>`;
+    }).join('')}
+    ${positions.length===0?`<div class="empty" style="padding:24px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:8px">📋</div><div style="font-size:13px">${lang==='ru'?'Нет позиций':lang==='az'?'Mövqe yoxdur':'No positions'}</div></div>`:''}
+    <div class="add-form">
+      <div class="add-form-title">＋ ${t('addPos')}</div>
+      <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
+    </div>
+    <button onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px;background:none;border:1px solid rgba(204,123,123,.2);color:rgba(204,123,123,.5);border-radius:10px;padding:8px;font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer">${t('deleteStage')}</button>
+    <div style="height:8px"></div>`;
+}
+// ── POS PAGE (Works & Mats inside position) ──
+function renderPos(){
+  const s=stages().find(st=>st.id===activeStageId);if(!s)return;
+  const p=(s.positions||[]).find(pos=>pos.id===activePosId);if(!p)return;
+  const ps=posSmeta(p),pf=posFact(p),fp=ps>0?Math.min(pf/ps*100,100):0;
+  const works=p.works||[],mats=p.mats||[];
+  const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
+  const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
+  document.getElementById('posHero').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <button onclick="editPosPrompt(${s.id},${p.id})" class="btn btn-icon btn-sm" style="margin-left:auto">✏️</button>
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <div class="detail-hero-name" style="flex:1">${p.name}</div>
+        <span class="status-pill ${sp}">${sl}</span>
+      </div>
+      <div class="detail-hero-sub">${t('factShort')}: ${fmt(pf)}</div>
+    </div>
+    <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
+  const wTotal=works.reduce((a,w)=>a+workTotal(w),0);
+  const mTotal=mats.reduce((a,m)=>a+matTotal(m),0);
+  const wFact=works.reduce((a,w)=>a+(w.paid||0),0);
+  document.getElementById('posContent').innerHTML=`
+    <div class="stat-grid" style="margin-top:4px">
+      <div class="stat-box" style="border-color:rgba(123,184,204,.2)"><div class="stat-lbl" style="color:var(--blue)">👷 ${t('typeWork')}</div><div class="stat-val" style="color:var(--blue)">${fmtShort(wTotal)}</div><div style="font-size:10px;margin-top:2px"><span style="color:var(--text3)">${t('paid')}: ${fmtShort(wFact)}</span>${posDebt(p)>0?' <span style="color:var(--red);font-weight:700">⚠ '+fmtShort(posDebt(p))+'</span>':''}</div></div>
+      <div class="stat-box" style="border-color:rgba(201,170,124,.2)"><div class="stat-lbl" style="color:var(--gold)">🧱 ${t('typeMat')}</div><div class="stat-val" style="color:var(--gold)">${fmtShort(mTotal)}</div></div>
+    </div>
+    ${works.length>0?`<div class="section-title" style="color:var(--blue)">👷 ${t('typeWork')}</div>
+    <div style="background:var(--bg2);border:1px solid rgba(123,184,204,.15);border-radius:14px;overflow:hidden;margin-bottom:14px">
+      ${works.map((w,i)=>{
+        const unpaid=Math.max(0,(w.contractAmount||0)-(w.paid||0));
+        const today=new Date();today.setHours(0,0,0,0);
+        const overdue=!w.done&&w.endDate&&new Date(w.endDate)<today;
+        return`<div class="pos-item-row" style="animation-delay:${i*.04}s">
+          <div onclick="toggleWork(${s.id},${p.id},${w.id})" style="width:22px;height:22px;border-radius:6px;border:1.5px solid ${w.done?'transparent':'rgba(255,255,255,.2)'};background:${w.done?'var(--blue)':'none'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .2s">
+            ${w.done?'<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#0D0F14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+          </div>
+          <div class="pos-item-info" onclick="editWorkPrompt(${s.id},${p.id},${w.id})" style="cursor:pointer">
+            <div class="pos-item-name ${w.done?'done':''}">${w.name}${overdue?' <span style="color:var(--red);font-size:10px">⚠️</span>':''}</div>
+            <div class="pos-item-sub">${w.contractAmount?`📋 ${fmtShort(w.contractAmount)} `:''} ${w.paid?`<span style="color:var(--green)">✓ ${fmtShort(w.paid)}</span> `:''} ${unpaid>0?`<span style="color:var(--red)">⏳ ${fmtShort(unpaid)}</span>`:''}</div>
+            ${w.contractor?`<div class="pos-item-sub">👤 ${w.contractor}${w.phone?` · <a href="tel:${w.phone}" style="color:var(--blue);text-decoration:none">📞 ${w.phone}</a>`:''}</div>`:''}
+            ${(w.startDate||w.endDate)?`<div class="pos-item-sub" style="color:${overdue?'var(--red)':'var(--text3)'}">📅 ${w.startDate?w.startDate.split('-').reverse().join('.'):'?'}${w.endDate?' → '+w.endDate.split('-').reverse().join('.'):''}${overdue?' ⚠️':''}</div>`:''}
+            ${w.note?`<div class="pos-item-sub">${w.note}</div>`:''}
+          </div>
+          <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
+          <button class="pos-item-del" onclick="deleteWork(${s.id},${p.id},${w.id})">×</button>
+        </div>`;
+      }).join('')}
+    </div>`:''}
+    ${mats.length>0?`<div class="section-title" style="color:var(--gold)">🧱 ${t('typeMat')}</div>
+    <div style="background:var(--bg2);border:1px solid rgba(201,170,124,.15);border-radius:14px;overflow:hidden;margin-bottom:14px">
+      ${mats.map((m,i)=>`<div class="pos-item-row" style="animation-delay:${i*.04}s">
+        <div style="width:22px;height:22px;border-radius:6px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px">🧱</div>
+        <div class="pos-item-info" onclick="editMatPrompt(${s.id},${p.id},${m.id})" style="cursor:pointer">
+          <div class="pos-item-name">${m.name}</div>
+          <div class="pos-item-sub">${m.qty||1} ${m.unit||t('unitPcs')} × ${fmtShort(m.price||0)} = <span style="color:var(--gold)">${fmtShort(matTotal(m))}</span></div>
+          ${m.note?`<div class="pos-item-sub">${m.note}</div>`:''}
+        </div>
+        <div class="pos-item-cost">${fmtShort(matTotal(m))}</div>
+        <button class="pos-item-del" onclick="deleteMat(${s.id},${p.id},${m.id})">×</button>
+      </div>`).join('')}
+    </div>`:''}
+    ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px">📋</div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button style="flex:1;background:none;border:1px solid rgba(123,184,204,.25);color:var(--blue);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleWorkForm()">
+        <span style="font-size:16px">👷</span> ${lang==='ru'?'Работа':lang==='az'?'İş':'Labour'}
+      </button>
+      <button style="flex:1;background:none;border:1px solid rgba(201,170,124,.25);color:var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s" onclick="toggleMatForm()">
+        <span style="font-size:16px">🧱</span> ${lang==='ru'?'Материал':lang==='az'?'Material':'Material'}
+      </button>
+    </div>
+    <div class="add-form" style="border-color:rgba(123,184,204,.2);display:none" id="workFormOuter">
+      <div class="add-form-title" style="color:var(--blue)">${t('addWork')}</div>
+      <div id="workFormBody">
+      <input type="text" id="newWorkName" placeholder="${t('workName')}"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('contractAmount')} ₼</div><input type="number" id="newWorkContract" placeholder="0"/></div>
+        <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('paid')} ₼</div><input type="number" id="newWorkPaid" placeholder="0"/></div>
+      </div>
+      <div class="autocomplete-wrap" style="margin-top:8px">
+        <input type="text" id="newWorkContractor" placeholder="👤 ${t('contractorPh')}" oninput="showContractorSuggest(this,'newWorkContractor','newWorkPhone')" autocomplete="off"/>
+        <div id="contractorSuggest" class="autocomplete-list" style="display:none"></div>
+      </div>
+      <input type="text" id="newWorkPhone" placeholder="📞 ${t('phonePh')}" style="margin-top:8px"/>
+      <div id="workExtraFields" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div><div class="drum-date-display" id="nwStartDisp" onclick="openDrumPicker('nwStart','')" style="padding:8px 10px;font-size:12px">📅 ${t('startDate')}</div><input type="hidden" id="nwStartVal"/></div>
+          <div><div class="drum-date-display" id="nwEndDisp" onclick="openDrumPicker('nwEnd','')" style="padding:8px 10px;font-size:12px">🏁 ${t('endDate')}</div><input type="hidden" id="nwEndVal"/></div>
+        </div>
+        <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
+      </div>
+      <button onclick="toggleWorkExtra()" id="workExtraBtn" style="background:none;border:none;color:var(--text3);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:6px 0;text-align:left">▸ ${lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More'}</button>
+      <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
+      </div>
+    </div>
+    <div class="add-form" style="margin-top:0;border-color:rgba(201,170,124,.2);display:none" id="matFormOuter">
+      <div class="add-form-title" style="color:var(--gold)">${t('addMat')}</div>
+      <div id="matFormBody">
+      <input type="text" id="newMatName" placeholder="${t('matName')}"/>
+      <div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px;margin-top:8px">
+        <input type="number" id="newMatQty" placeholder="${t('qty')}" value="1"/>
+        <select id="newMatUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">
+          <option value="шт">${t('unitPcs')}</option><option value="м²">${t('unitM2')}</option><option value="м³">${t('unitM3')}</option><option value="п.м.">${t('unitLm')}</option><option value="кг">${t('unitKg')}</option><option value="мешок">${t('unitBag')}</option><option value="л">${t('unitL')}</option>
+        </select>
+        <input type="number" id="newMatPrice" placeholder="${t('price')} ₼"/>
+      </div>
+      <input type="text" id="newMatNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
+      <button class="btn btn-sm" style="background:rgba(201,170,124,.12);color:var(--gold);border:1px solid rgba(201,170,124,.3);width:100%;margin-top:8px" onclick="addMat(${s.id},${p.id})">＋ ${t('addMat')}</button>
+      </div>
+    </div>
+    <div style="height:8px"></div>`;
+}
+// ── STAGE ACTIONS ──
+function updateStages(fn){db.objects=db.objects.map(o=>o.id===db.activeObjectId?{...o,stages:fn(o.stages||[])}:o);saveDB();}
+function confirmDeleteStage(id){const s=stages().find(st=>st.id===id);if(!s)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteStage')} «${tName(s)}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteStageConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteStage(${id})">${t('delete')}</button></div>`);}
+function deleteStage(id){updateStages(ss=>ss.filter(s=>s.id!==id));closeModal();goBack();renderDash();showToast(t('stageDeleted'));}
+function showStageModal(existing){
+  const isEdit=!!existing,data=existing||{name:'',icon:'🏠',color:'#7BB8CC'};
+  window._sfd={...data};
+  const allTpls=[...BUILTIN_TEMPLATES,...loadMyTemplates()];
+  window._allTpls=allTpls;
+  const tplHtml=!isEdit?('<div class="form-group"><label class="form-label">'+(lang==='ru'?'Из шаблона':lang==='az'?'Şablondan':'From template')+'</label><div style="display:flex;gap:6px;flex-wrap:wrap">'+allTpls.map(function(tpl,i){return '<div data-ti="'+i+'" class="tpl-chip">'+tpl.icon+' '+tplName(tpl)+'</div>';}).join('')+'</div></div><hr style="border:none;border-top:1px solid var(--border);margin:0 0 14px"/>'):'';
+  showModal(`<div class="modal-handle"></div><div class="modal-title">${isEdit?t('editStage'):t('addStage')}</div>
+    ${tplHtml}
+    <div class="form-group"><label class="form-label">${t('stageName')}</label><input type="text" id="sName" placeholder="${t('stageNamePh')}" value="${(tName(data)||data.name||'').replace(/"/g,'&quot;')}"/></div>
+    <div class="form-group"><label class="form-label">${t('stageIcon')}</label><div class="icon-grid">${ICONS.map(ic=>`<div class="icon-opt ${ic===data.icon?'sel':''}" onclick="selIcon('${ic}')">${ic}</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">${t('stageColor')}</label><div class="color-grid">${COLORS.map(c=>`<div class="color-opt ${c===data.color?'sel':''}" style="background:${c}" onclick="selColor('${c}')"></div>`).join('')}</div></div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.5">${t('stageHint')}</p>
+    <div class="form-group">
+      <label class="form-label">${lang==='ru'?'Дата завершения':lang==='az'?'Bitmə tarixi':'End date'}</label>
+      <div id="stageEndDateDisp" class="drum-date-display ${data.endDate?'has-value':''}" style="cursor:pointer">
+        ${data.endDate?'🏁 '+data.endDate.split('-').reverse().join('.'):'🏁 '+(lang==='ru'?'Дата завершения':lang==='az'?'Bitmə tarixi':'End date')}
+      </div>
+      <input type="hidden" id="stageEndDate" value="${data.endDate||''}"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">${t('note')}</label>
+      <textarea id="stageNote" placeholder="${t('notePh')}" style="height:60px">${data.note||''}</textarea>
+    </div>
+    <div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveStage('${isEdit?data.id:''}')">${isEdit?t('save'):t('create')}</button></div>`);
+  setTimeout(function(){document.querySelector('.modal')?.addEventListener('click',function(e){
+    const el=e.target.closest('[data-ti]');if(el)applyTemplate(window._allTpls[+el.dataset.ti]);
+    if(e.target.id==='stageEndDateDisp'||e.target.closest('#stageEndDateDisp')){
+      openStageDatePicker();
+    }
+  });},0);
+}
+function selColor(c){window._sfd.color=c;document.querySelectorAll('.color-opt').forEach(el=>el.classList.toggle('sel',el.getAttribute('onclick')===`selColor('${c}')`))}
+function selIcon(ic){window._sfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic))}
+function saveStage(editId){
+  const name=document.getElementById('sName')?.value.trim(),icon=window._sfd?.icon||'🏠',color=window._sfd?.color||'#7BB8CC';window._sfd.endDate=document.getElementById('stageEndDate')?.value||'';window._sfd.note=document.getElementById('stageNote')?.value||'';
+  if(!name){showToast(t('enterName'),'err');return;}
+  if(editId){updateStages(ss=>ss.map(s=>s.id==editId?{...s,name,icon,color,endDate:window._sfd.endDate||s.endDate||'',note:window._sfd.note||s.note||''}:s));showToast(t('stageUpdated'));}
+  else{updateStages(ss=>[...ss,{id:newId(),name,icon,color,status:'idle',positions:[],endDate:window._sfd.endDate||'',note:window._sfd.note||''}]);showToast(t('stageAdded'));}
+  if(!editId){
+    document.getElementById('pageDetail').classList.add('page-hidden-right');
+    document.getElementById('pagePos').classList.add('page-hidden-right');
+    document.getElementById('pageDash').classList.remove('page-hidden-left');
+    renderDash();
+  } else {
+    if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();
+    renderDash();
+  }
+  closeModal();
+}
+function editStage(id){const s=stages().find(st=>st.id===id);if(s)showStageModal(s);}
+// ── POSITION ACTIONS ──
+// ── LONG PRESS ──
+let _lpTimer=null,_lpTriggered=false,_menuJustClosed=false;
+
+function handlePosClick(e,posId){
+  if(_lpTriggered){_lpTriggered=false;return;}
+  goPos(posId);
+}
+
+function startLongPress(e,stageId,posId){
+  _lpTriggered=false;
+  // Ripple анимация
+  const card=e.currentTarget;
+  const rect=card.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height)*1.5;
+  const ripple=document.createElement('div');
+  ripple.className='lp-ripple';
+  ripple.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(e.clientX-rect.left-size/2)+'px;top:'+(e.clientY-rect.top-size/2)+'px';
+  card.style.position='relative';card.style.overflow='hidden';
+  card.appendChild(ripple);
+  _lpTimer=setTimeout(()=>{
+    _lpTriggered=true;
+    ripple.remove();
+    if(navigator.vibrate)navigator.vibrate(40);
+    showPosMenu(e,stageId,posId);
+    setTimeout(()=>{_lpTriggered=false;},300);
+  },500);
+}
+function cancelLongPress(){
+  clearTimeout(_lpTimer);
+  _lpTimer=null;
+  document.querySelectorAll('.lp-ripple').forEach(r=>r.remove());
+}
+
+function showPosMenu(e,stageId,posId){
+  e.preventDefault();e.stopPropagation();
+  cancelLongPress();
+  closeCtxMenu();
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  if(!p)return;
+
+  const menu=document.createElement('div');
+  menu.className='ctx-menu';menu.id='ctxMenu';
+
+  const renameLabel=lang==='ru'?'Переименовать':lang==='az'?'Adını dəyişdir':'Rename';
+  const addLabel=lang==='ru'?'Добавить работу':lang==='az'?'İş əlavə et':'Add work';
+  const delLabel=lang==='ru'?'Удалить позицию':lang==='az'?'Mövqeni sil':'Delete position';
+
+  menu.innerHTML=
+    '<div class="ctx-item" onclick="closeCtxMenu();inlineEditPos('+stageId+','+posId+')">✏️ '+renameLabel+'</div>'+
+    '<div class="ctx-item" onclick="closeCtxMenu();quickAddWork('+stageId+','+posId+')">＋ '+addLabel+'</div>'+
+    '<div style="height:1px;background:var(--border);margin:4px 0"></div>'+
+    '<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deletePosConfirm('+stageId+','+posId+')">🗑 '+delLabel+'</div>';
+
+  // Позиционируем меню
+  const x=Math.min(e.clientX||e.touches?.[0]?.clientX||100, window.innerWidth-220);
+  const y=Math.min(e.clientY||e.touches?.[0]?.clientY||100, window.innerHeight-200);
+  menu.style.left=x+'px';
+  menu.style.top=y+'px';
+
+  document.body.appendChild(menu);
+  // capture:true — перехватываем ДО того как click дойдёт до карточки
+  setTimeout(()=>document.addEventListener('click',closeCtxMenuOnOut,true),0);
+}
+function closeCtxMenu(){
+  document.getElementById('ctxMenu')?.remove();
+  document.removeEventListener('click',closeCtxMenuOnOut,true);
+}
+function closeCtxMenuOnOut(e){
+  if(!e.target.closest('#ctxMenu')){
+    e.stopPropagation();
+    e.preventDefault();
+    closeCtxMenu();
+  }
+}
+
+function inlineEditPos(stageId,posId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  if(!p)return;
+  // Найдём элемент с именем позиции
+  const cards=document.querySelectorAll('.pos-card-name');
+  let el=null;
+  cards.forEach(c=>{if(c.textContent.trim()===p.name)el=c;});
+  if(!el)return showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Переименовать':'Rename')+'</div><div class="form-group"><input type="text" id="renameInput" value="'+p.name.replace(/"/g,'&quot;')+'"/></div><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button><button class="btn btn-primary" onclick="saveRename('+stageId+','+posId+')">'+(lang==='ru'?'Сохранить':'Save')+'</button></div>');
+  el.contentEditable='true';
+  el.style.cssText='outline:1px solid rgba(201,170,124,.5);border-radius:4px;padding:2px 6px;min-width:60px';
+  el.focus();
+  const range=document.createRange();range.selectNodeContents(el);
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+  function finish(){
+    const newName=el.textContent.trim()||p.name;
+    el.contentEditable='false';el.style.cssText='';
+    if(newName!==p.name){
+      updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(pos=>pos.id!==posId?pos:{...pos,name:newName})}));
+      renderDetail();showToast(t('objUpdated'));
+    }
+  }
+  el.onblur=finish;
+  el.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();el.blur();}if(ev.key==='Escape'){el.textContent=p.name;el.blur();}};
+}
+function saveRename(stageId,posId){
+  const name=document.getElementById('renameInput')?.value.trim();
+  if(!name){showToast(t('enterName'),'err');return;}
+  updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>p.id!==posId?p:{...p,name})}));
+  closeModal();renderDetail();showToast(t('objUpdated'));
+}
+
+function quickAddWork(stageId,posId){
+  showModal('<div class="modal-handle"></div><div class="modal-title">👷 '+(lang==='ru'?'Быстрая работа':lang==='az'?'Tez iş':'Quick work')+'</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Название':'Name')+'</label><input type="text" id="qwName" placeholder="'+(lang==='ru'?'Например: Копка':'E.g.: Digging')+'"/></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'+
+      '<div><label class="form-label">'+(lang==='ru'?'Договор ₼':'Contract ₼')+'</label><input type="number" id="qwContract" placeholder="0"/></div>'+
+      '<div><label class="form-label">'+(lang==='ru'?'Выплачено ₼':'Paid ₼')+'</label><input type="number" id="qwPaid" placeholder="0"/></div>'+
+    '</div>'+
+    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Подрядчик':'Contractor')+'</label><input type="text" id="qwContractor" placeholder="'+(lang==='ru'?'Имя или компания':'Name or company')+'"/></div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+(lang==='ru'?'Отмена':'Cancel')+'</button>'+
+      '<button class="btn btn-primary" onclick="saveQuickWork('+stageId+','+posId+')">'+(lang==='ru'?'Добавить':'Add')+'</button>'+
+    '</div>');
+}
+function saveQuickWork(stageId,posId){
+  const name=document.getElementById('qwName')?.value.trim();
+  if(!name){showToast(t('enterName'),'err');return;}
+  const ca=parseFloat(document.getElementById('qwContract')?.value)||0;
+  const pd=parseFloat(document.getElementById('qwPaid')?.value)||0;
+  const ctr=document.getElementById('qwContractor')?.value.trim()||'';
+  updatePos(stageId,posId,p=>({...p,works:[...(p.works||[]),{id:newId(),name,contractAmount:ca,paid:pd,contractor:ctr,phone:'',startDate:'',endDate:'',note:'',done:false}]}));
+  autoStageStatus(stageId);
+  closeModal();renderDetail();renderDash();
+  showToast(t('posAdded'));
+}
+function addPosition(stageId){
+  const name=document.getElementById('newPosName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}
+  updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:[...(s.positions||[]),{id:newId(),name,status:'idle',works:[],mats:[]}]}));
+  document.getElementById('newPosName').value='';renderDetail();showToast(t('posAdded'));
+}
+
+function deletePosConfirm(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deletePos')} «${p.name}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deletePosConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deletePos(${stageId},${posId})">${t('delete')}</button></div>`);}
+function deletePos(stageId,posId){updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).filter(p=>p.id!==posId)}));closeModal();renderDetail();showToast(t('posDeleted'));}
+function editPosPrompt(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editPos')}</div><div class="form-group"><label class="form-label">${t('posName')}</label><input type="text" id="epName" value="${p.name.replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="closeThenDeletePos(${stageId},${posId})">${t('deletePos')}</button><button class="btn btn-primary" style="flex:1" onclick="savePosEdit(${stageId},${posId})">${t('save')}</button></div>`);}
+function closeThenDeletePos(stageId,posId){closeModal();deletePosConfirm(stageId,posId);}
+function savePosEdit(stageId,posId){const name=document.getElementById('epName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>p.id!==posId?p:{...p,name})}));closeModal();renderPos();showToast(t('objUpdated'));}
+// ── WORK/MAT ACTIONS ──
+function updatePos(stageId,posId,fn){updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>p.id!==posId?p:fn(p))}));}
+function addWork(stageId,posId){
+  const name=document.getElementById('newWorkName')?.value.trim();
+  const ca=parseFloat(document.getElementById('newWorkContract')?.value)||0;
+  const pd=parseFloat(document.getElementById('newWorkPaid')?.value)||0;
+  const ctr=document.getElementById('newWorkContractor')?.value.trim()||'';
+  const phn=document.getElementById('newWorkPhone')?.value.trim()||'';
+  const sd=document.getElementById('nwStartVal')?.value||'';
+  const ed=document.getElementById('nwEndVal')?.value||'';
+  const note=document.getElementById('newWorkNote')?.value.trim()||'';
+  if(!name){showToast(t('enterName'),'err');return;}
+  if(!ca){showToast(t('enterBudget'),'err');return;}
+  updatePos(stageId,posId,p=>({...p,works:[...(p.works||[]),{id:newId(),name,contractAmount:ca,paid:pd,contractor:ctr,phone:phn,startDate:sd,endDate:ed,note,done:false}]}));
+  if(ctr)upsertContractor(ctr,phn);
+  ['newWorkName','newWorkContract','newWorkPaid','newWorkContractor','newWorkPhone','newWorkNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.textContent='📅 '+t('startDate');sd2.classList.remove('has-value');}
+  const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.textContent='🏁 '+t('endDate');ed2.classList.remove('has-value');}
+  if(navigator.vibrate)navigator.vibrate(30);
+  toggleWorkForm();
+  renderPos();renderDetail();renderDash();showToast(t('posAdded'));
+}
+function addMat(stageId,posId){
+  const name=document.getElementById('newMatName')?.value.trim();
+  const qty=parseFloat(document.getElementById('newMatQty')?.value)||1;
+  const unit=document.getElementById('newMatUnit')?.value||'шт';
+  const price=parseFloat(document.getElementById('newMatPrice')?.value)||0;
+  const note=document.getElementById('newMatNote')?.value.trim()||'';
+  if(!name){showToast(t('enterName'),'err');return;}
+  if(!price){showToast(t('enterBudget'),'err');return;}
+  updatePos(stageId,posId,p=>({...p,mats:[...(p.mats||[]),{id:newId(),name,qty,unit,price,note}]}));
+  ['newMatName','newMatPrice','newMatNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const qel=document.getElementById('newMatQty');if(qel)qel.value='1';
+  if(navigator.vibrate)navigator.vibrate(30);
+  toggleMatForm();
+  renderPos();renderDetail();renderDash();showToast(t('posAdded'));
+}
+function autoStageStatus(stageId){
+  updateStages(ss=>ss.map(s=>{
+    if(s.id!==stageId)return s;
+    const pos=s.positions||[];if(!pos.length)return s;
+    const allDone=pos.every(p=>p.status==='done');
+    const anyActive=pos.some(p=>p.status!=='idle');
+    return{...s,status:allDone?'done':anyActive?'active':'idle'};
+  }));
+}
+function toggleWork(stageId,posId,workId){
+  updatePos(stageId,posId,p=>{
+    const works=(p.works||[]).map(w=>w.id!==workId?w:{...w,done:!w.done});
+    const anyDone=works.some(w=>w.done);
+    const allDone=works.length>0&&works.every(w=>w.done);
+    return{...p,works,status:allDone?'done':anyDone?'active':'idle'};
+  });
+  autoStageStatus(stageId);
+  renderPos();renderDetail();renderDash();
+  setTimeout(animateNums,50);
+}
+function deleteWork(stageId,posId,workId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const w=(p?.works||[]).find(wk=>wk.id===workId);
+  if(!w)return;
+  showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Удалить работу?':lang==='az'?'İşi silin?':'Delete work?')+'</div>'+
+    '<p style="color:var(--text2);font-size:14px;margin-bottom:20px">«'+w.name+'»</p>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+t('cancel')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="confirmDeleteWork('+stageId+','+posId+','+workId+')">'+t('delete')+'</button>'+
+    '</div>');
+}
+function confirmDeleteWork(stageId,posId,workId){
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));
+  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+}
+function deleteMat(stageId,posId,matId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const m=(p?.mats||[]).find(mt=>mt.id===matId);
+  if(!m)return;
+  showModal('<div class="modal-handle"></div><div class="modal-title">'+(lang==='ru'?'Удалить материал?':lang==='az'?'Materialı silin?':'Delete material?')+'</div>'+
+    '<p style="color:var(--text2);font-size:14px;margin-bottom:20px">«'+m.name+'»</p>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn btn-secondary" onclick="closeModal()">'+t('cancel')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="confirmDeleteMat('+stageId+','+posId+','+matId+')">'+t('delete')+'</button>'+
+    '</div>');
+}
+function confirmDeleteMat(stageId,posId,matId){
+  updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).filter(m=>m.id!==matId)}));
+  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+}
+function editWorkPrompt(stageId,posId,workId){
+  const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const w=(p?.works||[]).find(wk=>wk.id===workId);if(!w)return;
+  const sDisp=w.startDate?'📅 '+w.startDate.split('-').reverse().join('.'):'📅 '+t('startDate');
+  const eDisp=w.endDate?'🏁 '+w.endDate.split('-').reverse().join('.'):'🏁 '+t('endDate');
+  showModal(`<div class="modal-handle"></div><div class="modal-title">👷 ${t('editPos')}</div>
+    <div class="form-group"><label class="form-label">${t('workName')}</label><input type="text" id="ewName" value="${w.name.replace(/"/g,'&quot;')}"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div><label class="form-label">${t('contractAmount')} ₼</label><input type="number" id="ewContract" value="${w.contractAmount||0}"/></div>
+      <div><label class="form-label">${t('paid')} ₼</label><input type="number" id="ewPaid" value="${w.paid||0}"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">${t('contractor')}</label><input type="text" id="ewContractor" value="${(w.contractor||'').replace(/"/g,'&quot;')}"/></div>
+    <div class="form-group"><label class="form-label">${t('phone')}</label><input type="text" id="ewPhone" value="${(w.phone||'').replace(/"/g,'&quot;')}"/></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div><label class="form-label" style="font-size:10px;display:block;margin-bottom:6px">${t('startDate')}</label><div class="drum-date-display ${w.startDate?'has-value':''}" id="ewStartDisp" onclick="pickEwDate('ewStart')" style="padding:8px 10px;font-size:12px;cursor:pointer">${sDisp}</div><input type="hidden" id="ewStartVal" value="${w.startDate||''}"/></div>
+      <div><label class="form-label" style="font-size:10px;display:block;margin-bottom:6px">${t('endDate')}</label><div class="drum-date-display ${w.endDate?'has-value':''}" id="ewEndDisp" onclick="pickEwDate('ewEnd')" style="padding:8px 10px;font-size:12px;cursor:pointer">${eDisp}</div><input type="hidden" id="ewEndVal" value="${w.endDate||''}"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="ewNote" value="${(w.note||'').replace(/"/g,'&quot;')}"/></div>
+    <div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveWorkEdit(${stageId},${posId},${workId})">${t('save')}</button></div>`);
+}
+function pickEwDate(f){const hidId=f==='ewStart'?'ewStartVal':'ewEndVal';openDrumPicker(f,document.getElementById(hidId)?.value||'');}
+function saveWorkEdit(stageId,posId,workId){const name=document.getElementById('ewName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,contractAmount:parseFloat(document.getElementById('ewContract')?.value)||0,paid:parseFloat(document.getElementById('ewPaid')?.value)||0,contractor:document.getElementById('ewContractor')?.value.trim()||'',phone:document.getElementById('ewPhone')?.value.trim()||'',startDate:document.getElementById('ewStartVal')?.value||'',endDate:document.getElementById('ewEndVal')?.value||'',note:document.getElementById('ewNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
+function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit(${stageId},${posId},${matId})">${t('save')}</button></div>`);}
+function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
+// ── MODAL ──
+function showModal(html){closeModal();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeModal();});document.body.appendChild(bd);}
+function closeModal(){document.getElementById('modalBackdrop')?.remove();}
+function showDrumOverlay(html){closeDrumOverlay();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='drumOverlay';bd.style.zIndex='250';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeDrumOverlay();});document.body.appendChild(bd);}
+function closeDrumOverlay(){document.getElementById('drumOverlay')?.remove();}
+// ── DRUM DATE PICKER ──
+const MONTHS_RU=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_AZ=['Yan','Fev','Mar','Apr','May','İyn','İyl','Avq','Sen','Okt','Noy','Dek'];
+const getMonths=()=>lang==='en'?MONTHS_EN:lang==='az'?MONTHS_AZ:MONTHS_RU;
+let _drum={field:null,day:1,month:1,year:new Date().getFullYear()};
+function openDrumPicker(field,currentVal){
+  const now=new Date();_drum.field=field;
+  if(currentVal&&currentVal.length===10){const p=currentVal.split('-').map(Number);_drum.day=p[2];_drum.month=p[1];_drum.year=p[0];}
+  else{_drum.day=now.getDate();_drum.month=now.getMonth()+1;_drum.year=now.getFullYear();}
+  const days=Array.from({length:31},(_,i)=>String(i+1).padStart(2,'0'));
+  const months=getMonths();
+  const years=Array.from({length:8},(_,i)=>String(now.getFullYear()+i));
+  const clr=lang==='en'?'Clear':lang==='az'?'Sil':'Очистить';
+  const dl=lang==='en'?'Day':lang==='az'?'Gün':'День';
+  const ml=lang==='en'?'Month':lang==='az'?'Ay':'Месяц';
+  const yl=lang==='en'?'Year':lang==='az'?'İl':'Год';
+  const isOv=(field==='ewStart'||field==='ewEnd');
+  const showFn=isOv?showDrumOverlay:showModal;
+  showFn('<div class="modal-handle"></div>'
+    +'<div class="modal-title">'+(field.includes('Start')||field==='nwStart'?t('startDate'):t('endDate'))+'</div>'
+    +'<div class="drum-picker">'
+      +'<div class="drum-col"><div class="drum-col-label">'+dl+'</div>'+buildDrum('day',days,_drum.day-1)+'</div>'
+      +'<div class="drum-divider"></div>'
+      +'<div class="drum-col"><div class="drum-col-label">'+ml+'</div>'+buildDrum('month',months,_drum.month-1)+'</div>'
+      +'<div class="drum-divider"></div>'
+      +'<div class="drum-col"><div class="drum-col-label">'+yl+'</div>'+buildDrum('year',years,Math.max(0,years.indexOf(String(_drum.year))))+'</div>'
+    +'</div>'
+    +'<div style="display:flex;gap:10px;margin-top:16px">'
+      +'<button class="btn btn-secondary" onclick="clearDrumDate(\''+field+'\')">'+clr+'</button>'
+      +'<button class="btn btn-primary" onclick="confirmDrumDate()">'+t('save')+'</button>'
+    +'</div>');
+  setTimeout(()=>{initDrum('day',days,_drum.day-1);initDrum('month',months,_drum.month-1);initDrum('year',years,Math.max(0,years.indexOf(String(_drum.year))));},50);
+}
+function buildDrum(name,items,activeIdx){let h='<div class="drum-wrap" id="drum-'+name+'"><div class="drum-selector"></div><div class="drum-list" id="drumlist-'+name+'"><div class="drum-item"></div><div class="drum-item"></div>';items.forEach((it,i)=>{h+='<div class="drum-item'+(i===activeIdx?' active':'')+'" data-i="'+i+'">'+it+'</div>';});h+='<div class="drum-item"></div><div class="drum-item"></div></div></div>';return h;}
+function initDrum(name,items,activeIdx){
+  const list=document.getElementById('drumlist-'+name),wrap=document.getElementById('drum-'+name);if(!list||!wrap)return;
+  const itemH=44;let curIdx=Math.max(0,Math.min(items.length-1,activeIdx));
+  function scrollTo(idx,animate){curIdx=Math.max(0,Math.min(items.length-1,idx));list.style.transition=animate?'transform .22s cubic-bezier(.25,.46,.45,.94)':'none';list.style.transform='translateY('+(-curIdx*itemH)+'px)';list.querySelectorAll('.drum-item').forEach((el,i)=>{const rel=i-2-curIdx;el.classList.toggle('active',rel===0);el.classList.toggle('near',Math.abs(rel)===1);});if(name==='day')_drum.day=curIdx+1;else if(name==='month')_drum.month=curIdx+1;else _drum.year=parseInt(items[curIdx]);}
+  scrollTo(curIdx,false);
+  let ty=0,ti=0;
+  wrap.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;ti=curIdx;list.style.transition='none';},{passive:true});
+  wrap.addEventListener('touchmove',e=>{scrollTo(Math.round(ti+(ty-e.touches[0].clientY)/itemH),false);},{passive:true});
+  wrap.addEventListener('touchend',()=>{list.style.transition='transform .15s ease';scrollTo(curIdx,true);},{passive:true});
+  wrap.addEventListener('wheel',e=>{e.preventDefault();scrollTo(curIdx+(e.deltaY>0?1:-1),true);},{passive:false});
+}
+function confirmDrumDate(){
+  const d=String(_drum.day).padStart(2,'0'),m=String(_drum.month).padStart(2,'0'),y=String(_drum.year);
+  const val=y+'-'+m+'-'+d,disp=d+'.'+m+'.'+y,f=_drum.field;
+  const MAP={nwStart:['nwStartVal','nwStartDisp','📅 '],nwEnd:['nwEndVal','nwEndDisp','🏁 '],ewStart:['ewStartVal','ewStartDisp','📅 '],ewEnd:['ewEndVal','ewEndDisp','🏁 '],stageEnd:['stageEndDate','stageEndDateDisp','🏁 ']};
+  const e=MAP[f];if(e){const h=document.getElementById(e[0]);if(h)h.value=val;const dis=document.getElementById(e[1]);if(dis){dis.textContent=e[2]+disp;dis.classList.add('has-value');}}
+  if(f==='ewStart'||f==='ewEnd')closeDrumOverlay();else closeModal();showToast(disp);
+}
+function clearDrumDate(field){
+  const MAP={nwStart:['nwStartVal','nwStartDisp','📅 '+t('startDate')],nwEnd:['nwEndVal','nwEndDisp','🏁 '+t('endDate')],ewStart:['ewStartVal','ewStartDisp','📅 '+t('startDate')],ewEnd:['ewEndVal','ewEndDisp','🏁 '+t('endDate')]};
+  const e=MAP[field];if(e){const h=document.getElementById(e[0]);if(h)h.value='';const dis=document.getElementById(e[1]);if(dis){dis.textContent=e[2];dis.classList.remove('has-value');}}
+  if(field==='ewStart'||field==='ewEnd')closeDrumOverlay();else closeModal();
+}
+// ── PDF EXPORT ──
+function exportPDF(){
+  const obj=curObj(),st=stages(),tf=totalFact(),tb=totalBudget();
+  const now=new Date(),dateStr=now.toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'});
+  const totalDebt=st.reduce((a,s)=>a+stageDebt(s),0);
+
+  const stHTML=st.map(s=>{
+    const fc=stageFact(s),sd=stageDebt(s),sc=stageContract(s),sp=sc>0?Math.min(stagePaid(s)/sc*100,100):0;
+    const positions=s.positions||[];
+    const posHTML=positions.map(p=>{
+      const pd=posDebt(p);
+      const worksHTML=(p.works||[]).length>0?`<table class="it"><thead><tr><th></th><th>${lang==='ru'?'Работа':'Work'}</th><th>${lang==='ru'?'Договор':'Contract'}</th><th>${lang==='ru'?'Выплачено':'Paid'}</th><th>${lang==='ru'?'Долг':'Debt'}</th></tr></thead><tbody>${(p.works||[]).map(w=>`<tr><td>👷</td><td>${w.name}${w.contractor?` (${w.contractor})`:''}</td><td style="text-align:right">${fmt(w.contractAmount||0)}</td><td style="text-align:right;color:#4a9b6a">${fmt(w.paid||0)}</td><td style="text-align:right;color:${Math.max(0,(w.contractAmount||0)-(w.paid||0))>0?'#c0392b':'#888'}">${fmt(Math.max(0,(w.contractAmount||0)-(w.paid||0)))}</td></tr>`).join('')}</tbody></table>`:'';
+      const matsHTML=(p.mats||[]).length>0?`<table class="it"><thead><tr><th></th><th>${lang==='ru'?'Материал':'Material'}</th><th>${lang==='ru'?'Кол-во':'Qty'}</th><th>${lang==='ru'?'Цена':'Price'}</th><th>Σ</th></tr></thead><tbody>${(p.mats||[]).map(m=>`<tr><td>🧱</td><td>${m.name}</td><td style="text-align:center">${m.qty||1} ${m.unit||'шт'}</td><td style="text-align:right">${fmt(m.price||0)}</td><td style="text-align:right">${fmt(matTotal(m))}</td></tr>`).join('')}</tbody></table>`:'';
+      return `<div class="pos-block"><div class="pos-header"><span class="pos-dot pos-dot-${p.status}">●</span><span class="pos-name">${p.name}</span>${pd>0?`<span style="color:#c0392b;font-weight:700;font-size:11px;margin-left:auto">⚠ ${fmt(pd)}</span>`:''}</div>${worksHTML}${matsHTML}</div>`;
+    }).join('');
+    return `<div class="stage-block"><div class="stage-header" style="border-left:4px solid ${s.color}">
+      <div><div class="stage-name">${s.icon} ${tName(s)}</div>
+      <div class="stage-sub">${positions.filter(p=>p.status==='done').length}/${positions.length} ${lang==='ru'?'позиций':'positions'}${s.endDate?' · 🏁 '+s.endDate.split('-').reverse().join('.'):''}${s.note?' · '+s.note:''}</div></div>
+      <div class="stage-pct" style="color:${s.color}">${Math.round(sp)}%</div></div>
+      <div class="stage-stats">
+        <div class="stat-cell"><div class="stat-label">${lang==='ru'?'Потрачено':'Spent'}</div><div class="stat-value green">${fmt(fc)}</div></div>
+        <div class="stat-cell"><div class="stat-label">${lang==='ru'?'К выплате':'To pay'}</div><div class="stat-value ${sd>0?'red':'grey'}">${sd>0?fmt(sd):'—'}</div></div>
+        <div class="stat-cell"><div class="stat-label">${lang==='ru'?'Позиции':'Positions'}</div><div class="stat-value">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
+      </div>${posHTML}</div>`;
+  }).join('');
+
+  const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"/>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Mulish',sans-serif;background:#fff;color:#1a1a2e;font-size:13px;line-height:1.5}
+  @page{size:A4;margin:16mm 14mm}
+  .doc-header{background:#0D0F14;color:#EAE6DE;padding:20px 24px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+  .doc-title{font-size:22px;font-weight:700;color:#C9AA7C;margin-bottom:4px}.doc-sub{font-size:12px;color:#888}
+  .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}
+  .sum-box{border-radius:8px;padding:14px 16px;border:1px solid #e8e4dc}
+  .sum-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#999;margin-bottom:6px}
+  .sum-val{font-family:'DM Mono',monospace;font-size:17px;font-weight:700}
+  .green{color:#4a9b6a}.red{color:#c0392b}.blue{color:#4a7fb8}.grey{color:#aaa}
+  .stage-block{border:1px solid #e8e4dc;border-radius:10px;margin-bottom:16px;overflow:hidden;break-inside:avoid}
+  .stage-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f9f8f6}
+  .stage-name{font-size:14px;font-weight:700;margin-bottom:2px}.stage-sub{font-size:11px;color:#999}
+  .stage-pct{font-family:'DM Mono',monospace;font-size:20px;font-weight:700}
+  .stage-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e8e4dc;border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc}
+  .stat-cell{background:#fff;padding:10px 12px}.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:#aaa;margin-bottom:4px}
+  .stat-value{font-family:'DM Mono',monospace;font-size:13px;font-weight:600}
+  .pos-block{border-top:1px solid #f0ede8;padding:8px 16px}
+  .pos-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px}
+  .pos-name{font-weight:600;flex:1}.pos-dot{font-size:8px}
+  .pos-dot-done{color:#4a9b6a}.pos-dot-active{color:#b8924a}.pos-dot-idle{color:#ccc}
+  .it{width:100%;border-collapse:collapse;margin-bottom:6px}
+  .it thead tr{background:#f5f3ef}.it th{padding:5px 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#999;border-bottom:1px solid #e8e4dc;text-align:left}
+  .it td{padding:6px 8px;border-bottom:1px solid #f0ede8;font-size:12px}
+  .doc-footer{margin-top:24px;padding-top:12px;border-top:1px solid #e8e4dc;display:flex;justify-content:space-between;font-size:10px;color:#bbb}
+  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
+  <div class="doc-header"><div><div class="doc-title">${obj.icon} ${tName(obj)||obj.name}</div><div class="doc-sub">${lang==='ru'?'Отчёт о бюджете строительства':'Construction budget report'}</div></div><div style="font-size:11px;color:#888">${dateStr}</div></div>
+  <div class="summary">
+    <div class="sum-box" style="border-top:3px solid #80C89A"><div class="sum-lbl">${lang==='ru'?'Потрачено':'Spent'}</div><div class="sum-val green">${fmt(tf)}</div></div>
+    <div class="sum-box" style="border-top:3px solid #CC7B7B"><div class="sum-lbl">${lang==='ru'?'К выплате':'To pay'}</div><div class="sum-val ${totalDebt>0?'red':'grey'}">${totalDebt>0?fmt(totalDebt):'—'}</div></div>
+    <div class="sum-box" style="border-top:3px solid #7BB8CC"><div class="sum-lbl">${lang==='ru'?'Бюджет':'Budget'}</div><div class="sum-val blue">${tb>0?fmt(tb):'—'}</div></div>
+  </div>
+  ${stHTML}
+  <div class="doc-footer"><span>${obj.icon} ${tName(obj)||obj.name}</span><span>${dateStr}</span></div>
+    <!-- TAB BAR -->
+  <div class="tab-bar" id="tabBar">
+    <div class="tab-item active" id="tab-home" onclick="switchTab('home')">
+      <div class="tab-icon">🏠</div>
+      <div class="tab-label" id="tabLabelHome">Главная</div>
+    </div>
+    <div class="tab-item" id="tab-masters" onclick="switchTab('masters')">
+      <div class="tab-icon">👷</div>
+      <div class="tab-label" id="tabLabelMasters">Мастера</div>
+    </div>
+    <div class="tab-add" id="tabAdd" onclick="onTabAdd()">＋</div>
+    <div class="tab-item" id="tab-projects" onclick="switchTab('projects')">
+      <div class="tab-icon">📁</div>
+      <div class="tab-label" id="tabLabelProjects">Проекты</div>
+    </div>
+    <div class="tab-item" id="tab-more" onclick="switchTab('more')">
+      <div class="tab-icon">•••</div>
+      <div class="tab-label" id="tabLabelMore">Ещё</div>
+    </div>
+  </div>
+</body></html>`;
+
+  const w=window.open('','_blank','width=900,height=700');
+  if(!w){showToast(lang==='ru'?'Разрешите всплывающие окна':'Allow popups','err');return;}
+  w.document.write(html);w.document.close();
+  w.onload=()=>{w.focus();w.print();};
+  showToast(lang==='ru'?'PDF открывается...':'Opening PDF...');
+}
+
+function triggerImport(){document.getElementById('importFile').click();}
+function handleImport(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const data=JSON.parse(ev.target.result);if(data.objects&&data.activeObjectId){if(data.objects[0]?.stages?.[0]?.positions!==undefined||data.objects[0]?.stages?.length===0){db=data;}else{db=migrateV8toV9(data);}saveDB();renderDash();showToast(t('importSuccess'));}else{showToast(t('importError'),'err');}}catch{showToast(t('importError'),'err');}};reader.readAsText(file);e.target.value='';}
+// ── PIN ──
+const PIN_KEY='tikinti_pin',PIN_BIO='tikinti_bio';
+let _pinMode=null,_pinEntered='',_pinTarget='';
+const KEYPAD=[{n:'1',s:''},{n:'2',s:'ABC'},{n:'3',s:'DEF'},{n:'4',s:'GHI'},{n:'5',s:'JKL'},{n:'6',s:'MNO'},{n:'7',s:'PQRS'},{n:'8',s:'TUV'},{n:'9',s:'WXYZ'},null,{n:'0',s:'+'},'del'];
+function pinLabel(mode){if(mode==='enter')return lang==='en'?'Enter PIN':lang==='az'?'PIN daxil edin':'Введите PIN';if(mode==='set')return lang==='en'?'Set new PIN':lang==='az'?'Yeni PIN':'Задайте PIN';return lang==='en'?'Confirm PIN':lang==='az'?'Təsdiq':'Подтвердите PIN';}
+async function checkBiometric(){if(!window.PublicKeyCredential)return false;try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();}catch{return false;}}
+function showPinOverlay(mode,onSuccess){
+  _pinMode=mode;_pinEntered='';_pinTarget='';
+  const hasBio=localStorage.getItem(PIN_BIO)==='1',bioAvail='PublicKeyCredential' in window;
+  const overlay=document.createElement('div');overlay.className='pin-overlay';overlay.id='pinOverlay';
+  overlay.innerHTML=`<div class="pin-logo">🏡 Tikinti</div><div class="pin-subtitle">${pinLabel(mode)}</div><div class="pin-dots">${[0,1,2,3].map(i=>`<div class="pin-dot" id="pd${i}"></div>`).join('')}</div><div class="pin-pad">${KEYPAD.map(k=>{if(!k)return'<button class="pin-key empty"></button>';if(k==='del')return`<button class="pin-key del" onclick="pinDel()">⌫</button>`;return`<button class="pin-key" onclick="pinKey('${k.n}')"><span>${k.n}</span>${k.s?`<span class="pin-key-sub">${k.s}</span>`:''}</button>`;}).join('')}</div>${mode==='enter'&&hasBio&&bioAvail?`<button class="pin-bio" onclick="biometricAuth()">🫆</button>`:''} ${mode==='enter'?`<button style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;font-family:'Mulish',sans-serif;margin-top:4px" onclick="document.getElementById('pinOverlay').remove()">${t('cancel')}</button>`:''}`;
+  overlay._onSuccess=onSuccess;document.body.appendChild(overlay);
+  if(mode==='enter'&&hasBio&&bioAvail)setTimeout(()=>biometricAuth(),400);
+}
+async function biometricAuth(){if(!('credentials' in navigator))return;try{const c=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,userVerification:'required',allowCredentials:[],timeout:30000}});if(c){const ov=document.getElementById('pinOverlay'),cb=ov?._onSuccess;ov?.remove();if(cb)cb();showToast('✓');}}catch(e){console.log('Bio:',e.name);}}
+function pinKey(n){if(_pinEntered.length>=4)return;_pinEntered+=n;updatePinDots();if(_pinEntered.length===4)setTimeout(processPinInput,150);}
+function pinDel(){if(!_pinEntered.length)return;_pinEntered=_pinEntered.slice(0,-1);updatePinDots();}
+function updatePinDots(error){for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(!d)continue;d.classList.toggle('filled',!error&&i<_pinEntered.length);d.classList.toggle('error',!!error);}}
+function processPinInput(){
+  const stored=localStorage.getItem(PIN_KEY);
+  if(_pinMode==='enter'){if(_pinEntered===stored){const ov=document.getElementById('pinOverlay'),cb=ov?._onSuccess;ov?.remove();if(cb)cb();}else{updatePinDots(true);setTimeout(()=>{_pinEntered='';updatePinDots();},600);if(navigator.vibrate)navigator.vibrate([50,30,50]);showToast(lang==='en'?'Wrong PIN':'Неверный PIN','err');}}
+  else if(_pinMode==='set'){_pinTarget=_pinEntered;_pinEntered='';updatePinDots();const sub=document.querySelector('.pin-subtitle');if(sub)sub.textContent=pinLabel('confirm');_pinMode='confirm';}
+  else if(_pinMode==='confirm'){if(_pinEntered===_pinTarget){localStorage.setItem(PIN_KEY,_pinEntered);document.getElementById('pinOverlay')?.remove();askBiometric();showToast('PIN ✓');}else{updatePinDots(true);setTimeout(()=>{_pinEntered='';_pinTarget='';_pinMode='set';updatePinDots();const sub=document.querySelector('.pin-subtitle');if(sub)sub.textContent=pinLabel('set');},600);showToast(lang==='en'?"PINs don't match":'PIN не совпадает','err');}}
+}
+async function askBiometric(){const avail=await checkBiometric();if(!avail)return;showModal(`<div class="modal-handle"></div><div class="modal-title" style="font-size:14px">${lang==='en'?'Enable fingerprint?':'Включить отпечаток?'}</div><div style="font-size:32px;text-align:center;margin:10px 0">🫆</div><div style="display:flex;gap:10px;margin-top:8px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="localStorage.setItem('${PIN_BIO}','1');closeModal();showToast('✓')">${lang==='en'?'Enable':'Включить'}</button></div>`);}
+function checkPin(){const pin=localStorage.getItem(PIN_KEY);if(!pin)return;document.getElementById('pageDash').style.visibility='hidden';showPinOverlay('enter',()=>{document.getElementById('pageDash').style.visibility='';});}
+function pinSettings(){const hasPin=!!localStorage.getItem(PIN_KEY),hasBio=localStorage.getItem(PIN_BIO)==='1';let h='<div class="modal-handle"></div><div class="modal-title">🔐 PIN</div><div style="display:flex;flex-direction:column;gap:10px">';h+=`<button class="btn btn-secondary" onclick="closeModal();showPinOverlay('set')">${hasPin?(lang==='en'?'Change PIN':'Изменить PIN'):(lang==='en'?'Set PIN':'Задать PIN')}</button>`;if(hasPin){h+=`<button class="btn btn-secondary" onclick="closeModal();confirmRemovePin()">${lang==='en'?'Remove PIN':'Удалить PIN'}</button>`;h+=`<button class="btn btn-secondary" onclick="toggleBio()">${hasBio?(lang==='en'?'Disable fingerprint':'Отключить отпечаток'):(lang==='en'?'Enable fingerprint':'Включить отпечаток')}</button>`;}h+='</div>';showModal(h);}
+function toggleBio(){const h=localStorage.getItem(PIN_BIO)==='1';localStorage.setItem(PIN_BIO,h?'0':'1');closeModal();showToast('✓');}
+function confirmRemovePin(){showModal(`<div class="modal-handle"></div><div class="modal-title">${lang==='en'?'Remove PIN?':'Удалить PIN?'}</div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="localStorage.removeItem('${PIN_KEY}');localStorage.removeItem('${PIN_BIO}');closeModal();showToast(lang==='en'?'PIN removed':'PIN удалён')">${t('delete')}</button></div>`);}
+// ── PWA / SWIPE ──
+window._installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._installPrompt=e;renderDash();});
+function installApp(){if(!window._installPrompt)return;window._installPrompt.prompt();window._installPrompt.userChoice.then(()=>{window._installPrompt=null;renderDash();});}
+const dashPage=document.getElementById('pageDash');
+// ── SWIPE BACK (detail/pos → назад) ──
+function addSwipeBack(pageEl, onSwipeBack) {
+  let txS=0,tyS=0,swD=null,swing=false;
+  pageEl.addEventListener('touchstart',e=>{txS=e.touches[0].clientX;tyS=e.touches[0].clientY;swD=null;swing=false;},{passive:true});
+  pageEl.addEventListener('touchmove',e=>{const dx=e.touches[0].clientX-txS,dy=e.touches[0].clientY-tyS;if(!swD)swD=Math.abs(dx)>Math.abs(dy)?'h':'v';if(swD==='h'&&dx>0){swing=true;const off=Math.min(dx,window.innerWidth);pageEl.style.transition='none';pageEl.style.transform='translateX('+off+'px)';pageEl.style.opacity=String(1-off/window.innerWidth);}},{passive:true});
+  pageEl.addEventListener('touchend',e=>{if(!swing)return;const dx=e.changedTouches[0].clientX-txS;pageEl.style.transition='';pageEl.style.transform='';pageEl.style.opacity='';if(dx>80){onSwipeBack();}swing=false;},{passive:true});
+}
+addSwipeBack(document.getElementById('pageDetail'), goBack);
+addSwipeBack(document.getElementById('pagePos'), goBack);
+
+// ── INIT ──
+document.getElementById('btnAdd').onclick=()=>showStageModal(null);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// Инициализация: сначала показываем из localStorage, потом обновляем из IDB
+db=loadDB();
+renderDash();
+checkPin();
+// Асинхронно подгружаем из IndexedDB
+initDB();
+const urlParams=new URLSearchParams(window.location.search);
+const action=urlParams.get('action');
+if(action==='addStage')setTimeout(()=>showStageModal(null),400);
+if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);

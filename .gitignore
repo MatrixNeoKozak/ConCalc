@@ -1,0 +1,8 @@
+Error*.txt
+*_backup.js
+*_backup.css
+index_backup.html
+setup-network.ps1
+setup-ssh.ps1
+icons/phosphor-icons.zip
+.claude/
