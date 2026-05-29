@@ -1148,10 +1148,6 @@ function renderDash(){
             <div class="expense-bar-fill" style="width:${Math.min(oPct,100)}%;background:${ringCol};border-radius:4px"></div>
           </div>
         </div>
-        ${oSt.length>0?`<div style="display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap">
-          ${oSt.slice(0,10).map(s=>`<div style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:${s.status==='done'?'var(--green)':s.status==='active'?'var(--gold)':'rgba(255,255,255,.15)'}" title="${tName(s)||s.name}"></div>`).join('')}
-          ${oSt.length>10?`<div style="font-size:9px;color:var(--text3);line-height:8px">+${oSt.length-10}</div>`:''}
-        </div>`:''}
         <div class="proj-carousel-stats">
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
@@ -1181,29 +1177,36 @@ function renderDash(){
     </button>
     ${(()=>{
       const today=new Date().toISOString().slice(0,10);
-      // Собираем все этапы с дедлайнами
       const events=[];
       db.objects.forEach(o=>{
+        // Дедлайны этапов
         (o.stages||[]).forEach(s=>{
-          if(s.endDate&&s.status!=='done'){
-            events.push({date:s.endDate,name:tName(s)||s.name,objName:tName(o)||o.name,overdue:s.endDate<today});
-          }
+          if(s.endDate&&s.status!=='done')
+            events.push({date:s.endDate,name:tName(s)||s.name,objName:tName(o)||o.name});
+          // Дедлайны работ внутри позиций
+          (s.positions||[]).forEach(p=>{
+            (p.works||[]).forEach(w=>{
+              if(w.endDate&&!w.done)
+                events.push({date:w.endDate,name:w.name,objName:tName(o)||o.name});
+            });
+          });
         });
       });
       if(!events.length)return '';
       events.sort((a,b)=>a.date.localeCompare(b.date));
       const e=events[0];
+      const overdue=e.date<today;
       const daysLeft=Math.round((new Date(e.date)-new Date(today))/(1000*60*60*24));
-      const label=e.overdue
-        ?`<span style="color:var(--red)"><i class="ph ph-warning"></i> ${Math.abs(daysLeft)} ${lang==='ru'?'дн. просрочено':'days overdue'}</span>`
-        :`<span style="color:var(--text3)">${lang==='ru'?'через':'in'} ${daysLeft} ${lang==='ru'?'дн.':'days'}</span>`;
-      return`<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:4px;font-size:12px">
-        <i class="ph ph-flag" style="color:${e.overdue?'var(--red)':'var(--gold)'}"></i>
-        <div style="flex:1;min-width:0">
-          <span style="font-weight:600">${e.name}</span>
-          <span style="color:var(--text3)"> · ${e.objName}</span>
+      const timeLabel=overdue
+        ?`<span style="color:var(--red);font-weight:600"><i class="ph ph-warning"></i> ${Math.abs(daysLeft)} ${lang==='ru'?'дн.':'d.'} ${lang==='ru'?'назад':'ago'}</span>`
+        :daysLeft===0?`<span style="color:var(--gold);font-weight:600">${lang==='ru'?'Сегодня':'Today'}</span>`
+        :`<span style="color:var(--text3)">${lang==='ru'?'через':'in'} ${daysLeft} ${lang==='ru'?'дн.':'d.'}</span>`;
+      return`<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border:1px solid ${overdue?'rgba(204,123,123,.3)':'var(--border)'};border-radius:14px;margin-bottom:4px;font-size:12px">
+        <i class="ph ph-flag" style="color:${overdue?'var(--red)':'var(--gold)'};font-size:16px"></i>
+        <div style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          <span style="font-weight:600">${e.name}</span><span style="color:var(--text3)"> · ${e.objName}</span>
         </div>
-        <div>${label}</div>
+        ${timeLabel}
       </div>`;
     })()}
     <div id="dashBottom"></div>`;
