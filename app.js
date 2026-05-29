@@ -901,7 +901,7 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=14;
+    const PEEK=18;
     stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
@@ -1087,7 +1087,7 @@ function renderDash(){
       const oPct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
       const oOvd=oSt.reduce((a,s)=>a+stageOverdueCount(s),0);
       const oDebt=oSt.reduce((a,s)=>a+stageDebt(s),0);
-      const ringCol=oPct>=80?'var(--green)':oPct>=40?'var(--gold)':'var(--blue)';
+      const ringCol=oPct>=80?'var(--green)':'var(--gold)';
       const doneStages=oSt.filter(s=>s.status==='done').length;
       const budgetLeft=o.totalBudget>0?o.totalBudget-oFact:null;
       const isOverBudget=budgetLeft!==null&&budgetLeft<0;
