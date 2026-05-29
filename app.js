@@ -870,8 +870,8 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=14;
-    stack.style.height=(CARD_H+PEEK*2)+'px';
+    const PEEK=16;
+    stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false;
@@ -885,19 +885,18 @@ function initStack(){
       const dx=e.touches[0].clientX-tx0,dy=e.touches[0].clientY-ty0;
       if(!hSwipe){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;hSwipe=Math.abs(dx)>Math.abs(dy);if(!hSwipe){swiping=false;return;}}
       const ac=cards[_stackIdx];if(!ac)return;
-      const pct=Math.min(Math.abs(dx)/window.innerWidth,1);
-      const rot=dx*0.04;
-      // Активная карточка следует за пальцем с лёгким наклоном
-      ac.style.transform=`translateX(${dx}px) rotate(${rot}deg)`;
-      // Задняя карточка подрастает пропорционально свайпу
+      const pct=Math.min(Math.abs(dx)/200,1);
+      // Активная следует за пальцем без поворота
+      ac.style.transform=`translateX(${dx}px)`;
+      // Следующая плавно подрастает под пальцем
       const dir=dx<0?1:-1;
-      const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
-      if(newIdx!==_stackIdx){
-        const nc=cards[newIdx];
+      const ni=Math.max(0,Math.min(_stackIdx+dir,M-1));
+      if(ni!==_stackIdx){
+        const nc=cards[ni];
         nc.style.transition='none';
-        nc.style.top=(PEEK*2)+'px';
-        nc.style.transform=`scale(${0.92+pct*0.08})`;
-        nc.style.opacity=String(0.75+pct*0.25);
+        nc.style.top=`${PEEK*(1-pct)}px`;
+        nc.style.transform=`scale(${0.92+0.08*pct})`;
+        nc.style.opacity=String(0.8+0.2*pct);
         nc.style.zIndex='5';
       }
     },{passive:true});
@@ -910,12 +909,13 @@ function initStack(){
         const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
         if(newIdx!==_stackIdx){
           const nc=cards[newIdx];
-          // Активная улетает в сторону с поворотом
-          ac.style.transition='transform .38s cubic-bezier(.55,0,.7,.4),opacity .3s';
-          ac.style.transform=`translateX(${-dir*120}vw) rotate(${-dir*12}deg)`;
+          // Активная уезжает влево/вправо
+          ac.style.transition='transform .35s cubic-bezier(.4,0,.6,1),opacity .25s';
+          ac.style.transform=`translateX(${-dir*110}vw)`;
           ac.style.opacity='0';
-          // Задняя выходит вперёд с пружинным эффектом
-          nc.style.transition='transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s,top .45s cubic-bezier(.34,1.4,.64,1)';
+          // Следующая плавно занимает место
+          nc.style.transition='transform .4s cubic-bezier(.34,1.2,.64,1),top .4s cubic-bezier(.34,1.2,.64,1),opacity .3s';
+          nc.style.top=PEEK+'px';
           nc.style.transform='scale(1)';
           nc.style.opacity='1';
           nc.style.zIndex='10';
@@ -923,16 +923,15 @@ function initStack(){
           return;
         }
       }
-      // Отмена — возврат с пружиной
-      ac.style.transition='transform .4s cubic-bezier(.34,1.4,.64,1)';
+      // Отмена — возврат
+      ac.style.transition='transform .35s cubic-bezier(.34,1.2,.64,1)';
       ac.style.transform='scale(1)';
       const dir2=dx<0?1:-1;
       const ni=Math.max(0,Math.min(_stackIdx+dir2,M-1));
       if(ni!==_stackIdx){
         const nc=cards[ni];
-        nc.style.transition='transform .4s cubic-bezier(.34,1.4,.64,1),opacity .3s';
-        nc.style.transform='scale(0.92)';nc.style.opacity='0.75';nc.style.zIndex='5';
-        setTimeout(()=>positionStack(cards,_stackIdx,PEEK,CARD_H,M),400);
+        nc.style.transition='transform .35s cubic-bezier(.34,1.2,.64,1),top .35s,opacity .3s';
+        nc.style.top='0px';nc.style.transform='scale(0.92)';nc.style.opacity='0.8';
       }
     },{passive:true});
   });
@@ -940,14 +939,30 @@ function initStack(){
 function positionStack(cards,activeIdx,PEEK,CARD_H,M){
   cards.forEach((card,i)=>{
     const depth=(i-activeIdx+M)%M;
-    const isActive=depth===0;
-    // Прячем все кроме активной — они будут заменены декоративными
-    card.style.top=isActive?(PEEK*2)+'px':'9999px';
-    card.style.transform='scale(1)';
-    card.style.opacity='1';
-    card.style.zIndex=isActive?'10':'0';
-    card.style.boxShadow=isActive?'0 8px 32px rgba(0,0,0,.4)':'none';
-    card.classList.toggle('stack-active',isActive);
+    card.style.transition='none';
+    if(depth===0){
+      // Активная — спереди, полный размер
+      card.style.top=PEEK+'px';
+      card.style.transform='scale(1)';
+      card.style.opacity='1';
+      card.style.zIndex='10';
+      card.style.boxShadow='0 8px 32px rgba(0,0,0,.4)';
+      card.classList.add('stack-active');
+    } else if(depth===1){
+      // Следующая — чуть меньше, торчит сверху
+      card.style.top='0px';
+      card.style.transform='scale(0.92)';
+      card.style.opacity='0.8';
+      card.style.zIndex='5';
+      card.style.boxShadow='none';
+      card.classList.remove('stack-active');
+    } else {
+      // Остальные — скрыты
+      card.style.top='-9999px';
+      card.style.opacity='0';
+      card.style.zIndex='1';
+      card.classList.remove('stack-active');
+    }
   });
 }
 function stackGoTo(idx,cards,PEEK,CARD_H,M){
