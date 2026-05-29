@@ -237,8 +237,9 @@ function showContractorDetail(id){
     '</div>'+
     (stats.works.length?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'История работ':'Work history')+'</div>'+worksHTML:'')+
     '<div style="margin-top:12px;display:flex;gap:8px">'+
-      '<button onclick="closeModal()" class="btn btn-secondary" style="flex:1">'+(lang==='ru'?'Закрыть':'Close')+'</button>'+
-      '<button class="btn btn-danger" style="flex:1" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
+      '<button onclick="closeModal()" class="btn btn-secondary">'+(lang==='ru'?'Закрыть':'Close')+'</button>'+
+      '<button onclick="editContractorPrompt('+id+')" class="btn btn-secondary" style="flex:1"><i class="ph ph-pencil"></i> '+(lang==='ru'?'Изменить':'Edit')+'</button>'+
+      '<button class="btn btn-danger" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
     '</div>';
   showModal(html);
   setTimeout(function(){
@@ -260,6 +261,30 @@ function setContractorSpec(id,spec){
   setTimeout(function(){showContractorDetail(id);},50);
 }
 
+function editContractorPrompt(id){
+  const c=loadContractors().find(x=>x.id==id);
+  if(!c)return;
+  showModal(`<div class="modal-handle"></div>
+    <div class="modal-title">${lang==='ru'?'Редактировать':'Edit'}</div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Имя':'Name'}</label>
+      <input type="text" id="editCName" value="${c.name.replace(/"/g,'&quot;')}"/></div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Телефон':'Phone'}</label>
+      <input type="text" id="editCPhone" value="${(c.phone||'').replace(/"/g,'&quot;')}" placeholder="+994 50 000 00 00"/></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-secondary" onclick="closeModal();showContractorDetail(${id})">${t('cancel')}</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveContractorEdit(${id})">${t('save')}</button>
+    </div>`);
+}
+function saveContractorEdit(id){
+  const name=document.getElementById('editCName')?.value.trim();
+  const phone=document.getElementById('editCPhone')?.value.trim();
+  if(!name){showToast(t('enterName'),'err');return;}
+  const list=loadContractors().map(c=>c.id==id?{...c,name,phone:phone||c.phone}:c);
+  saveContractors(list);
+  closeModal();
+  renderMasters();
+  showToast(t('objUpdated'));
+}
 function deleteContractor(id){
   const list=loadContractors().filter(c=>c.id!=id);
   saveContractors(list);
