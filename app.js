@@ -346,14 +346,14 @@ function renderProjects(){
   document.getElementById('projectsContent').innerHTML=`
     <div class="tab-page-title">${title}</div>
     <div style="padding:0 16px">
-      <button onclick="closeModal();showObjectModal()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
+      <button onclick="addObjectPrompt()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
       ${db.objects.map(o=>{
         const tf=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
         const oSmeta=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
         const pct=oSmeta>0?Math.min(tf/oSmeta*100,100):0;
         const isActive=o.id===db.activeObjectId;
         const ringCol=pct>=80?'var(--green)':pct>=40?'var(--gold)':'var(--red)';
-        return`<div style="display:flex;align-items:center;gap:14px;padding:14px;background:${isActive?'rgba(201,170,124,.06)':'var(--bg2)'};border:1px solid ${isActive?'rgba(201,170,124,.3)':'var(--border)'};border-radius:16px;margin-bottom:10px;cursor:pointer" onclick="switchToObject(${o.id})">
+        return`<div style="display:flex;align-items:center;gap:14px;padding:14px;background:${isActive?'rgba(201,170,124,.06)':'var(--bg2)'};border:1px solid ${isActive?'rgba(201,170,124,.3)':'var(--border)'};border-radius:16px;margin-bottom:10px">
           <div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${o.icon}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:14px;font-weight:700;margin-bottom:3px">${o.name}</div>
