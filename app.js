@@ -264,10 +264,10 @@ function setContractorSpec(id,spec){
 }
 
 function showMasterMenu(e,id){
+  if(document.getElementById('ctxMenu'))return; // уже открыто
   const c=loadContractors().find(x=>x.id==id);if(!c)return;
   const x=Math.min((e.clientX||150),window.innerWidth-220);
   const y=Math.min((e.clientY||150),window.innerHeight-220);
-  document.getElementById('ctxMenu')?.remove();
   const menu=document.createElement('div');menu.className='ctx-menu';menu.id='ctxMenu';
   menu.style.left=x+'px';menu.style.top=y+'px';
   menu.innerHTML=
