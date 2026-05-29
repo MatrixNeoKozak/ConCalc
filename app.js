@@ -1100,6 +1100,11 @@ function renderDash(){
     }).join('')}
     </div>
     <div class="proj-dots" id="projDots" style="display:none"></div>
+    <button class="all-projects-btn" onclick="switchTab('projects')">
+      <i class="ph ph-folder-open"></i>
+      ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
+      <i class="ph ph-arrow-right" style="margin-left:auto;font-size:14px;opacity:.5"></i>
+    </button>
     <div id="dashBottom"></div>`;
   renderDashBottom();
 }
