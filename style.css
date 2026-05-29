@@ -206,7 +206,7 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* Горизонтальная карусель проектов */
 .proj-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -16px 4px;padding:0 7vw 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .proj-carousel::-webkit-scrollbar{display:none}
-.proj-carousel-card{scroll-snap-align:center;flex-shrink:0;width:86vw;max-width:360px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:20px;transition:transform .35s cubic-bezier(.25,.46,.45,.94),opacity .35s;position:relative;overflow:hidden;animation:fadeUp .35s ease both;opacity:.6;transform:scale(.93)}
+.proj-carousel-card{scroll-snap-align:center;flex-shrink:0;width:86vw;max-width:360px;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:20px;transition:transform .35s cubic-bezier(.25,.46,.45,.94),opacity .35s;position:relative;overflow:hidden;opacity:.55;transform:scale(.92)}
 .proj-carousel-card.carousel-active{opacity:1;transform:scale(1)}
 .proj-carousel-card:active{transform:scale(.97)}
 .proj-carousel-card.active-proj{border-color:rgba(201,170,124,.4);background:linear-gradient(135deg,rgba(201,170,124,.07) 0%,var(--bg2) 100%)}
@@ -219,7 +219,7 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 .proj-carousel-stat-val{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;margin-bottom:2px}
 .proj-carousel-stat-lbl{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
 /* Карточка добавления нового проекта */
-.proj-carousel-add{scroll-snap-align:center;flex-shrink:0;width:86vw;max-width:360px;border:2px dashed rgba(201,170,124,.35);border-radius:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:180px;opacity:.6;transform:scale(.93);transition:transform .35s cubic-bezier(.25,.46,.45,.94),opacity .35s,border-color .2s}
+.proj-carousel-add{scroll-snap-align:center;flex-shrink:0;width:86vw;max-width:360px;border:2px dashed rgba(201,170,124,.35);border-radius:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:180px;opacity:.55;transform:scale(.92);transition:transform .35s cubic-bezier(.25,.46,.45,.94),opacity .35s,border-color .2s}
 .proj-carousel-add.carousel-active{opacity:1;transform:scale(1)}
 .proj-carousel-add:active{border-color:rgba(201,170,124,.7)}
 .proj-carousel-add-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
