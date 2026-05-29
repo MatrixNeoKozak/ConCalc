@@ -340,6 +340,34 @@ function renderMasters(){
       }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${noLabel}</div>`}
     </div>`;
 }
+function showProjectsSheet(){
+  const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
+  const title=lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects';
+  const html='<div class="modal-handle"></div>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">'+
+      '<div class="modal-title" style="margin-bottom:0">'+title+'</div>'+
+      '<button onclick="closeModal();addObjectPrompt()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ '+addLabel+'</button>'+
+    '</div>'+
+    db.objects.map(o=>{
+      const tf=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
+      const oSmeta=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
+      const pct=oSmeta>0?Math.min(tf/oSmeta*100,100):0;
+      const isActive=o.id===db.activeObjectId;
+      const ringCol=pct>=80?'var(--green)':pct>=40?'var(--gold)':'var(--blue)';
+      return'<div style="display:flex;align-items:center;gap:14px;padding:14px;background:'+(isActive?'rgba(201,170,124,.06)':'var(--bg3)')+';border:1px solid '+(isActive?'rgba(201,170,124,.3)':'var(--border)')+';border-radius:16px;margin-bottom:10px">'+
+        '<div style="width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">'+o.icon+'</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:14px;font-weight:700;margin-bottom:3px">'+o.name+'</div>'+
+          '<div style="font-size:11px;color:var(--text3)">'+(o.stages||[]).length+' '+(lang==='ru'?'эт.':'stages')+' · '+fmtShort(tf)+'</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0">'+
+          (isActive?'<i class="ph ph-check-circle" style="font-size:18px;color:var(--gold)"></i>':'')+
+          ringHTML(pct,ringCol,44)+
+        '</div>'+
+      '</div>';
+    }).join('');
+  showModal(html);
+}
 function renderProjects(){
   const title=lang==='ru'?'Проекты':lang==='az'?'Layihələr':'Projects';
   const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
@@ -1100,7 +1128,7 @@ function renderDash(){
     }).join('')}
     </div>
     <div class="proj-dots" id="projDots" style="display:none"></div>
-    <button class="all-projects-btn" onclick="switchTab('projects')">
+    <button class="all-projects-btn" onclick="showProjectsSheet()">
       <i class="ph ph-folder-open"></i>
       ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
       <i class="ph ph-arrow-right"></i>
