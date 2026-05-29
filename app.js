@@ -884,30 +884,56 @@ function initStack(){
       if(!swiping)return;
       const dx=e.touches[0].clientX-tx0,dy=e.touches[0].clientY-ty0;
       if(!hSwipe){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;hSwipe=Math.abs(dx)>Math.abs(dy);if(!hSwipe){swiping=false;return;}}
-      const ac=cards[_stackIdx];if(ac)ac.style.transform=`translateX(${dx}px)`;
+      const ac=cards[_stackIdx];if(!ac)return;
+      const pct=Math.min(Math.abs(dx)/window.innerWidth,1);
+      const rot=dx*0.04;
+      // Активная карточка следует за пальцем с лёгким наклоном
+      ac.style.transform=`translateX(${dx}px) rotate(${rot}deg)`;
+      // Задняя карточка подрастает пропорционально свайпу
+      const dir=dx<0?1:-1;
+      const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
+      if(newIdx!==_stackIdx){
+        const nc=cards[newIdx];
+        nc.style.transition='none';
+        nc.style.top=(PEEK*2)+'px';
+        nc.style.transform=`scale(${0.92+pct*0.08})`;
+        nc.style.opacity=String(0.75+pct*0.25);
+        nc.style.zIndex='5';
+      }
     },{passive:true});
     stack.addEventListener('touchend',e=>{
-      if(!swiping){return;}swiping=false;
+      if(!swiping)return;swiping=false;
       const dx=e.changedTouches[0].clientX-tx0;
       const ac=cards[_stackIdx];if(!ac)return;
-      ac.style.transition='';
-      if(hSwipe&&Math.abs(dx)>60){
+      if(hSwipe&&Math.abs(dx)>70){
         const dir=dx<0?1:-1;
         const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
         if(newIdx!==_stackIdx){
-          // Показать следующую карточку сразу за активной
           const nc=cards[newIdx];
-          nc.style.transition='none';
-          nc.style.top=(PEEK*2)+'px';nc.style.transform='scale(0.96)';nc.style.opacity='0.9';nc.style.zIndex='5';
-          requestAnimationFrame(()=>{
-            ac.style.transition='transform .32s ease,opacity .32s';
-            ac.style.transform=`translateX(${-dir*110}vw)`;ac.style.opacity='0';
-            nc.style.transition='transform .32s cubic-bezier(.34,1.1,.64,1),opacity .32s';
-            nc.style.transform='scale(1)';nc.style.opacity='1';nc.style.zIndex='10';
-            setTimeout(()=>stackGoTo(newIdx,cards,PEEK,CARD_H,M),320);
-          });
-        }else{ac.style.transform='scale(1)';}
-      }else{ac.style.transform='scale(1)';}
+          // Активная улетает в сторону с поворотом
+          ac.style.transition='transform .38s cubic-bezier(.55,0,.7,.4),opacity .3s';
+          ac.style.transform=`translateX(${-dir*120}vw) rotate(${-dir*12}deg)`;
+          ac.style.opacity='0';
+          // Задняя выходит вперёд с пружинным эффектом
+          nc.style.transition='transform .45s cubic-bezier(.34,1.4,.64,1),opacity .3s,top .45s cubic-bezier(.34,1.4,.64,1)';
+          nc.style.transform='scale(1)';
+          nc.style.opacity='1';
+          nc.style.zIndex='10';
+          setTimeout(()=>stackGoTo(newIdx,cards,PEEK,CARD_H,M),380);
+          return;
+        }
+      }
+      // Отмена — возврат с пружиной
+      ac.style.transition='transform .4s cubic-bezier(.34,1.4,.64,1)';
+      ac.style.transform='scale(1)';
+      const dir2=dx<0?1:-1;
+      const ni=Math.max(0,Math.min(_stackIdx+dir2,M-1));
+      if(ni!==_stackIdx){
+        const nc=cards[ni];
+        nc.style.transition='transform .4s cubic-bezier(.34,1.4,.64,1),opacity .3s';
+        nc.style.transform='scale(0.92)';nc.style.opacity='0.75';nc.style.zIndex='5';
+        setTimeout(()=>positionStack(cards,_stackIdx,PEEK,CARD_H,M),400);
+      }
     },{passive:true});
   });
 }
