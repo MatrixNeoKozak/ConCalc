@@ -1091,12 +1091,16 @@ function goBack(){
 // ── DASH ──
 function renderDash(){
   if(db.objects.length===0){
+    const hr=new Date().getHours();
+    const greet=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):lang==='az'?(hr<12?'Sabahınız xeyir':hr<17?'Günortanız xeyir':'Axşamınız xeyir'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
     document.getElementById('dashContent').innerHTML=`
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;min-height:60vh">
-        <div style="font-size:64px;margin-bottom:20px;color:var(--gold)"><i class="ph ph-buildings"></i></div>
-        <div style="font-family:'Unbounded',sans-serif;font-size:18px;font-weight:700;color:var(--gold);margin-bottom:10px">Construct</div>
-        <div style="font-size:14px;color:var(--text2);margin-bottom:32px;line-height:1.6">${lang==='ru'?'Учёт бюджета строительства':lang==='az'?'Tikinti büdcəsinin uçotu':'Construction budget tracker'}</div>
-        <button class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px" onclick="addObjectPrompt()">＋ ${t('newObj')}</button>
+      <div class="dash-greeting"><div class="dash-greeting-title">${greet} 👋</div></div>
+      <div class="proj-stack" id="projStack" style="min-height:180px">
+        <div onclick="addObjectPrompt()" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg2);border:2px dashed rgba(201,170,124,.3);border-radius:22px;cursor:pointer;padding:32px;transition:border-color .2s" onmouseover="this.style.borderColor='rgba(201,170,124,.6)'" onmouseout="this.style.borderColor='rgba(201,170,124,.3)'">
+          <div style="width:52px;height:52px;border-radius:16px;background:rgba(201,170,124,.1);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold)"><i class="ph ph-plus"></i></div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;color:var(--gold)">${lang==='ru'?'Новый проект':lang==='az'?'Yeni layihə':'New project'}</div>
+          <div style="font-size:12px;color:var(--text3);text-align:center">${lang==='ru'?'Нажмите чтобы добавить первый объект':lang==='az'?'İlk obyekti əlavə etmək üçün basın':'Tap to add your first project'}</div>
+        </div>
       </div>`;
     return;
   }
