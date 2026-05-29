@@ -958,6 +958,12 @@ function renderDash(){
           </div>
           <div style="flex-shrink:0">${ringHTML(oPct,ringCol,68)}</div>
         </div>
+        ${o.totalBudget>0?`
+        <div style="margin:12px 0 8px">
+          <div class="expense-bar-track">
+            <div class="expense-bar-fill" style="width:${Math.min(oFact/o.totalBudget*100,100)}%;background:${isOverBudget?'var(--red)':oOvd>0?'var(--red)':'var(--gold)'}"></div>
+          </div>
+        </div>`:'<div style="height:12px"></div>'}
         <div class="proj-carousel-stats">
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
@@ -988,32 +994,10 @@ function renderDash(){
 function renderDashBottom(){
   const o=curObj();if(!o)return;
   const oSt=o.stages||[];
-  const oFact=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
-  const tb=o.totalBudget||0;
-  const totalDebt=oSt.reduce((a,s)=>a+stageDebt(s),0);
-  const isOver=oFact>tb&&tb>0;
   const st=oSt;
   const el=document.getElementById('dashBottom');if(!el)return;
   el.innerHTML=`
     <div class="proj-section-header" style="margin-top:4px">
-      <div class="proj-section-title">${lang==='ru'?'РАСХОДЫ':lang==='az'?'XƏRCLƏR':'EXPENSES'}</div>
-    </div>
-    <div class="expense-card">
-      <div class="expense-row">
-        <div class="expense-vals">
-          <div class="expense-lbl">${t('fact')}</div>
-          <div class="expense-amount" style="color:var(--green)">${fmtShort(oFact)}</div>
-          <div class="expense-lbl">${t('budget')}</div>
-          <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text2);margin-bottom:10px">${tb>0?fmtShort(tb):'—'}</div>
-          <div class="expense-bar-track">
-            <div class="expense-bar-fill" style="width:${tb>0?Math.min(oFact/tb*100,100):0}%;background:${isOver?'var(--red)':'var(--gold)'}"></div>
-          </div>
-        </div>
-        <div style="flex-shrink:0;margin-left:8px">${tb>0?ringHTML(Math.min(oFact/tb*100,100),isOver?'var(--red)':'var(--gold)',68):''}</div>
-      </div>
-      ${totalDebt>0?`<div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)"><div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.6px">${t('debt')}</div><div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div></div>`:''}
-    </div>
-    <div class="proj-section-header">
       <div class="proj-section-title">${t('stages')} · ${(tName(o)||o.name).toUpperCase()}</div>
       <button class="proj-section-link" onclick="showStageModal(null)">＋</button>
     </div>
