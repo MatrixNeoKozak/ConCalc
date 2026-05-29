@@ -986,6 +986,12 @@ function renderDash(){
         </div>
       </div>`;
     }).join('')}
+    <div class="proj-carousel-add" onclick="addObjectPrompt()">
+      <div class="proj-carousel-add-inner">
+        <div style="font-size:36px;color:var(--gold);margin-bottom:10px"><i class="ph ph-plus-circle"></i></div>
+        <div style="font-size:13px;font-weight:700;color:var(--gold)">${lang==='ru'?'Новый проект':lang==='az'?'Yeni layihə':'New project'}</div>
+      </div>
+    </div>
     </div>
     <div class="proj-dots" id="projDots">
       ${db.objects.map((_,i)=>`<div class="proj-dot${i===0?' active':''}" onclick="scrollCarouselTo(${i})"></div>`).join('')}
