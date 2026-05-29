@@ -870,7 +870,7 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=10;
+    const PEEK=22;
     stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
@@ -971,11 +971,10 @@ function positionStack(cards,activeIdx,PEEK,CARD_H,M){
       card.style.boxShadow='0 8px 32px rgba(0,0,0,.4)';
       card.classList.add('stack-active');
     } else if(depth===1){
-      // Следующая — меньше с подобранными краями, торчит выше
       card.style.top='0px';
-      card.style.transform='scale(0.86)';
+      card.style.transform='scale(0.88)';
       card.style.transformOrigin='top center';
-      card.style.opacity='0.85';
+      card.style.opacity='1';
       card.style.zIndex='5';
       card.style.boxShadow='none';
       card.classList.remove('stack-active');
