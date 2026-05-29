@@ -1871,23 +1871,33 @@ function showModal(html){
   bd.innerHTML=`<div class="modal">${html}</div>`;
   bd.addEventListener('click',e=>{if(e.target===bd)closeModal();});
   document.body.appendChild(bd);
-  // Свайп вниз на полоске — закрыть
+  // Свайп вниз в любом месте модалки — закрыть
   const modal=bd.querySelector('.modal');
-  const handle=bd.querySelector('.modal-handle');
-  if(handle&&modal){
-    let ty0=0,dragging=false;
-    handle.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;dragging=true;modal.style.transition='none';},{passive:true});
-    handle.addEventListener('touchmove',e=>{
-      if(!dragging)return;
-      const dy=Math.max(0,e.touches[0].clientY-ty0);
-      modal.style.transform=`translateY(${dy}px)`;
-      modal.style.opacity=String(1-dy/300);
+  if(modal){
+    let ty0=0,tx0=0,dragging=false,scrollLocked=false;
+    modal.addEventListener('touchstart',e=>{
+      ty0=e.touches[0].clientY;tx0=e.touches[0].clientX;
+      dragging=false;scrollLocked=false;
     },{passive:true});
-    handle.addEventListener('touchend',e=>{
-      if(!dragging)return;dragging=false;
+    modal.addEventListener('touchmove',e=>{
+      const dy=e.touches[0].clientY-ty0;
+      const dx=Math.abs(e.touches[0].clientX-tx0);
+      // Определяем направление один раз
+      if(!dragging&&!scrollLocked){
+        if(Math.abs(dy)<5&&dx<5)return;
+        if(dy>0&&dx<dy&&modal.scrollTop===0){dragging=true;modal.style.transition='none';}
+        else{scrollLocked=true;return;}
+      }
+      if(!dragging||scrollLocked)return;
+      const offset=Math.max(0,dy);
+      modal.style.transform=`translateY(${offset}px)`;
+      modal.style.opacity=String(Math.max(0,1-offset/250));
+    },{passive:true});
+    modal.addEventListener('touchend',e=>{
+      if(!dragging)return;dragging=false;scrollLocked=false;
       const dy=e.changedTouches[0].clientY-ty0;
       modal.style.transition='';
-      if(dy>80){closeModal();}
+      if(dy>90){closeModal();}
       else{modal.style.transform='';modal.style.opacity='';}
     },{passive:true});
   }
