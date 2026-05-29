@@ -372,9 +372,12 @@ function renderProjects(){
   const title=lang==='ru'?'Проекты':lang==='az'?'Layihələr':'Projects';
   const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
   document.getElementById('projectsContent').innerHTML=`
-    <div class="tab-page-title">${title}</div>
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
+      <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${title}</div>
+      <button onclick="addObjectPrompt()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ ${addLabel}</button>
+    </div>
     <div style="padding:0 16px">
-      <button onclick="addObjectPrompt()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
       ${db.objects.map(o=>{
         const tf=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
         const oSmeta=(o.stages||[]).reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
