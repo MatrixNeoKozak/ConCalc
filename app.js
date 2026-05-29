@@ -347,7 +347,7 @@ function renderMastersList(){
     return db2-da||(b.lastUsed||0)-(a.lastUsed||0);
   });
   const list=_mastersSearch
-    ?allList.filter(c=>c.name.toLowerCase().includes(_mastersSearch.toLowerCase()))
+    ?allList.filter(c=>c.name.toLowerCase().startsWith(_mastersSearch.toLowerCase()))
     :allList;
   const noLabel=lang==='ru'?'Нет подрядчиков':'No contractors';
   const el=document.getElementById('mastersListContainer');
@@ -389,7 +389,7 @@ function renderMasters(){
     return db2-da||(b.lastUsed||0)-(a.lastUsed||0);
   });
   const list=_mastersSearch
-    ?allList.filter(c=>c.name.toLowerCase().includes(_mastersSearch.toLowerCase()))
+    ?allList.filter(c=>c.name.toLowerCase().startsWith(_mastersSearch.toLowerCase()))
     :allList;
   const title=lang==='ru'?'Мастера':lang==='az'?'Ustalar':'Masters';
   const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
