@@ -1134,7 +1134,7 @@ function renderDash(){
     <button class="all-projects-btn" onclick="switchTab('projects')">
       <i class="ph ph-folder-open"></i>
       ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
-      <i class="ph ph-arrow-right"></i>
+      <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px"></i>
     </button>
     <div id="dashBottom"></div>`;
   renderDashBottom();
