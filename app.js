@@ -860,23 +860,31 @@ function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
 function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
 function scrollCarouselTo(i){const c=document.getElementById('projCarousel');if(!c)return;const cards=c.querySelectorAll('.proj-carousel-card');if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
+function updateCarouselActive(idx){
+  // Точки
+  document.querySelectorAll('.proj-dot').forEach((d,j)=>d.classList.toggle('active',j===idx));
+  // Apple-эффект: scale + opacity
+  const allCards=[...document.querySelectorAll('.proj-carousel-card, .proj-carousel-add')];
+  allCards.forEach((card,j)=>card.classList.toggle('carousel-active',j===idx));
+  // active-proj border на проектных карточках
+  document.querySelectorAll('.proj-carousel-card').forEach((card,j)=>card.classList.toggle('active-proj',j===idx));
+}
 function initCarouselDots(){
   const c=document.getElementById('projCarousel');
   const dotsEl=document.getElementById('projDots');
   if(!c)return;
-  if(db.objects.length<=1){if(dotsEl)dotsEl.style.display='none';return;}
+  // Активируем первую карточку сразу
+  updateCarouselActive(0);
+  if(db.objects.length<=1&&!db.objects.length){if(dotsEl)dotsEl.style.display='none';}
   let _lastIdx=-1;
   c.addEventListener('scroll',()=>{
-    const card=c.querySelector('.proj-carousel-card');
+    const card=c.querySelector('.proj-carousel-card,.proj-carousel-add');
     if(!card)return;
-    const cardW=card.offsetWidth+12;
+    const cardW=card.offsetWidth+14;
     const i=Math.round(c.scrollLeft/cardW);
     if(i===_lastIdx)return;
     _lastIdx=i;
-    // Обновить точки
-    document.querySelectorAll('.proj-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
-    // Обновить активную карточку
-    document.querySelectorAll('.proj-carousel-card').forEach((card,j)=>card.classList.toggle('active-proj',j===i));
+    updateCarouselActive(i);
     // Переключить активный объект и обновить данные внизу
     const obj=db.objects[i];
     if(obj&&obj.id!==db.activeObjectId){
