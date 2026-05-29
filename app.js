@@ -865,74 +865,43 @@ function initStack(){
   const stack=document.getElementById('projStack');
   if(!stack)return;
   const cards=[...stack.querySelectorAll('.proj-stack-card')];
-  const addCard=stack.querySelector('.proj-stack-add');
-  const all=[...cards,(addCard||null)].filter(Boolean);
-  const N=all.length;
-  if(!N)return;
-  // Найти активный индекс
+  const M=cards.length;
+  if(!M)return;
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const ADD_H=addCard?.offsetHeight||60;
-    const PEEK=52;
-    const MAX_PEEK=Math.min(N-1,3);
-    stack.style.height=(CARD_H+PEEK*MAX_PEEK)+'px';
-    positionStack(all,_stackIdx,PEEK,CARD_H,ADD_H,N);
-    // Touch-свайп
+    const PEEK=14; // насколько торчат декоративные карточки
+    stack.style.height=(CARD_H+PEEK*2)+'px';
+    positionStack(cards,_stackIdx,PEEK,CARD_H,M);
+    // Свайп
     let ty0=0,tx0=0;
     stack.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;tx0=e.touches[0].clientX;},{passive:true});
     stack.addEventListener('touchend',e=>{
       const dy=e.changedTouches[0].clientY-ty0;
       const dx=Math.abs(e.changedTouches[0].clientX-tx0);
       if(Math.abs(dy)>40&&dx<60){
-        if(dy<0)stackGoTo(Math.min(_stackIdx+1,N-1),all,PEEK,CARD_H,ADD_H,N);
-        else stackGoTo(Math.max(_stackIdx-1,0),all,PEEK,CARD_H,ADD_H,N);
+        if(dy<0)stackGoTo(Math.min(_stackIdx+1,M-1),cards,PEEK,CARD_H,M);
+        else stackGoTo(Math.max(_stackIdx-1,0),cards,PEEK,CARD_H,M);
       }
     },{passive:true});
-    // Клик по не-активным карточкам
-    all.forEach((card,i)=>{
-      if(!card.classList.contains('proj-stack-add')){
-        card.addEventListener('click',()=>{
-          if(i!==_stackIdx)stackGoTo(i,all,PEEK,CARD_H,ADD_H,N);
-        });
-      }
-    });
   });
 }
-function positionStack(all,activeIdx,PEEK,CARD_H,ADD_H,N){
-  // Разделяем обычные карточки и add-карточку
-  const cards=all.filter(c=>!c.classList.contains('proj-stack-add'));
-  const addCard=all.find(c=>c.classList.contains('proj-stack-add'));
-  const M=cards.length;
-  const MAX_PEEK=Math.min(M,3); // сколько карточек видно над активной
-  // Позиционируем проектные карточки
+function positionStack(cards,activeIdx,PEEK,CARD_H,M){
   cards.forEach((card,i)=>{
     const depth=(i-activeIdx+M)%M;
     const isActive=depth===0;
-    const topPx=PEEK*(MAX_PEEK-Math.min(depth,MAX_PEEK));
-    const sc=isActive?1:Math.max(1-depth*0.04,0.88);
-    const op=isActive?1:Math.max(1-depth*0.08,0.75);
-    card.style.top=topPx+'px';
-    card.style.transform=`scale(${sc})`;
-    card.style.opacity=op;
-    card.style.zIndex=M-depth+1;
+    // Прячем все кроме активной — они будут заменены декоративными
+    card.style.top=isActive?(PEEK*2)+'px':'9999px';
+    card.style.transform='scale(1)';
+    card.style.opacity='1';
+    card.style.zIndex=isActive?'10':'0';
     card.style.boxShadow=isActive?'0 8px 32px rgba(0,0,0,.4)':'none';
     card.classList.toggle('stack-active',isActive);
   });
-  // Add-карточка ВСЕГДА сзади всех
-  if(addCard){
-    addCard.style.top='0px';
-    addCard.style.transform='scale(0.88)';
-    addCard.style.opacity='0.7';
-    addCard.style.zIndex='1';
-    addCard.style.boxShadow='none';
-    addCard.style.height=PEEK+'px';
-    addCard.style.overflow='hidden';
-  }
 }
-function stackGoTo(idx,all,PEEK,CARD_H,ADD_H,N){
+function stackGoTo(idx,cards,PEEK,CARD_H,M){
   _stackIdx=idx;
-  positionStack(all,idx,PEEK,CARD_H,ADD_H,N);
+  positionStack(cards,idx,PEEK,CARD_H,M);
   const obj=db.objects[idx];
   if(obj&&obj.id!==db.activeObjectId){
     db.activeObjectId=obj.id;
