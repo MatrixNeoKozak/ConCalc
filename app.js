@@ -1663,9 +1663,31 @@ function renderDashBottom(){
       </div>`;
     }).join('')}
     ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px;color:var(--text2)"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}
-    <button onclick="goJournal()" style="display:flex;align-items:center;justify-content:center;gap:7px;width:100%;background:none;border:none;color:var(--text3);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;padding:14px 0;margin-top:4px;transition:color .18s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text3)'">
-      <i class="ph ph-list" style="font-size:15px"></i> ${lang==='ru'?'Журнал объекта':lang==='az'?'Obyekt jurnalı':'Object journal'} <i class="ph ph-arrow-right" style="color:var(--gold);font-size:14px"></i>
-    </button>`;
+    ${(()=>{
+      const entries=(o.journal||[]).slice(0,3);
+      const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
+      const colorMap={note:'var(--gold)',payment:'var(--green)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
+      return`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-top:12px;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}</div>
+          <button onclick="goJournal()" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;gap:4px">${lang==='ru'?'Все':'All'} <i class="ph ph-arrow-right" style="font-size:12px"></i></button>
+        </div>
+        ${entries.length?entries.map(e=>{
+          const d=new Date(e.ts);
+          const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
+          const icon=iconMap[e.type]||'<i class="ph ph-info"></i>';
+          const color=colorMap[e.type]||'var(--text3)';
+          return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)" onclick="goJournal()">
+            <div style="font-size:14px;color:${color};margin-top:1px;flex-shrink:0">${icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.text}</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">${dateStr}</div>
+            </div>
+          </div>`;
+        }).join(''):`<div onclick="goJournal()" style="padding:16px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer">${lang==='ru'?'Нет записей — нажмите чтобы добавить':'No entries yet'}</div>`}
+        ${entries.length>0?`<button onclick="goJournal()" style="width:100%;background:none;border:none;padding:10px;color:var(--text3);font-size:12px;cursor:pointer;font-family:'Mulish',sans-serif">${lang==='ru'?'Открыть журнал →':'Open journal →'}</button>`:''}
+      </div>`;
+    })()}`;
 }
 // ── DETAIL (Stage → Positions) ──
 function renderDetail(){
