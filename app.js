@@ -956,14 +956,16 @@ function renderDash(){
             <div class="proj-carousel-sub">${oSt.length} ${lang==='ru'?'эт.':lang==='az'?'mərhələ':'stages'} · ${doneStages} ${lang==='ru'?'готово':lang==='az'?'hazır':'done'}</div>
             ${oOvd>0?`<div style="font-size:12px;color:var(--red);margin-top:5px;font-weight:600"><i class="ph ph-warning"></i> ${oOvd} ${lang==='ru'?'просрочено':lang==='az'?'gecikmiş':'overdue'}</div>`:''}
           </div>
-          <div style="flex-shrink:0">${ringHTML(oPct,ringCol,68)}</div>
         </div>
-        ${o.totalBudget>0?`
-        <div style="margin:12px 0 8px">
-          <div class="expense-bar-track">
-            <div class="expense-bar-fill" style="width:${Math.min(oFact/o.totalBudget*100,100)}%;background:${isOverBudget?'var(--red)':oOvd>0?'var(--red)':'var(--gold)'}"></div>
+        <div style="margin:14px 0 8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${lang==='ru'?'Выполнение':'Progress'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${ringCol}">${Math.round(oPct)}%</div>
           </div>
-        </div>`:'<div style="height:12px"></div>'}
+          <div class="expense-bar-track" style="height:8px;border-radius:4px">
+            <div class="expense-bar-fill" style="width:${Math.min(oPct,100)}%;background:${ringCol};border-radius:4px"></div>
+          </div>
+        </div>
         <div class="proj-carousel-stats">
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
