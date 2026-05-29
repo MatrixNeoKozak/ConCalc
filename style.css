@@ -207,8 +207,8 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* ── STACK (Apple Wallet) ── */
 .proj-stack{position:relative;margin-bottom:20px;min-height:240px}
 .proj-stack::before,.proj-stack::after{content:'';position:absolute;left:0;right:0;border-radius:20px;background:var(--bg2);border:1px solid var(--border);pointer-events:none}
-.proj-stack::before{top:0;height:100%;transform:scale(0.93);transform-origin:top center;z-index:2;opacity:.7}
-.proj-stack::after{top:7px;height:100%;transform:scale(0.96);transform-origin:top center;z-index:3;opacity:.85}
+.proj-stack::before{top:6px;height:100%;transform:scale(0.91);transform-origin:top center;z-index:2;opacity:.6}
+.proj-stack::after{top:12px;height:100%;transform:scale(0.96);transform-origin:top center;z-index:3;opacity:.8}
 .proj-stack-card{position:absolute;left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:20px;cursor:pointer;z-index:4;transition:top .42s cubic-bezier(.34,1.1,.64,1),transform .42s cubic-bezier(.34,1.1,.64,1),opacity .42s,box-shadow .42s}
 .proj-stack-card.stack-active{border-color:rgba(201,170,124,.4);background:var(--bg2);box-shadow:0 8px 32px rgba(0,0,0,.45);cursor:default}
 .proj-stack-card.stack-active::before{content:'';position:absolute;inset:0;border-radius:22px;background:linear-gradient(150deg,rgba(201,170,124,.06) 0%,transparent 50%);pointer-events:none}

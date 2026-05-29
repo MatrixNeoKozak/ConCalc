@@ -1010,10 +1010,6 @@ function renderDash(){
         </div>
       </div>`;
     }).join('')}
-    <div class="proj-stack-add" data-idx="${db.objects.length}" onclick="addObjectPrompt()">
-      <div style="font-size:28px;color:var(--gold);margin-right:10px"><i class="ph ph-plus-circle"></i></div>
-      <div style="font-size:13px;font-weight:700;color:var(--gold)">${lang==='ru'?'Новый проект':lang==='az'?'Yeni layihə':'New project'}</div>
-    </div>
     </div>
     <div class="proj-dots" id="projDots" style="display:none"></div>
     <div id="dashBottom"></div>`;
