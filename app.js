@@ -675,39 +675,51 @@ function showCalc(){
     {id:'plaster',icon:'🎨',ru:'Штукатурка',az:'Suvaq',en:'Plaster'},
     {id:'roof',icon:'🏠',ru:'Кровля',az:'Dam',en:'Roof'},
   ];
+  const inp=(id,lbl,ph='0',val='')=>`<div style="margin-bottom:12px">
+    <label style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;display:block;margin-bottom:6px">${lbl}</label>
+    <input type="number" id="${id}" placeholder="${ph}" ${val?`value="${val}"`:''}  oninput="calcUpdate()" style="-webkit-user-select:text;user-select:text"/>
+  </div>`;
   const renderCalcContent=()=>{
     const m=_calcMode;
-    if(m==='concrete')return`
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${lang==='ru'?'Объём бетона (Д × Ш × В)':'Concrete volume (L × W × H)'}</div>
-      ${['calcL:Длина (м)','calcW:Ширина (м)','calcH:Высота (м)'].map(s=>{const[id,lbl]=s.split(':');return`<div style="margin-bottom:10px"><label class="form-label">${lbl}</label><input type="number" id="${id}" placeholder="0" oninput="calcUpdate()" style="padding:10px 12px"/></div>`;}).join('')}
-      <div class="calc-result" id="calcResult"></div>`;
-    if(m==='brick')return`
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${lang==='ru'?'Количество кирпичей на стену':'Bricks for a wall'}</div>
-      ${['calcL:Длина стены (м)','calcH:Высота стены (м)','calcT:Толщина кладки (м)'].map(s=>{const[id,lbl]=s.split(':');return`<div style="margin-bottom:10px"><label class="form-label">${lbl}</label><input type="number" id="${id}" placeholder="0" oninput="calcUpdate()"/></div>`;}).join('')}
-      <div class="calc-result" id="calcResult"></div>`;
-    if(m==='area')return`
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${lang==='ru'?'Площадь поверхности':'Surface area'}</div>
-      ${['calcL:Длина (м)','calcW:Ширина (м)'].map(s=>{const[id,lbl]=s.split(':');return`<div style="margin-bottom:10px"><label class="form-label">${lbl}</label><input type="number" id="${id}" placeholder="0" oninput="calcUpdate()"/></div>`;}).join('')}
-      <div class="calc-result" id="calcResult"></div>`;
-    if(m==='plaster')return`
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${lang==='ru'?'Расход штукатурки (расход ≈ 10 кг/м²)':'Plaster consumption (≈10 kg/m²)'}</div>
-      ${['calcL:Длина (м)','calcH:Высота (м)'].map(s=>{const[id,lbl]=s.split(':');return`<div style="margin-bottom:10px"><label class="form-label">${lbl}</label><input type="number" id="${id}" placeholder="0" oninput="calcUpdate()"/></div>`;}).join('')}
-      <div style="margin-bottom:10px"><label class="form-label">${lang==='ru'?'Расход (кг/м²)':'Consumption (kg/m²)'}</label><input type="number" id="calcK" placeholder="10" value="10" oninput="calcUpdate()"/></div>
-      <div class="calc-result" id="calcResult"></div>`;
-    if(m==='roof')return`
-      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">${lang==='ru'?'Площадь кровли с уклоном':'Roof area with slope'}</div>
-      ${['calcL:Длина (м)','calcW:Ширина (м)'].map(s=>{const[id,lbl]=s.split(':');return`<div style="margin-bottom:10px"><label class="form-label">${lbl}</label><input type="number" id="${id}" placeholder="0" oninput="calcUpdate()"/></div>`;}).join('')}
-      <div style="margin-bottom:10px"><label class="form-label">${lang==='ru'?'Уклон (°)':'Slope (°)'}</label><input type="number" id="calcK" placeholder="30" value="30" oninput="calcUpdate()"/></div>
-      <div class="calc-result" id="calcResult"></div>`;
+    const hint=(t)=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);margin-bottom:16px;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:10px"><i class="ph ph-info"></i> ${t}</div>`;
+    if(m==='concrete')return hint(lang==='ru'?'Объём = Длина × Ширина × Высота':'Volume = Length × Width × Height')+
+      inp('calcL',lang==='ru'?'Длина (м)':'Length (m)')+
+      inp('calcW',lang==='ru'?'Ширина (м)':'Width (m)')+
+      inp('calcH',lang==='ru'?'Высота (м)':'Height (m)')+
+      `<div class="calc-result" id="calcResult"></div>`;
+    if(m==='brick')return hint(lang==='ru'?'Стандартный кирпич 250×120×65 мм, шов 10 мм':'Standard brick 250×120×65mm, joint 10mm')+
+      inp('calcL',lang==='ru'?'Длина стены (м)':'Wall length (m)')+
+      inp('calcH',lang==='ru'?'Высота стены (м)':'Wall height (m)')+
+      inp('calcT',lang==='ru'?'Толщина кладки (м)':'Wall thickness (m)','0.25')+
+      `<div class="calc-result" id="calcResult"></div>`;
+    if(m==='area')return hint(lang==='ru'?'Площадь прямоугольника':'Rectangle area')+
+      inp('calcL',lang==='ru'?'Длина (м)':'Length (m)')+
+      inp('calcW',lang==='ru'?'Ширина (м)':'Width (m)')+
+      `<div class="calc-result" id="calcResult"></div>`;
+    if(m==='plaster')return hint(lang==='ru'?'Расход штукатурки на площадь':'Plaster consumption')+
+      inp('calcL',lang==='ru'?'Длина стены (м)':'Wall length (m)')+
+      inp('calcH',lang==='ru'?'Высота стены (м)':'Wall height (m)')+
+      inp('calcK',lang==='ru'?'Расход (кг/м²)':'kg per m²','10','10')+
+      `<div class="calc-result" id="calcResult"></div>`;
+    if(m==='roof')return hint(lang==='ru'?'Площадь кровли увеличивается с уклоном':'Roof area increases with slope angle')+
+      inp('calcL',lang==='ru'?'Длина (м)':'Length (m)')+
+      inp('calcW',lang==='ru'?'Ширина (м)':'Width (m)')+
+      inp('calcK',lang==='ru'?'Уклон (°)':'Slope (°)','30','30')+
+      `<div class="calc-result" id="calcResult"></div>`;
     return '';
   };
-  const tabs=modes.map(md=>`<button onclick="_calcMode='${md.id}';document.getElementById('calcBody').innerHTML=renderCalcContent();calcUpdate()" style="padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif;border:1px solid ${_calcMode===md.id?'var(--gold)':'var(--border)'};background:${_calcMode===md.id?'rgba(201,170,124,.12)':'none'};color:${_calcMode===md.id?'var(--gold)':'var(--text2)'}">${md.icon} ${md[lang]||md.ru}</button>`).join('');
+  const tabs=modes.map(md=>`<button onclick="_calcMode='${md.id}';document.getElementById('calcBody').innerHTML=renderCalcContent();calcUpdate()" style="display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Mulish',sans-serif;border:1px solid ${_calcMode===md.id?'var(--gold)':'var(--border)'};background:${_calcMode===md.id?'rgba(201,170,124,.12)':'var(--bg2)'};color:${_calcMode===md.id?'var(--gold)':'var(--text3)'};transition:all .18s">${md.icon} ${md[lang]||md.ru}</button>`).join('');
   showModal(`<div class="modal-handle"></div>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-      <i class="ph ph-calculator" style="font-size:20px;color:var(--gold)"></i>
-      <div class="modal-title" style="margin-bottom:0">${lang==='ru'?'Калькулятор':'Calculator'}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+      <div style="width:40px;height:40px;border-radius:12px;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center">
+        <i class="ph ph-calculator" style="font-size:20px;color:var(--gold)"></i>
+      </div>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700">${lang==='ru'?'Калькулятор':'Calculator'}</div>
+        <div style="font-size:11px;color:var(--text3)">${lang==='ru'?'Стройматериалы':'Construction materials'}</div>
+      </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">${tabs}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)">${tabs}</div>
     <div id="calcBody">${renderCalcContent()}</div>`);
   window.renderCalcContent=renderCalcContent;
   setTimeout(calcUpdate,50);
