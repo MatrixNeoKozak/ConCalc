@@ -243,3 +243,4 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 .expense-amount{font-family:'DM Mono',monospace;font-size:18px;font-weight:700;margin-bottom:10px}
 .expense-bar-track{height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-top:2px}
 .expense-bar-fill{height:100%;border-radius:3px;transition:width .7s ease}
+.calc-result{min-height:10px}
