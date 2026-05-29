@@ -519,13 +519,23 @@ function updateTabLabels(){
   const labels={
     home:{ru:'Главная',az:'Əsas',en:'Home'},
     masters:{ru:'Мастера',az:'Ustalar',en:'Masters'},
-    projects:{ru:'Проекты',az:'Layihələr',en:'Projects'},
+    projects:{ru:'Аналитика',az:'Analitika',en:'Analytics'},
     more:{ru:'Ещё',az:'Daha',en:'More'}
   };
   Object.keys(labels).forEach(function(t){
     const el=document.getElementById('tabLabel'+t.charAt(0).toUpperCase()+t.slice(1));
     if(el)el.textContent=labels[t][lang]||labels[t].ru;
   });
+  // Бейдж на Мастера если есть должники
+  const mastersTab=document.getElementById('tab-masters');
+  if(mastersTab){
+    const hasDebt=loadContractors().some(c=>getContractorStats(c.name).debt>0);
+    let badge=mastersTab.querySelector('.tab-badge');
+    if(hasDebt&&!badge){
+      badge=document.createElement('div');badge.className='tab-badge';
+      mastersTab.appendChild(badge);
+    }else if(!hasDebt&&badge){badge.remove();}
+  }
 }
 
 function setupFormScroll(){
@@ -904,6 +914,17 @@ function initStack(){
     const PEEK=18;
     stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
+    // Лонг-тап на активной карточке → редактировать проект
+    let _lpT=null;
+    stack.addEventListener('touchstart',e=>{
+      _lpT=setTimeout(()=>{
+        _lpT=null;
+        const obj=db.objects[_stackIdx];
+        if(obj)editObjectPrompt(obj.id);
+      },600);
+    },{passive:true});
+    stack.addEventListener('touchend',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
+    stack.addEventListener('touchmove',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false,_swipeDir=0;
     stack.addEventListener('touchstart',e=>{
@@ -1847,6 +1868,9 @@ function addSwipeBack(pageEl, onSwipeBack) {
 }
 addSwipeBack(document.getElementById('pageDetail'), goBack);
 addSwipeBack(document.getElementById('pagePos'), goBack);
+addSwipeBack(document.getElementById('pageProjects'), ()=>switchTab('home'));
+addSwipeBack(document.getElementById('pageMasters'), ()=>switchTab('home'));
+addSwipeBack(document.getElementById('pageMore'), ()=>switchTab('home'));
 
 // ── INIT ──
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
