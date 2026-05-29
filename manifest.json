@@ -1,6 +1,6 @@
 {
-  "name": "Tikinti",
-  "short_name": "Tikinti",
+  "name": "Construct",
+  "short_name": "Construct",
   "description": "Учёт бюджета строительства",
   "start_url": "./",
   "display": "standalone",
