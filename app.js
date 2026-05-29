@@ -314,33 +314,61 @@ function switchTab(tab){
   else if(tab==='projects'){renderProjects();}
   else if(tab==='more'){renderMore();}
 }
+let _mastersSearch='';
 function renderMasters(){
   syncContractorsFromData();
-  const list=loadContractors().sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0));
+  const allList=loadContractors().sort((a,b)=>{
+    const da=getContractorStats(a.name).debt>0?1:0;
+    const db2=getContractorStats(b.name).debt>0?1:0;
+    return db2-da||(b.lastUsed||0)-(a.lastUsed||0);
+  });
+  const list=_mastersSearch
+    ?allList.filter(c=>c.name.toLowerCase().includes(_mastersSearch.toLowerCase()))
+    :allList;
   const title=lang==='ru'?'Мастера':lang==='az'?'Ustalar':'Masters';
-  const addLabel=lang==='ru'?'Добавить':lang==='az'?'Əlavə et':'Add';
   const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
+  // Итоги
+  const totalDebt=allList.reduce((a,c)=>a+getContractorStats(c.name).debt,0);
+  const totalPaid=allList.reduce((a,c)=>a+getContractorStats(c.name).paid,0);
   document.getElementById('mastersContent').innerHTML=`
-    <div style="padding:16px 16px 4px">
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
       <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${title}</div>
+      <button onclick="addContractorManual()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ ${lang==='ru'?'Добавить':'Add'}</button>
     </div>
-    <div class="tab-page-title">${title}</div>
+    ${totalDebt>0||totalPaid>0?`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;margin-bottom:12px">
+      <div style="background:rgba(204,123,123,.08);border:1px solid rgba(204,123,123,.2);border-radius:12px;padding:10px 12px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">${lang==='ru'?'Общий долг':'Total debt'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div>
+      </div>
+      <div style="background:rgba(128,200,154,.08);border:1px solid rgba(128,200,154,.2);border-radius:12px;padding:10px 12px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px">${lang==='ru'?'Выплачено':'Paid'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--green)">${fmtShort(totalPaid)}</div>
+      </div>
+    </div>`:''}
+    <div style="padding:0 16px;margin-bottom:10px;position:relative">
+      <i class="ph ph-magnifying-glass" style="position:absolute;left:28px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px"></i>
+      <input type="text" placeholder="${lang==='ru'?'Поиск мастера...':'Search...'}" value="${_mastersSearch}"
+        oninput="_mastersSearch=this.value;renderMasters()"
+        style="width:100%;padding:9px 12px 9px 36px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Mulish',sans-serif;font-size:13px;outline:none"/>
+    </div>
     <div style="padding:0 16px">
-      <button onclick="addContractorManual()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
       ${list.length?list.map(c=>{
         const stats=getContractorStats(c.name);
-        return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
-          <div style="width:44px;height:44px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--gold);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+        const hasDebt=stats.debt>0;
+        return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.25)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.4)'};border-radius:14px;margin-bottom:8px;cursor:pointer" onclick="showContractorDetail(${c.id})">
+          <div style="width:44px;height:44px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.12)':'rgba(201,170,124,.12)'};border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'rgba(201,170,124,.2)'};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
           <div style="flex:1;min-width:0">
             <div style="font-size:14px;font-weight:600;margin-bottom:2px">${c.name}</div>
-            <div style="font-size:11px;color:var(--text3)">${c.phone?'<i class="ph ph-phone"></i> '+c.phone+' · ':''}${stats.works.length} ${lang==='ru'?'работ':'works'}</div>
+            <div style="font-size:11px;color:var(--text3)">${c.specialization?`<span style="color:var(--text2)">${c.specialization}</span> · `:''}${c.phone?`<i class="ph ph-phone"></i> ${c.phone} · `:''}${stats.works.length} ${lang==='ru'?'работ':'works'}</div>
           </div>
-          <div style="text-align:right;flex-shrink:0">
-            ${stats.debt>0?`<div style="font-size:11px;color:var(--red);font-weight:700"><i class="ph ph-warning"></i> ${fmtShort(stats.debt)}</div>`:''}
-            <div style="font-size:11px;color:var(--green)"><i class="ph ph-check"></i> ${fmtShort(stats.paid)}</div>
+          <div style="text-align:right;flex-shrink:0;min-width:80px">
+            ${hasDebt?`<div style="font-size:11px;color:var(--red);font-weight:700;margin-bottom:2px">${lang==='ru'?'Долг':'Debt'}: ${fmtShort(stats.debt)}</div>`:''}
+            <div style="font-size:11px;color:var(--green)">${lang==='ru'?'Выпл.':'Paid'}: ${fmtShort(stats.paid)}</div>
           </div>
         </div>`;
-      }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${noLabel}</div>`}
+      }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`}
     </div>`;
 }
 function showProjectsSheet(){
