@@ -874,31 +874,50 @@ function initStack(){
     stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
-    let tx0=0,ty0=0,swiping=false,hSwipe=false;
+    let tx0=0,ty0=0,swiping=false,hSwipe=false,_swipeDir=0;
     stack.addEventListener('touchstart',e=>{
       tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;
-      swiping=true;hSwipe=false;
+      swiping=true;hSwipe=false;_swipeDir=0;
       const ac=cards[_stackIdx];if(ac)ac.style.transition='none';
     },{passive:true});
     stack.addEventListener('touchmove',e=>{
       if(!swiping)return;
       const dx=e.touches[0].clientX-tx0,dy=e.touches[0].clientY-ty0;
-      if(!hSwipe){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;hSwipe=Math.abs(dx)>Math.abs(dy);if(!hSwipe){swiping=false;return;}}
+      if(!hSwipe){
+        if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+        hSwipe=Math.abs(dx)>Math.abs(dy);
+        if(!hSwipe){swiping=false;return;}
+      }
       const ac=cards[_stackIdx];if(!ac)return;
-      const pct=Math.min(Math.abs(dx)/200,1);
-      // Активная следует за пальцем без поворота
-      ac.style.transform=`translateX(${dx}px)`;
-      // Следующая плавно подрастает под пальцем
       const dir=dx<0?1:-1;
+      // При первом определении направления — ставим нужную карточку за активной
+      if(_swipeDir!==dir){
+        _swipeDir=dir;
+        const oldNi=(_stackIdx-dir+M)%M; // скрываем старую "заднюю"
+        if(oldNi!==_stackIdx){
+          const oc=cards[oldNi];
+          oc.style.transition='none';oc.style.top='-9999px';oc.style.opacity='0';
+        }
+        const ni=(_stackIdx+dir+M)%M;
+        if(ni!==_stackIdx){
+          const nc=cards[ni];
+          nc.style.transition='none';
+          nc.style.transformOrigin='top center';
+          nc.style.top='0px';
+          nc.style.transform='scale(0.86)';
+          nc.style.opacity='0.85';
+          nc.style.zIndex='5';
+        }
+      }
+      const pct=Math.min(Math.abs(dx)/200,1);
+      ac.style.transform=`translateX(${dx}px)`;
       const ni=(_stackIdx+dir+M)%M;
       if(ni!==_stackIdx){
         const nc=cards[ni];
         nc.style.transition='none';
-        nc.style.transformOrigin='top center';
         nc.style.top=`${PEEK*pct}px`;
         nc.style.transform=`scale(${0.86+0.14*pct})`;
         nc.style.opacity=String(0.85+0.15*pct);
-        nc.style.zIndex='5';
       }
     },{passive:true});
     stack.addEventListener('touchend',e=>{
