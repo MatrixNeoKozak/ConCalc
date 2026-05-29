@@ -340,6 +340,47 @@ function switchTab(tab){
   else if(tab==='more'){renderMore();}
 }
 let _mastersSearch='';
+function renderMastersList(){
+  const allList=loadContractors().sort((a,b)=>{
+    const da=getContractorStats(a.name).debt>0?1:0;
+    const db2=getContractorStats(b.name).debt>0?1:0;
+    return db2-da||(b.lastUsed||0)-(a.lastUsed||0);
+  });
+  const list=_mastersSearch
+    ?allList.filter(c=>c.name.toLowerCase().includes(_mastersSearch.toLowerCase()))
+    :allList;
+  const noLabel=lang==='ru'?'Нет подрядчиков':'No contractors';
+  const el=document.getElementById('mastersListContainer');
+  if(!el)return;
+  el.innerHTML=list.length?list.map(c=>{
+    const stats=getContractorStats(c.name);
+    const hasDebt=stats.debt>0;
+    const currentWork=stats.works.find(w=>!w.done)||stats.works[stats.works.length-1];
+    return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
+        <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;margin-bottom:2px">${c.name}</div>
+          <div style="font-size:12px;color:var(--text2)">${c.specialization||'—'}</div>
+          ${currentWork?`<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          ${hasDebt?`<div style="background:rgba(204,123,123,.12);border:1px solid rgba(204,123,123,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">${fmtShort(stats.debt)}</div>`:''}
+          <div style="font-size:11px;color:var(--green)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(stats.paid)}</div>
+        </div>
+      </div>
+      ${c.phone?`<div style="display:flex;border-top:1px solid var(--border);gap:0">
+        <a href="tel:${c.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
+          <i class="ph ph-phone" style="font-size:16px"></i>${lang==='ru'?'Позвонить':'Call'}
+        </a>
+        <div style="width:1px;background:var(--border)"></div>
+        <a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:#25D366;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
+          <i class="ph ph-chat-circle" style="font-size:16px"></i>WhatsApp
+        </a>
+      </div>`:''}
+    </div>`;
+  }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`;
+}
 function renderMasters(){
   syncContractorsFromData();
   const allList=loadContractors().sort((a,b)=>{
@@ -375,39 +416,11 @@ function renderMasters(){
     <div style="padding:0 16px;margin-bottom:10px;position:relative">
       <i class="ph ph-magnifying-glass" style="position:absolute;left:28px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px"></i>
       <input type="text" placeholder="${lang==='ru'?'Поиск мастера...':'Search...'}" value="${_mastersSearch}"
-        oninput="_mastersSearch=this.value;renderMasters()"
+        id="mastersSearchInput" oninput="_mastersSearch=this.value;renderMastersList()"
         style="width:100%;padding:9px 12px 9px 36px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Mulish',sans-serif;font-size:13px;outline:none"/>
     </div>
-    <div style="padding:0 16px">
-      ${list.length?list.map(c=>{
-        const stats=getContractorStats(c.name);
-        const hasDebt=stats.debt>0;
-        const currentWork=stats.works.find(w=>!w.done)||stats.works[stats.works.length-1];
-        return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden">
-          <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
-            <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
-            <div style="flex:1;min-width:0">
-              <div style="font-size:15px;font-weight:700;margin-bottom:2px">${c.name}</div>
-              <div style="font-size:12px;color:var(--text2)">${c.specialization||'—'}</div>
-              ${currentWork?`<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
-            </div>
-            <div style="text-align:right;flex-shrink:0">
-              ${hasDebt?`<div style="background:rgba(204,123,123,.12);border:1px solid rgba(204,123,123,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">${fmtShort(stats.debt)}</div>`:''}
-              <div style="font-size:11px;color:var(--green)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(stats.paid)}</div>
-            </div>
-          </div>
-          ${c.phone?`<div style="display:flex;border-top:1px solid var(--border);gap:0">
-            <a href="tel:${c.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none;cursor:pointer">
-              <i class="ph ph-phone" style="font-size:16px"></i>${lang==='ru'?'Позвонить':'Call'}
-            </a>
-            <div style="width:1px;background:var(--border)"></div>
-            <a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:#25D366;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
-              <i class="ph ph-chat-circle" style="font-size:16px"></i>WhatsApp
-            </a>
-          </div>`:''}
-        </div>`;
-      }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`}
-    </div>`;
+    <div style="padding:0 16px" id="mastersListContainer"></div>`;
+  renderMastersList();
 }
 function showProjectsSheet(){
   const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
