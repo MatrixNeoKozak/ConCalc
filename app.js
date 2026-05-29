@@ -108,6 +108,78 @@ function updateStorageBadge(){
 }
 function saveDB(){idbSave(db);updateTabLabels();}
 
+// ── ЖУРНАЛ ──
+function addJournalEntry(objId,type,text,meta){
+  const o=db.objects.find(x=>x.id==objId);
+  if(!o)return;
+  if(!o.journal)o.journal=[];
+  o.journal.unshift({id:newId(),ts:Date.now(),type,text,meta:meta||{}});
+  if(o.journal.length>200)o.journal=o.journal.slice(0,200);
+}
+const JOURNAL_ICONS={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>',work_added:'<i class="ph ph-hard-hat"></i>',mat_added:'<i class="ph ph-package"></i>'};
+const JOURNAL_COLORS={note:'var(--gold)',payment:'var(--green)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)',work_added:'var(--blue)',mat_added:'var(--gold)'};
+function goJournal(){
+  document.getElementById('pageDash').classList.add('page-hidden-left');
+  document.getElementById('pageJournal').classList.remove('page-hidden-right');
+  renderJournal();
+}
+function renderJournal(){
+  const o=curObj();if(!o)return;
+  const entries=o.journal||[];
+  const el=document.getElementById('journalContent');if(!el)return;
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px;position:sticky;top:0;background:var(--bg);z-index:5">
+      <button class="back-btn" onclick="goBackJournal()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700">${lang==='ru'?'Журнал':'Journal'} · ${tName(o)||o.name}</div>
+    </div>
+    <div style="padding:0 16px">
+      <!-- Форма добавления -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:20px">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px"><i class="ph ph-note-pencil"></i> ${lang==='ru'?'Новая запись':'New entry'}</div>
+        <textarea id="journalNoteInput" placeholder="${lang==='ru'?'Что произошло сегодня? Привезли материалы, приехал мастер...':'What happened today?'}" style="width:100%;min-height:72px;resize:none;background:transparent;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:14px;outline:none;line-height:1.5;-webkit-user-select:text;user-select:text"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button onclick="addJournalNote()" class="btn btn-sm" style="background:rgba(201,170,124,.15);color:var(--gold);border:1px solid rgba(201,170,124,.3);padding:7px 16px">${lang==='ru'?'Записать':'Save'}</button>
+        </div>
+      </div>
+      <!-- Лента событий -->
+      ${entries.length?entries.map(e=>{
+        const d=new Date(e.ts);
+        const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+        const icon=JOURNAL_ICONS[e.type]||'<i class="ph ph-info"></i>';
+        const color=JOURNAL_COLORS[e.type]||'var(--text3)';
+        return`<div style="display:flex;gap:12px;margin-bottom:16px;animation:fadeUp .3s ease both">
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;color:${color};flex-shrink:0;margin-top:2px">${icon}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;line-height:1.5;margin-bottom:3px">${e.text}</div>
+            <div style="font-size:11px;color:var(--text3)">${dateStr}</div>
+          </div>
+          ${e.type==='note'?`<button onclick="deleteJournalEntry(${e.id})" style="background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px;align-self:flex-start"><i class="ph ph-x"></i></button>`:''}
+        </div>`;
+      }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)"><i class="ph ph-list" style="font-size:36px;display:block;margin-bottom:12px"></i>${lang==='ru'?'Журнал пока пуст':'Journal is empty'}</div>`}
+    </div>`;
+}
+function goBackJournal(){
+  document.getElementById('pageJournal').classList.add('page-hidden-right');
+  document.getElementById('pageDash').classList.remove('page-hidden-left');
+  renderDash();setTimeout(initCarouselDots,150);
+}
+function addJournalNote(){
+  const inp=document.getElementById('journalNoteInput');
+  const text=inp?.value.trim();
+  if(!text)return;
+  const o=curObj();if(!o)return;
+  addJournalEntry(o.id,'note',text);
+  saveDB();
+  inp.value='';
+  renderJournal();
+  showToast(lang==='ru'?'Записано':'Saved');
+}
+function deleteJournalEntry(entryId){
+  const o=curObj();if(!o)return;
+  o.journal=(o.journal||[]).filter(e=>e.id!==entryId);
+  saveDB();renderJournal();
+}
+
 // ── АВТОДОПОЛНЕНИЕ ПОДРЯДЧИКОВ ──
 function showContractorSuggest(input, nameId, phoneId){
   const query=input.value.trim();
@@ -1590,7 +1662,10 @@ function renderDashBottom(){
         <div class="proj-card-ring">${ringHTML(sPct,s.color,52)}</div>
       </div>`;
     }).join('')}
-    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px;color:var(--text2)"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}`;
+    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px;color:var(--text2)"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}
+    <button onclick="goJournal()" style="display:flex;align-items:center;justify-content:center;gap:7px;width:100%;background:none;border:none;color:var(--text3);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;padding:14px 0;margin-top:4px;transition:color .18s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text3)'">
+      <i class="ph ph-list" style="font-size:15px"></i> ${lang==='ru'?'Журнал объекта':lang==='az'?'Obyekt jurnalı':'Object journal'} <i class="ph ph-arrow-right" style="color:var(--gold);font-size:14px"></i>
+    </button>`;
 }
 // ── DETAIL (Stage → Positions) ──
 function renderDetail(){
@@ -1802,7 +1877,7 @@ function saveStage(editId){
   const name=document.getElementById('sName')?.value.trim(),icon=window._sfd?.icon||'🏠',color=window._sfd?.color||'#7BB8CC';window._sfd.endDate=document.getElementById('stageEndDate')?.value||'';window._sfd.note=document.getElementById('stageNote')?.value||'';
   if(!name){showToast(t('enterName'),'err');return;}
   if(editId){updateStages(ss=>ss.map(s=>s.id==editId?{...s,name,icon,color,endDate:window._sfd.endDate||s.endDate||'',note:window._sfd.note||s.note||''}:s));showToast(t('stageUpdated'));}
-  else{updateStages(ss=>[...ss,{id:newId(),name,icon,color,status:'idle',positions:[],endDate:window._sfd.endDate||'',note:window._sfd.note||''}]);showToast(t('stageAdded'));}
+  else{updateStages(ss=>[...ss,{id:newId(),name,icon,color,status:'idle',positions:[],endDate:window._sfd.endDate||'',note:window._sfd.note||''}]);addJournalEntry(db.activeObjectId,'stage_created',(lang==='ru'?'Создан этап: ':'Stage created: ')+name);showToast(t('stageAdded'));}
   if(!editId){
     document.getElementById('pageDetail').classList.add('page-hidden-right');
     document.getElementById('pagePos').classList.add('page-hidden-right');
@@ -1974,6 +2049,7 @@ function addWork(stageId,posId){
   if(!ca){showToast(t('enterBudget'),'err');return;}
   updatePos(stageId,posId,p=>({...p,works:[...(p.works||[]),{id:newId(),name,contractAmount:ca,paid:pd,contractor:ctr,phone:phn,startDate:sd,endDate:ed,note,done:false}]}));
   if(ctr)upsertContractor(ctr,phn);
+  if(pd>0)addJournalEntry(db.activeObjectId,'payment',(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(pd)+(ctr?' → '+ctr:''),{amount:pd,contractor:ctr});
   ['newWorkName','newWorkContract','newWorkPaid','newWorkContractor','newWorkPhone','newWorkNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.innerHTML='<i class="ph ph-calendar"></i> '+t('startDate');sd2.classList.remove('has-value');}
   const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.innerHTML='<i class="ph ph-flag"></i> '+t('endDate');ed2.classList.remove('has-value');}
@@ -1997,12 +2073,18 @@ function addMat(stageId,posId){
   renderPos();renderDetail();renderDash();showToast(t('posAdded'));
 }
 function autoStageStatus(stageId){
+  const prevStatus=(stages().find(s=>s.id===stageId)||{}).status;
   updateStages(ss=>ss.map(s=>{
     if(s.id!==stageId)return s;
     const pos=s.positions||[];if(!pos.length)return s;
     const allDone=pos.every(p=>p.status==='done');
     const anyActive=pos.some(p=>p.status!=='idle');
-    return{...s,status:allDone?'done':anyActive?'active':'idle'};
+    const newStatus=allDone?'done':anyActive?'active':'idle';
+    if(newStatus!==prevStatus){
+      if(newStatus==='done')addJournalEntry(db.activeObjectId,'stage_done',(lang==='ru'?'Этап завершён: ':'Stage done: ')+(tName(s)||s.name));
+      else if(newStatus==='active'&&prevStatus==='idle')addJournalEntry(db.activeObjectId,'stage_active',(lang==='ru'?'Этап начат: ':'Stage started: ')+(tName(s)||s.name));
+    }
+    return{...s,status:newStatus};
   }));
 }
 function toggleWork(stageId,posId,workId){
@@ -2321,6 +2403,7 @@ addSwipeBack(document.getElementById('pageProjects'), ()=>{switchTab('home');});
 addSwipeBack(document.getElementById('pageMasters'), ()=>{switchTab('home');});
 addSwipeBack(document.getElementById('pageMore'), ()=>{switchTab('home');});
 addSwipeBack(document.getElementById('pageAnalytics'), ()=>{switchTab('home');});
+addSwipeBack(document.getElementById('pageJournal'), goBackJournal);
 
 // ── INIT ──
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

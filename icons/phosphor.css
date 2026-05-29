@@ -53,6 +53,7 @@
 .ph.ph-chat-circle:before   { content: "\e168"; }
 .ph.ph-star:before          { content: "\e46a"; }
 .ph.ph-calculator:before    { content: "\e538"; }
+.ph.ph-note-pencil:before   { content: "\e34c"; }
 .ph.ph-x:before             { content: "\e4f6"; }
 .ph.ph-flag:before          { content: "\e244"; }
 .ph.ph-device-mobile:before { content: "\e1e0"; }
