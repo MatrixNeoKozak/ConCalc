@@ -870,7 +870,7 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=22;
+    const PEEK=14;
     stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
