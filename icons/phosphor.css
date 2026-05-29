@@ -51,6 +51,7 @@
 .ph.ph-arrow-left:before    { content: "\e058"; }
 .ph.ph-arrow-right:before   { content: "\e06c"; }
 .ph.ph-chat-circle:before   { content: "\e168"; }
+.ph.ph-star:before          { content: "\e46a"; }
 .ph.ph-x:before             { content: "\e4f6"; }
 .ph.ph-flag:before          { content: "\e244"; }
 .ph.ph-device-mobile:before { content: "\e1e0"; }

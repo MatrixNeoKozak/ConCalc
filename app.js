@@ -211,31 +211,33 @@ function showContractorDetail(id){
     '</div>';
   }).join('');
 
+  const cSpecs=c.specs||(c.specialization?[c.specialization]:[]);
+  const statusCol=c.status==='working'?'var(--gold)':'var(--green)';
+  const statusLabel=c.status==='working'?(lang==='ru'?'Работает':'Working'):(lang==='ru'?'Свободен':'Free');
+  const stars=[1,2,3,4,5].map(n=>`<i class="ph ph-star" style="color:${(c.rating||0)>=n?'var(--gold)':'var(--text3)'}"></i>`).join('');
+  // История выплат из работ
+  const payHistory=stats.works.filter(w=>w.paid>0).map(w=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${w.workName}</div><div style="font-size:11px;color:var(--text3)">${w.stageName}</div></div><div style="font-size:13px;font-weight:700;color:var(--green)">+ ${fmtShort(w.paid)}</div></div>`).join('');
   const html='<div class="modal-handle"></div>'+
-    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">'+
-      '<div style="width:50px;height:50px;border-radius:50%;background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--gold)">'+c.name[0].toUpperCase()+'</div>'+
-      '<div style="flex:1"><div style="font-size:16px;font-weight:700;margin-bottom:2px">'+c.name+'</div>'+
-      (c.phone?'<div><a href="tel:'+c.phone+'" style="color:var(--blue);font-size:12px;text-decoration:none"><i class="ph ph-phone"></i> '+c.phone+'</a></div>':'')+
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">'+
+      '<div style="width:52px;height:52px;border-radius:50%;background:rgba(201,170,124,.15);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--gold)">'+c.name[0].toUpperCase()+'</div>'+
+      '<div style="flex:1">'+
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">'+
+          '<div style="font-size:16px;font-weight:700">'+c.name+'</div>'+
+          '<span style="font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid '+statusCol+';color:'+statusCol+';background:'+statusCol.replace(')',',0.1)').replace('var(','rgba(')+'">'+'● '+statusLabel+'</span>'+
+        '</div>'+
+        (c.phone?'<div style="margin-bottom:2px"><a href="tel:'+c.phone+'" style="color:var(--blue);font-size:12px;text-decoration:none"><i class="ph ph-phone"></i> '+c.phone+'</a></div>':'')+
+        (cSpecs.length?'<div style="font-size:11px;color:var(--text2)">'+cSpecs.join(' · ')+'</div>':'')+
       '</div>'+
     '</div>'+
-    '<div class="form-group"><label class="form-label">'+(lang==='ru'?'Специализация':lang==='az'?'İxtisas':'Specialization')+'</label>'+
-      '<div style="display:flex;flex-wrap:wrap;gap:6px">'+specHTML+'</div>'+
-    '</div>'+
+    (c.rating?'<div style="display:flex;gap:2px;margin-bottom:10px">'+stars+'</div>':'')+
+    (c.note?'<div style="background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text2);margin-bottom:12px;font-style:italic">"'+c.note+'"</div>':'')+
     '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">'+
-      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
-        '<div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Договор':'Contract')+'</div>'+
-        '<div style="font-size:13px;font-weight:700">'+fmtShort(stats.total)+'</div>'+
-      '</div>'+
-      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
-        '<div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Выплачено':'Paid')+'</div>'+
-        '<div style="font-size:13px;font-weight:700;color:var(--green)">'+fmtShort(stats.paid)+'</div>'+
-      '</div>'+
-      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">'+
-        '<div style="font-size:9px;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+';text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Долг':'Debt')+'</div>'+
-        '<div style="font-size:13px;font-weight:700;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+'">'+( stats.debt>0?fmtShort(stats.debt):'—')+'</div>'+
-      '</div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Договор':'Contract')+'</div><div style="font-size:13px;font-weight:700">'+fmtShort(stats.total)+'</div></div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Выплачено':'Paid')+'</div><div style="font-size:13px;font-weight:700;color:var(--green)">'+fmtShort(stats.paid)+'</div></div>'+
+      '<div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center"><div style="font-size:9px;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+';text-transform:uppercase;margin-bottom:4px">'+(lang==='ru'?'Долг':'Debt')+'</div><div style="font-size:13px;font-weight:700;color:'+(stats.debt>0?'var(--red)':'var(--text3)')+'">'+( stats.debt>0?fmtShort(stats.debt):'—')+'</div></div>'+
     '</div>'+
-    (stats.works.length?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'История работ':'Work history')+'</div>'+worksHTML:'')+
+    (payHistory?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'История выплат':'Payment history')+'</div>'+payHistory+'<div style="margin-bottom:12px"></div>':'')+
+    (stats.works.length&&!payHistory?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'Работы':'Works')+'</div>'+worksHTML:'') +
     '<div style="margin-top:12px;display:flex;gap:8px">'+
       '<button onclick="closeModal()" class="btn btn-secondary">'+(lang==='ru'?'Закрыть':'Close')+'</button>'+
       '<button onclick="editContractorPrompt('+id+')" class="btn btn-secondary" style="flex:1"><i class="ph ph-pencil"></i> '+(lang==='ru'?'Изменить':'Edit')+'</button>'+
@@ -261,25 +263,72 @@ function setContractorSpec(id,spec){
   setTimeout(function(){showContractorDetail(id);},50);
 }
 
+const ALL_SPECS_RU=['Каменщик','Плотник','Кровельщик','Печник','Сантехник','Электрик','Штукатур','Маляр','Сварщик','Разнорабочий'];
 function editContractorPrompt(id){
   const c=loadContractors().find(x=>x.id==id);
   if(!c)return;
+  const cSpecs=c.specs||(c.specialization?[c.specialization]:[]);
+  window._editCSpecs=[...cSpecs];
+  window._editCRating=c.rating||0;
+  window._editCStatus=c.status||'free';
+  const specsHTML=ALL_SPECS_RU.map(s=>{
+    const active=cSpecs.includes(s);
+    return`<div data-s="${s}" onclick="toggleSpecChip(this,'${s}')" style="padding:5px 10px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid ${active?'var(--gold)':'var(--border)'};background:${active?'rgba(201,170,124,.12)':'none'};color:${active?'var(--gold)':'var(--text2)'}">${s}</div>`;
+  }).join('');
+  const stars=[1,2,3,4,5].map(n=>`<i class="ph ph-star" data-star="${n}" onclick="setEditStar(${n})" style="font-size:26px;cursor:pointer;color:${(c.rating||0)>=n?'var(--gold)':'var(--text3)'}"></i>`).join('');
   showModal(`<div class="modal-handle"></div>
-    <div class="modal-title">${lang==='ru'?'Редактировать':'Edit'}</div>
+    <div class="modal-title" style="margin-bottom:14px">${lang==='ru'?'Редактировать':'Edit'}</div>
     <div class="form-group"><label class="form-label">${lang==='ru'?'Имя':'Name'}</label>
       <input type="text" id="editCName" value="${c.name.replace(/"/g,'&quot;')}"/></div>
     <div class="form-group"><label class="form-label">${lang==='ru'?'Телефон':'Phone'}</label>
       <input type="text" id="editCPhone" value="${(c.phone||'').replace(/"/g,'&quot;')}" placeholder="+994 50 000 00 00"/></div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Специализации':'Skills'}</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${specsHTML}</div></div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Статус':'Status'}</label>
+      <div style="display:flex;gap:8px">
+        <button id="statusFree" onclick="setEditStatus('free')" style="flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif;border:1px solid ${window._editCStatus==='free'?'var(--green)':'var(--border)'};background:${window._editCStatus==='free'?'rgba(128,200,154,.1)':'none'};color:${window._editCStatus==='free'?'var(--green)':'var(--text3)'}">● ${lang==='ru'?'Свободен':'Free'}</button>
+        <button id="statusWorking" onclick="setEditStatus('working')" style="flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif;border:1px solid ${window._editCStatus==='working'?'var(--gold)':'var(--border)'};background:${window._editCStatus==='working'?'rgba(201,170,124,.1)':'none'};color:${window._editCStatus==='working'?'var(--gold)':'var(--text3)'}">● ${lang==='ru'?'Работает':'Working'}</button>
+      </div></div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Оценка':'Rating'}</label>
+      <div id="starsRow" style="display:flex;gap:4px">${stars}</div></div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Заметка':'Note'}</label>
+      <textarea id="editCNote" placeholder="${lang==='ru'?'Надёжный, опаздывает, рекомендую...':'Notes...'}" style="height:60px">${(c.note||'')}</textarea></div>
     <div style="display:flex;gap:8px;margin-top:4px">
       <button class="btn btn-secondary" onclick="closeModal();showContractorDetail(${id})">${t('cancel')}</button>
       <button class="btn btn-primary" style="flex:1" onclick="saveContractorEdit(${id})">${t('save')}</button>
     </div>`);
 }
+function toggleSpecChip(el,spec){
+  const idx=window._editCSpecs.indexOf(spec);
+  if(idx>=0)window._editCSpecs.splice(idx,1);
+  else window._editCSpecs.push(spec);
+  const active=window._editCSpecs.includes(spec);
+  el.style.borderColor=active?'var(--gold)':'var(--border)';
+  el.style.background=active?'rgba(201,170,124,.12)':'none';
+  el.style.color=active?'var(--gold)':'var(--text2)';
+}
+function setEditStar(n){
+  window._editCRating=n;
+  document.querySelectorAll('[data-star]').forEach(el=>{el.style.color=+el.dataset.star<=n?'var(--gold)':'var(--text3)';});
+}
+function setEditStatus(s){
+  window._editCStatus=s;
+  const cfg={free:{col:'var(--green)',bg:'rgba(128,200,154,.1)'},working:{col:'var(--gold)',bg:'rgba(201,170,124,.1)'}};
+  ['free','working'].forEach(st=>{
+    const btn=document.getElementById('status'+st.charAt(0).toUpperCase()+st.slice(1));
+    if(!btn)return;
+    const on=st===s;
+    btn.style.borderColor=on?cfg[st].col:'var(--border)';
+    btn.style.background=on?cfg[st].bg:'none';
+    btn.style.color=on?cfg[st].col:'var(--text3)';
+  });
+}
 function saveContractorEdit(id){
   const name=document.getElementById('editCName')?.value.trim();
   const phone=document.getElementById('editCPhone')?.value.trim();
+  const note=document.getElementById('editCNote')?.value.trim();
   if(!name){showToast(t('enterName'),'err');return;}
-  const list=loadContractors().map(c=>c.id==id?{...c,name,phone:phone||c.phone}:c);
+  const list=loadContractors().map(c=>c.id==id?{...c,name,phone:phone||c.phone||'',specs:window._editCSpecs||[],specialization:(window._editCSpecs||[])[0]||c.specialization||'',rating:window._editCRating||0,status:window._editCStatus||'free',note:note||''}:c);
   saveContractors(list);
   closeModal();
   renderMasters();
@@ -360,9 +409,13 @@ function renderMastersList(){
       <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
         <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
         <div style="flex:1;min-width:0">
-          <div style="font-size:15px;font-weight:700;margin-bottom:2px">${c.name}</div>
-          <div style="font-size:12px;color:var(--text2)">${c.specialization||'—'}</div>
-          ${currentWork?`<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+            <span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:${c.status==='working'?'var(--gold)':'var(--green)'}"></span>
+            <div style="font-size:15px;font-weight:700">${c.name}</div>
+          </div>
+          <div style="font-size:11px;color:var(--text2);margin-bottom:2px">${(c.specs&&c.specs.length?c.specs.join(' · '):(c.specialization||'—'))}</div>
+          ${c.rating?`<div style="display:flex;gap:1px;margin-bottom:2px">${[1,2,3,4,5].map(n=>`<i class="ph ph-star" style="font-size:10px;color:${c.rating>=n?'var(--gold)':'var(--text3)'}"></i>`).join('')}</div>`:''}
+          ${currentWork?`<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
         </div>
         <div style="text-align:right;flex-shrink:0">
           ${hasDebt?`<div style="background:rgba(204,123,123,.12);border:1px solid rgba(204,123,123,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">${fmtShort(stats.debt)}</div>`:''}
