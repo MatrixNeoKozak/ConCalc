@@ -6,7 +6,6 @@ en:{appName:'Construct',myObjects:'My projects',objects:'MY PROJECTS',newObject:
 };
 let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
-function setLang(l){lang=l;localStorage.setItem('isapp_lang',l);setupFormScroll();updateTabLabels();renderDash();if(!document.getElementById('pageDetail').classList.contains('page-hidden-right'))renderDetail();if(!document.getElementById('pagePos').classList.contains('page-hidden-right'))renderPos();}
 // ── FORMAT ──
 const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
 const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(abs/1e6).toFixed(1).replace('.0','')+' млн ₼';return fmt(n);};
@@ -782,10 +781,16 @@ function showMorePage(){
 
 function setLang(l){
   lang=l;
-  localStorage.setItem('tikinti_lang',l);
+  localStorage.setItem('isapp_lang',l);
   closeModal();
   updateTabLabels();
-  renderDash();
+  // Перерисовать текущую активную вкладку
+  if(_activeTab==='home'){renderDash();setTimeout(initCarouselDots,150);}
+  else if(_activeTab==='masters'){renderMasters();}
+  else if(_activeTab==='projects'){renderProjects();}
+  else if(_activeTab==='analytics'){renderAnalytics();}
+  else if(_activeTab==='more'){renderMore();}
+  else{renderDash();setTimeout(initCarouselDots,150);}
 }
 
 function updateTabLabels(){
