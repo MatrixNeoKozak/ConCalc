@@ -107,7 +107,7 @@ function updateStorageBadge(){
   const el=document.getElementById('storageBadge');
   if(el)el.textContent='💾 '+_storageSource;
 }
-function saveDB(){idbSave(db);}
+function saveDB(){idbSave(db);updateTabLabels();}
 
 // ── АВТОДОПОЛНЕНИЕ ПОДРЯДЧИКОВ ──
 function showContractorSuggest(input, nameId, phoneId){
@@ -428,12 +428,16 @@ function renderMore(){
 }
 
 function onTabAdd(){
-  // Если на странице этапа — добавить позицию, иначе добавить этап
+  const onPos=!document.getElementById('pagePos').classList.contains('page-hidden-right');
   const onDetail=!document.getElementById('pageDetail').classList.contains('page-hidden-right');
-  if(onDetail){
-    // Прокрутить к форме добавления
+  if(onPos){
+    // На странице позиции — добавить работу
     toggleWorkForm();
     document.getElementById('workFormOuter')?.scrollIntoView({behavior:'smooth',block:'center'});
+  } else if(onDetail){
+    // На странице этапа — добавить позицию
+    document.getElementById('newPosName')?.focus();
+    document.getElementById('addPosForm')?.scrollIntoView({behavior:'smooth',block:'center'});
   } else {
     showStageModal(null);
   }
@@ -899,7 +903,7 @@ function saveAsTemplate(){
 function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-pct/100);return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;flex-shrink:0"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="4"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})" style="transition:stroke-dashoffset .5s"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="${color}" font-family="'DM Mono',monospace" font-size="${size>50?11:9}" font-weight="700">${Math.round(pct)}%</text></svg>`;}
 // ── TOAST ──
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
-function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
+function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();switchTab('home');showToast(tName(curObj()));}
 function scrollCarouselTo(i){const c=document.getElementById('projCarousel');if(!c)return;const cards=c.querySelectorAll('.proj-carousel-card');if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
 let _stackIdx=0;
 function initStack(){
@@ -1072,7 +1076,7 @@ function scrollCarouselTo(){}
 function addObjectPrompt(){window._objfd={icon:'🏠'};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('newObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" placeholder="${t('objNamePh')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" placeholder="200000"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic==='🏠'?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="createObject()">${t('create')}</button></div>`);}
 function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return;window._objfd={id,icon:o.icon};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" value="${tName(o).replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" value="${o.totalBudget||''}"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic===o.icon?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="deleteObjectConfirm(${id})">${t('delete')}</button><button class="btn btn-primary" style="flex:1" onclick="saveObject()">${t('save')}</button></div>`);}
 function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
-function createObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=newId();db.objects.push({id,name,icon:window._objfd.icon||'🏠',totalBudget:budget,stages:[]});db.activeObjectId=id;saveDB();closeModal();renderDash();showToast(t('objCreated'));}
+function createObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=newId();db.objects.push({id,name,icon:window._objfd.icon||'🏠',totalBudget:budget,stages:[]});db.activeObjectId=id;saveDB();closeModal();switchTab('home');setTimeout(initCarouselDots,150);showToast(t('objCreated'));}
 function saveObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=window._objfd.id;db.objects=db.objects.map(o=>o.id===id?{...o,name,icon:window._objfd.icon||o.icon,totalBudget:budget}:o);saveDB();closeModal();renderDash();showToast(t('objUpdated'));}
 function deleteObjectConfirm(id){showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteObj')}?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteObjConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteObject(${id})">${t('delete')}</button></div>`);}
 function deleteObject(id){if(db.objects.length<=1){showToast(t('cantDeleteLast'),'err');closeModal();return;}db.objects=db.objects.filter(o=>o.id!==id);db.activeObjectId=db.objects[0].id;saveDB();closeModal();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));renderDash();showToast(t('objDeleted'));}
@@ -1688,7 +1692,16 @@ function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===st
 function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
 // ── MODAL ──
 function showModal(html){closeModal();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeModal();});document.body.appendChild(bd);}
-function closeModal(){document.getElementById('modalBackdrop')?.remove();}
+function closeModal(){
+  document.getElementById('modalBackdrop')?.remove();
+  // Возвращаем активный таб на home если были на модальном табе
+  if(_activeTab==='masters'||_activeTab==='more'){
+    ['home','masters','projects','more'].forEach(t=>{
+      document.getElementById('tab-'+t)?.classList.toggle('active',t==='home');
+    });
+    _activeTab='home';
+  }
+}
 function showDrumOverlay(html){closeDrumOverlay();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='drumOverlay';bd.style.zIndex='250';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeDrumOverlay();});document.body.appendChild(bd);}
 function closeDrumOverlay(){document.getElementById('drumOverlay')?.remove();}
 // ── DRUM DATE PICKER ──
@@ -1886,9 +1899,9 @@ function addSwipeBack(pageEl, onSwipeBack) {
 }
 addSwipeBack(document.getElementById('pageDetail'), goBack);
 addSwipeBack(document.getElementById('pagePos'), goBack);
-addSwipeBack(document.getElementById('pageProjects'), ()=>switchTab('home'));
-addSwipeBack(document.getElementById('pageMasters'), ()=>switchTab('home'));
-addSwipeBack(document.getElementById('pageMore'), ()=>switchTab('home'));
+addSwipeBack(document.getElementById('pageProjects'), ()=>{switchTab('home');});
+addSwipeBack(document.getElementById('pageMasters'), ()=>{switchTab('home');});
+addSwipeBack(document.getElementById('pageMore'), ()=>{switchTab('home');});
 
 // ── INIT ──
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
