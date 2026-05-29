@@ -92,14 +92,14 @@ function initDB(){
       idbSave(fallback);
     }
     renderDash();
-    setTimeout(initCarouselDots,50);
+    setTimeout(initCarouselDots,150);
     updateStorageBadge();
   }).catch(e=>{
     console.warn('IDB load failed, using localStorage:',e);
     db=loadDBFallback();
     _storageSource='localStorage (IDB error)';
     renderDash();
-    setTimeout(initCarouselDots,50);
+    setTimeout(initCarouselDots,150);
     updateStorageBadge();
   });
 }
@@ -309,7 +309,7 @@ function switchTab(tab){
     if(t===tab){el.classList.remove('page-hidden-right','page-hidden-left');}
     else{el.classList.add('page-hidden-right');}
   });
-  if(tab==='home'){renderDash();setTimeout(initCarouselDots,50);}
+  if(tab==='home'){renderDash();setTimeout(initCarouselDots,150);}
   else if(tab==='masters'){renderMasters();}
   else if(tab==='projects'){renderProjects();}
   else if(tab==='more'){renderMore();}
@@ -1750,7 +1750,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
 // Инициализация: сначала показываем из localStorage, потом обновляем из IDB
 db=loadDB();
 renderDash();
-setTimeout(initCarouselDots,50);
+setTimeout(initCarouselDots,150);
 checkPin();
 // Асинхронно подгружаем из IndexedDB
 initDB();
