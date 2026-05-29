@@ -870,8 +870,8 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=16;
-    stack.style.height=(CARD_H+PEEK)+'px';
+    const PEEK=20;
+    stack.style.height=(CARD_H+PEEK+8)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false;
@@ -894,9 +894,10 @@ function initStack(){
       if(ni!==_stackIdx){
         const nc=cards[ni];
         nc.style.transition='none';
-        nc.style.top=`${PEEK*(1-pct)}px`;
-        nc.style.transform=`scale(${0.92+0.08*pct})`;
-        nc.style.opacity=String(0.8+0.2*pct);
+        nc.style.transformOrigin='top center';
+        nc.style.top=`${(PEEK+8)*pct}px`;
+        nc.style.transform=`scale(${0.86+0.14*pct})`;
+        nc.style.opacity=String(0.85+0.15*pct);
         nc.style.zIndex='5';
       }
     },{passive:true});
@@ -915,7 +916,8 @@ function initStack(){
           ac.style.opacity='0';
           // Следующая плавно занимает место
           nc.style.transition='transform .4s cubic-bezier(.34,1.2,.64,1),top .4s cubic-bezier(.34,1.2,.64,1),opacity .3s';
-          nc.style.top=PEEK+'px';
+          nc.style.transformOrigin='top center';
+          nc.style.top=(PEEK+8)+'px';
           nc.style.transform='scale(1)';
           nc.style.opacity='1';
           nc.style.zIndex='10';
@@ -942,17 +944,19 @@ function positionStack(cards,activeIdx,PEEK,CARD_H,M){
     card.style.transition='none';
     if(depth===0){
       // Активная — спереди, полный размер
-      card.style.top=PEEK+'px';
+      card.style.top=(PEEK+8)+'px';
+      card.style.transformOrigin='top center';
       card.style.transform='scale(1)';
       card.style.opacity='1';
       card.style.zIndex='10';
       card.style.boxShadow='0 8px 32px rgba(0,0,0,.4)';
       card.classList.add('stack-active');
     } else if(depth===1){
-      // Следующая — чуть меньше, торчит сверху
+      // Следующая — меньше с подобранными краями, торчит выше
       card.style.top='0px';
-      card.style.transform='scale(0.92)';
-      card.style.opacity='0.8';
+      card.style.transform='scale(0.86)';
+      card.style.transformOrigin='top center';
+      card.style.opacity='0.85';
       card.style.zIndex='5';
       card.style.boxShadow='none';
       card.classList.remove('stack-active');
