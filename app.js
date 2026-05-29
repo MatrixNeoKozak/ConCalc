@@ -386,7 +386,7 @@ function saveNewContractor(){
 // ── TAB BAR ──
 let _activeTab='home';
 
-const TAB_PAGES={home:'pageDash',masters:'pageMasters',projects:'pageProjects',more:'pageMore'};
+const TAB_PAGES={home:'pageDash',masters:'pageMasters',projects:'pageProjects',more:'pageMore',analytics:'pageAnalytics'};
 function switchTab(tab){
   _activeTab=tab;
   ['home','masters','projects','more'].forEach(t=>{
@@ -406,6 +406,7 @@ function switchTab(tab){
   else if(tab==='masters'){renderMasters();}
   else if(tab==='projects'){renderProjects();}
   else if(tab==='more'){renderMore();}
+  else if(tab==='analytics'){renderAnalytics();}
 }
 let _mastersSearch='';
 function renderMastersList(){
@@ -565,6 +566,105 @@ function renderProjects(){
           </div>
         </div>`;
       }).join('')}
+    </div>`;
+}
+function renderAnalytics(){
+  const el=document.getElementById('analyticsContent');
+  if(!el)return;
+  const allStages=db.objects.flatMap(o=>o.stages||[]);
+  const allPos=allStages.flatMap(s=>s.positions||[]);
+  const totalBudget=db.objects.reduce((a,o)=>a+(o.totalBudget||0),0);
+  // Работы vs Материалы
+  let workTotal=0,matTotal=0;
+  allPos.forEach(p=>{
+    workTotal+=(p.works||[]).reduce((a,w)=>a+(w.paid||0),0);
+    matTotal+=(p.mats||[]).reduce((a,m)=>a+(m.qty||1)*(m.price||0),0);
+  });
+  const grandTotal=workTotal+matTotal||1;
+  const workPct=Math.round(workTotal/grandTotal*100);
+  const matPct=100-workPct;
+  // По проектам — бар
+  const projBars=db.objects.map(o=>{
+    const oFact=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posFact(p),0);
+    const pct=o.totalBudget>0?Math.min(oFact/o.totalBudget*100,100):0;
+    const over=o.totalBudget>0&&oFact>o.totalBudget;
+    return`<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+        <div style="font-size:13px;font-weight:600">${o.icon} ${o.name}</div>
+        <div style="font-size:11px;color:${over?'var(--red)':'var(--text3)'}">${fmtShort(oFact)} ${o.totalBudget>0?'/ '+fmtShort(o.totalBudget):''}</div>
+      </div>
+      <div style="height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${pct>=80?'var(--green)':over?'var(--red)':'var(--gold)'};border-radius:4px;transition:width .6s"></div>
+      </div>
+    </div>`;
+  }).join('');
+  // Топ мастеров по выплатам
+  const ctrs=loadContractors().map(c=>{const s=getContractorStats(c.name);return{...c,...s};}).filter(c=>c.total>0).sort((a,b)=>b.total-a.total).slice(0,5);
+  const ctrsHTML=ctrs.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+    <div style="width:32px;height:32px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold);flex-shrink:0">${c.name[0]}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;font-weight:600">${c.name}</div>
+      <div style="font-size:11px;color:var(--text3)">${c.specialization||'—'}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;font-weight:700;color:var(--green)">${fmtShort(c.paid)}</div>
+      ${c.debt>0?`<div style="font-size:10px;color:var(--red)">долг ${fmtShort(c.debt)}</div>`:''}
+    </div>
+  </div>`).join('');
+  // SVG пончик работы/материалы
+  const r=42,circ=2*Math.PI*r;
+  const wOff=circ*(1-workPct/100);
+  const donut=`<svg width="100" height="100" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--blue)" stroke-width="12" stroke-dasharray="${circ}" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+    <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--gold)" stroke-width="12" stroke-dasharray="${circ}" stroke-dashoffset="${wOff}" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+    <text x="50" y="47" text-anchor="middle" fill="var(--text)" font-family="DM Mono,monospace" font-size="11" font-weight="700">${workPct}%</text>
+    <text x="50" y="60" text-anchor="middle" fill="var(--text3)" font-size="9">работы</text>
+  </svg>`;
+  el.innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
+      <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${lang==='ru'?'Аналитика':'Analytics'}</div>
+    </div>
+    <div style="padding:0 16px">
+      <!-- Сводка -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Проектов':'Projects'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--gold)">${db.objects.length}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Потрачено':'Spent'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--green)">${fmtShort(workTotal+matTotal)}</div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
+          <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Бюджет':'Budget'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
+        </div>
+      </div>
+      <!-- Работы vs Материалы -->
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">${lang==='ru'?'СТРУКТУРА РАСХОДОВ':'EXPENSE STRUCTURE'}</div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:20px;display:flex;align-items:center;gap:16px">
+        ${donut}
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <div style="width:10px;height:10px;border-radius:2px;background:var(--gold);flex-shrink:0"></div>
+            <div style="flex:1;font-size:12px">${lang==='ru'?'Работы':'Labour'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtShort(workTotal)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:10px;height:10px;border-radius:2px;background:var(--blue);flex-shrink:0"></div>
+            <div style="flex:1;font-size:12px">${lang==='ru'?'Материалы':'Materials'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtShort(matTotal)}</div>
+          </div>
+        </div>
+      </div>
+      <!-- По проектам -->
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">${lang==='ru'?'ПО ПРОЕКТАМ':'BY PROJECT'}</div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:20px">${projBars||`<div style="color:var(--text3);font-size:13px">${lang==='ru'?'Нет данных':'No data'}</div>`}</div>
+      <!-- Топ мастеров -->
+      ${ctrs.length?`<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">${lang==='ru'?'ТОП МАСТЕРОВ':'TOP WORKERS'}</div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:20px">${ctrsHTML}</div>`:''}
     </div>`;
 }
 function renderMore(){
@@ -2112,6 +2212,7 @@ addSwipeBack(document.getElementById('pagePos'), goBack);
 addSwipeBack(document.getElementById('pageProjects'), ()=>{switchTab('home');});
 addSwipeBack(document.getElementById('pageMasters'), ()=>{switchTab('home');});
 addSwipeBack(document.getElementById('pageMore'), ()=>{switchTab('home');});
+addSwipeBack(document.getElementById('pageAnalytics'), ()=>{switchTab('home');});
 
 // ── INIT ──
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
