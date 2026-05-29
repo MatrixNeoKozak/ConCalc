@@ -870,8 +870,8 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=20;
-    stack.style.height=(CARD_H+PEEK+8)+'px';
+    const PEEK=10;
+    stack.style.height=(CARD_H+PEEK)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false;
@@ -895,7 +895,7 @@ function initStack(){
         const nc=cards[ni];
         nc.style.transition='none';
         nc.style.transformOrigin='top center';
-        nc.style.top=`${(PEEK+8)*pct}px`;
+        nc.style.top=`${PEEK*pct}px`;
         nc.style.transform=`scale(${0.86+0.14*pct})`;
         nc.style.opacity=String(0.85+0.15*pct);
         nc.style.zIndex='5';
@@ -917,7 +917,7 @@ function initStack(){
           // Следующая плавно занимает место
           nc.style.transition='transform .4s cubic-bezier(.34,1.2,.64,1),top .4s cubic-bezier(.34,1.2,.64,1),opacity .3s';
           nc.style.transformOrigin='top center';
-          nc.style.top=(PEEK+8)+'px';
+          nc.style.top=PEEK+'px';
           nc.style.transform='scale(1)';
           nc.style.opacity='1';
           nc.style.zIndex='10';
@@ -944,7 +944,7 @@ function positionStack(cards,activeIdx,PEEK,CARD_H,M){
     card.style.transition='none';
     if(depth===0){
       // Активная — спереди, полный размер
-      card.style.top=(PEEK+8)+'px';
+      card.style.top=PEEK+'px';
       card.style.transformOrigin='top center';
       card.style.transform='scale(1)';
       card.style.opacity='1';
