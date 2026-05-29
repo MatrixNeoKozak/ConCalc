@@ -860,35 +860,74 @@ function ringHTML(pct,color,size){const r=size/2-5,circ=2*Math.PI*r,off=circ*(1-
 function showToast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=(type==='ok'?'✓ ':type==='err'?'✕ ':'')+msg;el.className='toast show';clearTimeout(el._to);el._to=setTimeout(()=>{el.className='toast';},2400);}
 function switchObject(id){db.activeObjectId=id;activeStageId=null;activePosId=null;saveDB();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();showToast(tName(curObj()));}
 function scrollCarouselTo(i){const c=document.getElementById('projCarousel');if(!c)return;const cards=c.querySelectorAll('.proj-carousel-card');if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});}
-function initCarouselDots(){
-  const c=document.getElementById('projStack');
-  if(!c)return;
-  // Пометить активную карточку
-  const activeIdx=db.objects.findIndex(o=>o.id===db.activeObjectId);
-  document.querySelectorAll('.proj-stack-card').forEach((card,j)=>card.classList.toggle('stack-active',j===activeIdx));
-  let _lastIdx=activeIdx;
-  c.addEventListener('scroll',()=>{
-    const card=c.querySelector('.proj-stack-card');
-    if(!card)return;
-    const cardW=card.offsetWidth+12;
-    const i=Math.round(c.scrollLeft/cardW);
-    if(i===_lastIdx)return;
-    _lastIdx=i;
-    document.querySelectorAll('.proj-stack-card').forEach((card,j)=>card.classList.toggle('stack-active',j===i));
-    const obj=db.objects[i];
-    if(obj&&obj.id!==db.activeObjectId){
-      db.activeObjectId=obj.id;
-      saveDB();
-      renderDashBottom();
-    }
-  },{passive:true});
+let _stackIdx=0;
+function initStack(){
+  const stack=document.getElementById('projStack');
+  if(!stack)return;
+  const cards=[...stack.querySelectorAll('.proj-stack-card')];
+  const addCard=stack.querySelector('.proj-stack-add');
+  const all=[...cards,(addCard||null)].filter(Boolean);
+  const N=all.length;
+  if(!N)return;
+  // Найти активный индекс
+  _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
+  requestAnimationFrame(()=>{
+    const CARD_H=cards[0]?.offsetHeight||200;
+    const ADD_H=addCard?.offsetHeight||60;
+    const PEEK=52;
+    const MAX_PEEK=Math.min(N-1,3);
+    stack.style.height=(CARD_H+PEEK*MAX_PEEK)+'px';
+    positionStack(all,_stackIdx,PEEK,CARD_H,ADD_H,N);
+    // Touch-свайп
+    let ty0=0,tx0=0;
+    stack.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;tx0=e.touches[0].clientX;},{passive:true});
+    stack.addEventListener('touchend',e=>{
+      const dy=e.changedTouches[0].clientY-ty0;
+      const dx=Math.abs(e.changedTouches[0].clientX-tx0);
+      if(Math.abs(dy)>40&&dx<60){
+        if(dy<0)stackGoTo(Math.min(_stackIdx+1,N-1),all,PEEK,CARD_H,ADD_H,N);
+        else stackGoTo(Math.max(_stackIdx-1,0),all,PEEK,CARD_H,ADD_H,N);
+      }
+    },{passive:true});
+    // Клик по не-активным карточкам
+    all.forEach((card,i)=>{
+      if(!card.classList.contains('proj-stack-add')){
+        card.addEventListener('click',()=>{
+          if(i!==_stackIdx)stackGoTo(i,all,PEEK,CARD_H,ADD_H,N);
+        });
+      }
+    });
+  });
 }
-function scrollCarouselTo(i){
-  const c=document.getElementById('projStack');
-  if(!c)return;
-  const cards=c.querySelectorAll('.proj-stack-card');
-  if(cards[i])cards[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+function positionStack(all,activeIdx,PEEK,CARD_H,ADD_H,N){
+  const MAX_PEEK=Math.min(N-1,3);
+  all.forEach((card,i)=>{
+    const isAdd=card.classList.contains('proj-stack-add');
+    const depth=(i-activeIdx+N)%N;
+    const isActive=depth===0;
+    const topPx=PEEK*(MAX_PEEK-Math.min(depth,MAX_PEEK));
+    const sc=isActive?1:Math.max(1-depth*0.035,0.88);
+    const op=isActive?1:Math.max(1-depth*0.18,0.45);
+    card.style.top=topPx+'px';
+    card.style.transform=`scale(${sc})`;
+    card.style.opacity=op;
+    card.style.zIndex=N-depth;
+    card.style.boxShadow=isActive?'0 8px 32px rgba(0,0,0,.4)':'none';
+    card.classList.toggle('stack-active',isActive&&!isAdd);
+  });
 }
+function stackGoTo(idx,all,PEEK,CARD_H,ADD_H,N){
+  _stackIdx=idx;
+  positionStack(all,idx,PEEK,CARD_H,ADD_H,N);
+  const obj=db.objects[idx];
+  if(obj&&obj.id!==db.activeObjectId){
+    db.activeObjectId=obj.id;
+    saveDB();
+    renderDashBottom();
+  }
+}
+function initCarouselDots(){initStack();}
+function scrollCarouselTo(){}
 function addObjectPrompt(){window._objfd={icon:'🏠'};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('newObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" placeholder="${t('objNamePh')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" placeholder="200000"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic==='🏠'?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="createObject()">${t('create')}</button></div>`);}
 function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return;window._objfd={id,icon:o.icon};showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editObj')}</div><div class="form-group"><label class="form-label">${t('objName')}</label><input type="text" id="oName" value="${tName(o).replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('objBudget')}</label><input type="number" id="oBudget" value="${o.totalBudget||''}"/></div><div class="form-group"><label class="form-label">${t('objIcon')}</label><div class="icon-grid">${OBJ_ICONS.map(ic=>`<div class="icon-opt ${ic===o.icon?'sel':''}" onclick="selObjIcon('${ic}')">${ic}</div>`).join('')}</div></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="deleteObjectConfirm(${id})">${t('delete')}</button><button class="btn btn-primary" style="flex:1" onclick="saveObject()">${t('save')}</button></div>`);}
 function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
