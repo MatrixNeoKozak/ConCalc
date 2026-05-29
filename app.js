@@ -890,7 +890,7 @@ function initStack(){
       ac.style.transform=`translateX(${dx}px)`;
       // Следующая плавно подрастает под пальцем
       const dir=dx<0?1:-1;
-      const ni=Math.max(0,Math.min(_stackIdx+dir,M-1));
+      const ni=(_stackIdx+dir+M)%M;
       if(ni!==_stackIdx){
         const nc=cards[ni];
         nc.style.transition='none';
@@ -907,7 +907,7 @@ function initStack(){
       const ac=cards[_stackIdx];if(!ac)return;
       if(hSwipe&&Math.abs(dx)>70){
         const dir=dx<0?1:-1;
-        const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
+        const newIdx=(_stackIdx+dir+M)%M;
         if(newIdx!==_stackIdx){
           const nc=cards[newIdx];
           // Активная уезжает влево/вправо
@@ -929,7 +929,7 @@ function initStack(){
       ac.style.transition='transform .35s cubic-bezier(.34,1.2,.64,1)';
       ac.style.transform='scale(1)';
       const dir2=dx<0?1:-1;
-      const ni=Math.max(0,Math.min(_stackIdx+dir2,M-1));
+      const ni=(_stackIdx+dir2+M)%M;
       if(ni!==_stackIdx){
         const nc=cards[ni];
         nc.style.transition='transform .35s cubic-bezier(.34,1.2,.64,1),top .35s,opacity .3s';
