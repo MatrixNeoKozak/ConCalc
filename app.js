@@ -263,6 +263,26 @@ function setContractorSpec(id,spec){
   setTimeout(function(){showContractorDetail(id);},50);
 }
 
+function showMasterMenu(e,id){
+  const c=loadContractors().find(x=>x.id==id);if(!c)return;
+  const x=Math.min((e.clientX||150),window.innerWidth-220);
+  const y=Math.min((e.clientY||150),window.innerHeight-220);
+  document.getElementById('ctxMenu')?.remove();
+  const menu=document.createElement('div');menu.className='ctx-menu';menu.id='ctxMenu';
+  menu.style.left=x+'px';menu.style.top=y+'px';
+  menu.innerHTML=
+    `<div style="padding:10px 14px 6px;font-size:13px;font-weight:700;color:var(--text2)">${c.name}</div>`+
+    `<div style="height:1px;background:var(--border);margin:0 0 4px"></div>`+
+    (c.phone?
+      `<div class="ctx-item" onclick="closeCtxMenu();location.href='tel:${c.phone}'"><i class="ph ph-phone"></i> ${lang==='ru'?'Позвонить':'Call'}</div>`+
+      `<div class="ctx-item" style="color:#25D366" onclick="closeCtxMenu();window.open('https://wa.me/${c.phone.replace(/\D/g,'')}')"><i class="ph ph-chat-circle"></i> WhatsApp</div>`+
+      `<div style="height:1px;background:var(--border);margin:4px 0"></div>`
+    :'')+
+    `<div class="ctx-item" onclick="closeCtxMenu();editContractorPrompt(${id})"><i class="ph ph-pencil"></i> ${lang==='ru'?'Редактировать':'Edit'}</div>`+
+    `<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deleteContractor(${id})"><i class="ph ph-trash"></i> ${lang==='ru'?'Удалить':'Delete'}</div>`;
+  document.body.appendChild(menu);
+  setTimeout(()=>document.addEventListener('click',closeCtxMenuOnOut,true),0);
+}
 const ALL_SPECS_RU=['Каменщик','Плотник','Кровельщик','Печник','Сантехник','Электрик','Штукатур','Маляр','Сварщик','Разнорабочий'];
 function editContractorPrompt(id){
   const c=loadContractors().find(x=>x.id==id);
@@ -401,11 +421,26 @@ function renderMastersList(){
   const noLabel=lang==='ru'?'Нет подрядчиков':'No contractors';
   const el=document.getElementById('mastersListContainer');
   if(!el)return;
+  // Лонг-тап через делегирование
+  let _mlpT=null,_mlpId=null;
+  setTimeout(()=>{
+    if(!el)return;
+    el.addEventListener('pointerdown',e=>{
+      const card=e.target.closest('[data-cid]');
+      if(!card)return;
+      _mlpId=+card.dataset.cid;
+      _mlpT=setTimeout(()=>{_mlpT=null;if(navigator.vibrate)navigator.vibrate(40);showMasterMenu(e,_mlpId);},600);
+    },{passive:true});
+    el.addEventListener('pointerup',()=>{clearTimeout(_mlpT);_mlpT=null;},{passive:true});
+    el.addEventListener('pointermove',()=>{clearTimeout(_mlpT);_mlpT=null;},{passive:true});
+    el.addEventListener('pointercancel',()=>{clearTimeout(_mlpT);_mlpT=null;},{passive:true});
+    el.addEventListener('contextmenu',e=>{e.preventDefault();const card=e.target.closest('[data-cid]');if(card)showMasterMenu(e,+card.dataset.cid);});
+  },0);
   el.innerHTML=list.length?list.map(c=>{
     const stats=getContractorStats(c.name);
     const hasDebt=stats.debt>0;
     const currentWork=stats.works.find(w=>!w.done)||stats.works[stats.works.length-1];
-    return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden">
+    return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden" data-cid="${c.id}">
       <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
         <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
         <div style="flex:1;min-width:0">
@@ -2055,3 +2090,4 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
