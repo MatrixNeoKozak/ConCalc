@@ -916,15 +916,25 @@ function initStack(){
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
     // Лонг-тап на активной карточке → редактировать проект
     let _lpT=null;
+    const _acCard=()=>cards[_stackIdx];
     stack.addEventListener('touchstart',e=>{
+      const ac=_acCard();if(!ac)return;
+      ac.classList.add('long-pressing');
       _lpT=setTimeout(()=>{
         _lpT=null;
+        ac.classList.remove('long-pressing');
+        if(navigator.vibrate)navigator.vibrate(40);
         const obj=db.objects[_stackIdx];
         if(obj)editObjectPrompt(obj.id);
       },600);
     },{passive:true});
-    stack.addEventListener('touchend',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
-    stack.addEventListener('touchmove',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
+    const _cancelLp=()=>{
+      clearTimeout(_lpT);_lpT=null;
+      const ac=_acCard();
+      if(ac){ac.classList.remove('long-pressing');}
+    };
+    stack.addEventListener('touchend',_cancelLp,{passive:true});
+    stack.addEventListener('touchmove',_cancelLp,{passive:true});
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false,_swipeDir=0;
     stack.addEventListener('touchstart',e=>{
