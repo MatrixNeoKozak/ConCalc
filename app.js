@@ -357,16 +357,29 @@ function renderMasters(){
       ${list.length?list.map(c=>{
         const stats=getContractorStats(c.name);
         const hasDebt=stats.debt>0;
-        return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.25)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.4)'};border-radius:14px;margin-bottom:8px;cursor:pointer" onclick="showContractorDetail(${c.id})">
-          <div style="width:44px;height:44px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.12)':'rgba(201,170,124,.12)'};border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'rgba(201,170,124,.2)'};display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
-          <div style="flex:1;min-width:0">
-            <div style="font-size:14px;font-weight:600;margin-bottom:2px">${c.name}</div>
-            <div style="font-size:11px;color:var(--text3)">${c.specialization?`<span style="color:var(--text2)">${c.specialization}</span> · `:''}${c.phone?`<i class="ph ph-phone"></i> ${c.phone} · `:''}${stats.works.length} ${lang==='ru'?'работ':'works'}</div>
+        const currentWork=stats.works.find(w=>!w.done)||stats.works[stats.works.length-1];
+        return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
+            <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:15px;font-weight:700;margin-bottom:2px">${c.name}</div>
+              <div style="font-size:12px;color:var(--text2)">${c.specialization||'—'}</div>
+              ${currentWork?`<div style="font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              ${hasDebt?`<div style="background:rgba(204,123,123,.12);border:1px solid rgba(204,123,123,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">${fmtShort(stats.debt)}</div>`:''}
+              <div style="font-size:11px;color:var(--green)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(stats.paid)}</div>
+            </div>
           </div>
-          <div style="text-align:right;flex-shrink:0;min-width:80px">
-            ${hasDebt?`<div style="font-size:11px;color:var(--red);font-weight:700;margin-bottom:2px">${lang==='ru'?'Долг':'Debt'}: ${fmtShort(stats.debt)}</div>`:''}
-            <div style="font-size:11px;color:var(--green)">${lang==='ru'?'Выпл.':'Paid'}: ${fmtShort(stats.paid)}</div>
-          </div>
+          ${c.phone?`<div style="display:flex;border-top:1px solid var(--border);gap:0">
+            <a href="tel:${c.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none;cursor:pointer">
+              <i class="ph ph-phone" style="font-size:16px"></i>${lang==='ru'?'Позвонить':'Call'}
+            </a>
+            <div style="width:1px;background:var(--border)"></div>
+            <a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:#25D366;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
+              <i class="ph ph-chat-circle" style="font-size:16px"></i>WhatsApp
+            </a>
+          </div>`:''}
         </div>`;
       }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`}
     </div>`;
