@@ -917,15 +917,26 @@ function initStack(){
     // Лонг-тап на активной карточке → редактировать проект
     let _lpT=null;
     stack.addEventListener('touchstart',e=>{
+      const ac=cards[_stackIdx];
+      if(ac){ac.style.transition='transform .5s ease';ac.style.transform='scale(0.96)';}
       _lpT=setTimeout(()=>{
         _lpT=null;
         if(navigator.vibrate)navigator.vibrate(40);
         const obj=db.objects[_stackIdx];
+        if(ac){ac.style.transition='';ac.style.transform='scale(1)';}
         if(obj)editObjectPrompt(obj.id);
       },600);
     },{passive:true});
-    stack.addEventListener('touchend',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
-    stack.addEventListener('touchmove',()=>{clearTimeout(_lpT);_lpT=null;},{passive:true});
+    stack.addEventListener('touchend',()=>{
+      clearTimeout(_lpT);_lpT=null;
+      const ac=cards[_stackIdx];
+      if(ac){ac.style.transition='transform .3s cubic-bezier(.34,1.4,.64,1)';ac.style.transform='scale(1)';}
+    },{passive:true});
+    stack.addEventListener('touchmove',()=>{
+      clearTimeout(_lpT);_lpT=null;
+      const ac=cards[_stackIdx];
+      if(ac){ac.style.transition='';ac.style.transform='scale(1)';}
+    },{passive:true});
     // Горизонтальный свайп
     let tx0=0,ty0=0,swiping=false,hSwipe=false,_swipeDir=0;
     stack.addEventListener('touchstart',e=>{
