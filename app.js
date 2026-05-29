@@ -238,10 +238,9 @@ function showContractorDetail(id){
     '</div>'+
     (payHistory?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'История выплат':'Payment history')+'</div>'+payHistory+'<div style="margin-bottom:12px"></div>':'')+
     (stats.works.length&&!payHistory?'<div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">'+(lang==='ru'?'Работы':'Works')+'</div>'+worksHTML:'') +
-    '<div style="margin-top:12px;display:flex;gap:8px">'+
-      '<button onclick="closeModal()" class="btn btn-secondary">'+(lang==='ru'?'Закрыть':'Close')+'</button>'+
+    '<div style="margin-top:14px;display:flex;gap:8px">'+
       '<button onclick="editContractorPrompt('+id+')" class="btn btn-secondary" style="flex:1"><i class="ph ph-pencil"></i> '+(lang==='ru'?'Изменить':'Edit')+'</button>'+
-      '<button class="btn btn-danger" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
+      '<button class="btn btn-danger" style="flex:1" onclick="deleteContractor('+id+')">'+(lang==='ru'?'Удалить':'Delete')+'</button>'+
     '</div>';
   showModal(html);
   setTimeout(function(){
@@ -1865,7 +1864,34 @@ function saveWorkEdit(stageId,posId,workId){const name=document.getElementById('
 function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit(${stageId},${posId},${matId})">${t('save')}</button></div>`);}
 function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
 // ── MODAL ──
-function showModal(html){closeModal();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='modalBackdrop';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeModal();});document.body.appendChild(bd);}
+function showModal(html){
+  closeModal();
+  const bd=document.createElement('div');
+  bd.className='modal-backdrop';bd.id='modalBackdrop';
+  bd.innerHTML=`<div class="modal">${html}</div>`;
+  bd.addEventListener('click',e=>{if(e.target===bd)closeModal();});
+  document.body.appendChild(bd);
+  // Свайп вниз на полоске — закрыть
+  const modal=bd.querySelector('.modal');
+  const handle=bd.querySelector('.modal-handle');
+  if(handle&&modal){
+    let ty0=0,dragging=false;
+    handle.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;dragging=true;modal.style.transition='none';},{passive:true});
+    handle.addEventListener('touchmove',e=>{
+      if(!dragging)return;
+      const dy=Math.max(0,e.touches[0].clientY-ty0);
+      modal.style.transform=`translateY(${dy}px)`;
+      modal.style.opacity=String(1-dy/300);
+    },{passive:true});
+    handle.addEventListener('touchend',e=>{
+      if(!dragging)return;dragging=false;
+      const dy=e.changedTouches[0].clientY-ty0;
+      modal.style.transition='';
+      if(dy>80){closeModal();}
+      else{modal.style.transform='';modal.style.opacity='';}
+    },{passive:true});
+  }
+}
 function closeModal(){
   document.getElementById('modalBackdrop')?.remove();
   // Возвращаем активный таб на home если были на модальном табе
