@@ -870,19 +870,44 @@ function initStack(){
   _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
-    const PEEK=14; // насколько торчат декоративные карточки
+    const PEEK=14;
     stack.style.height=(CARD_H+PEEK*2)+'px';
     positionStack(cards,_stackIdx,PEEK,CARD_H,M);
-    // Свайп
-    let ty0=0,tx0=0;
-    stack.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY;tx0=e.touches[0].clientX;},{passive:true});
+    // Горизонтальный свайп
+    let tx0=0,ty0=0,swiping=false,hSwipe=false;
+    stack.addEventListener('touchstart',e=>{
+      tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;
+      swiping=true;hSwipe=false;
+      const ac=cards[_stackIdx];if(ac)ac.style.transition='none';
+    },{passive:true});
+    stack.addEventListener('touchmove',e=>{
+      if(!swiping)return;
+      const dx=e.touches[0].clientX-tx0,dy=e.touches[0].clientY-ty0;
+      if(!hSwipe){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;hSwipe=Math.abs(dx)>Math.abs(dy);if(!hSwipe){swiping=false;return;}}
+      const ac=cards[_stackIdx];if(ac)ac.style.transform=`translateX(${dx}px)`;
+    },{passive:true});
     stack.addEventListener('touchend',e=>{
-      const dy=e.changedTouches[0].clientY-ty0;
-      const dx=Math.abs(e.changedTouches[0].clientX-tx0);
-      if(Math.abs(dy)>40&&dx<60){
-        if(dy<0)stackGoTo(Math.min(_stackIdx+1,M-1),cards,PEEK,CARD_H,M);
-        else stackGoTo(Math.max(_stackIdx-1,0),cards,PEEK,CARD_H,M);
-      }
+      if(!swiping){return;}swiping=false;
+      const dx=e.changedTouches[0].clientX-tx0;
+      const ac=cards[_stackIdx];if(!ac)return;
+      ac.style.transition='';
+      if(hSwipe&&Math.abs(dx)>60){
+        const dir=dx<0?1:-1;
+        const newIdx=Math.max(0,Math.min(_stackIdx+dir,M-1));
+        if(newIdx!==_stackIdx){
+          // Показать следующую карточку сразу за активной
+          const nc=cards[newIdx];
+          nc.style.transition='none';
+          nc.style.top=(PEEK*2)+'px';nc.style.transform='scale(0.96)';nc.style.opacity='0.9';nc.style.zIndex='5';
+          requestAnimationFrame(()=>{
+            ac.style.transition='transform .32s ease,opacity .32s';
+            ac.style.transform=`translateX(${-dir*110}vw)`;ac.style.opacity='0';
+            nc.style.transition='transform .32s cubic-bezier(.34,1.1,.64,1),opacity .32s';
+            nc.style.transform='scale(1)';nc.style.opacity='1';nc.style.zIndex='10';
+            setTimeout(()=>stackGoTo(newIdx,cards,PEEK,CARD_H,M),320);
+          });
+        }else{ac.style.transform='scale(1)';}
+      }else{ac.style.transform='scale(1)';}
     },{passive:true});
   });
 }
