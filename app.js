@@ -782,14 +782,16 @@ function showMorePage(){
 function setLang(l){
   lang=l;
   localStorage.setItem('isapp_lang',l);
+  const prevTab=_activeTab; // сохраняем до closeModal который может сбросить таб
   closeModal();
+  _activeTab=prevTab; // восстанавливаем
   updateTabLabels();
   // Перерисовать текущую активную вкладку
-  if(_activeTab==='home'){renderDash();setTimeout(initCarouselDots,150);}
-  else if(_activeTab==='masters'){renderMasters();}
-  else if(_activeTab==='projects'){renderProjects();}
-  else if(_activeTab==='analytics'){renderAnalytics();}
-  else if(_activeTab==='more'){renderMore();}
+  if(prevTab==='home'){renderDash();setTimeout(initCarouselDots,150);}
+  else if(prevTab==='masters'){renderMasters();}
+  else if(prevTab==='projects'){renderProjects();}
+  else if(prevTab==='analytics'){renderAnalytics();}
+  else if(prevTab==='more'){renderMore();}
   else{renderDash();setTimeout(initCarouselDots,150);}
 }
 
