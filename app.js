@@ -900,21 +900,35 @@ function initStack(){
   });
 }
 function positionStack(all,activeIdx,PEEK,CARD_H,ADD_H,N){
-  const MAX_PEEK=Math.min(N-1,3);
-  all.forEach((card,i)=>{
-    const isAdd=card.classList.contains('proj-stack-add');
-    const depth=(i-activeIdx+N)%N;
+  // Разделяем обычные карточки и add-карточку
+  const cards=all.filter(c=>!c.classList.contains('proj-stack-add'));
+  const addCard=all.find(c=>c.classList.contains('proj-stack-add'));
+  const M=cards.length;
+  const MAX_PEEK=Math.min(M,3); // сколько карточек видно над активной
+  // Позиционируем проектные карточки
+  cards.forEach((card,i)=>{
+    const depth=(i-activeIdx+M)%M;
     const isActive=depth===0;
     const topPx=PEEK*(MAX_PEEK-Math.min(depth,MAX_PEEK));
-    const sc=isActive?1:Math.max(1-depth*0.035,0.88);
-    const op=isActive?1:Math.max(1-depth*0.08,0.72);
+    const sc=isActive?1:Math.max(1-depth*0.04,0.88);
+    const op=isActive?1:Math.max(1-depth*0.08,0.75);
     card.style.top=topPx+'px';
     card.style.transform=`scale(${sc})`;
     card.style.opacity=op;
-    card.style.zIndex=N-depth;
+    card.style.zIndex=M-depth+1;
     card.style.boxShadow=isActive?'0 8px 32px rgba(0,0,0,.4)':'none';
-    card.classList.toggle('stack-active',isActive&&!isAdd);
+    card.classList.toggle('stack-active',isActive);
   });
+  // Add-карточка ВСЕГДА сзади всех
+  if(addCard){
+    addCard.style.top='0px';
+    addCard.style.transform='scale(0.88)';
+    addCard.style.opacity='0.7';
+    addCard.style.zIndex='1';
+    addCard.style.boxShadow='none';
+    addCard.style.height=PEEK+'px';
+    addCard.style.overflow='hidden';
+  }
 }
 function stackGoTo(idx,all,PEEK,CARD_H,ADD_H,N){
   _stackIdx=idx;
