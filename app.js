@@ -907,7 +907,7 @@ function positionStack(all,activeIdx,PEEK,CARD_H,ADD_H,N){
     const isActive=depth===0;
     const topPx=PEEK*(MAX_PEEK-Math.min(depth,MAX_PEEK));
     const sc=isActive?1:Math.max(1-depth*0.035,0.88);
-    const op=isActive?1:Math.max(1-depth*0.18,0.45);
+    const op=isActive?1:Math.max(1-depth*0.08,0.72);
     card.style.top=topPx+'px';
     card.style.transform=`scale(${sc})`;
     card.style.opacity=op;
