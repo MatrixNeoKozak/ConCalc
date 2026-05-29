@@ -948,7 +948,7 @@ function renderDash(){
       const doneStages=oSt.filter(s=>s.status==='done').length;
       const budgetLeft=o.totalBudget>0?o.totalBudget-oFact:null;
       const isOverBudget=budgetLeft!==null&&budgetLeft<0;
-      return`<div class="proj-carousel-card${isActive?' active-proj':''}" style="animation-delay:${i*.08}s" data-obj-id="${o.id}" onclick="switchObject(${o.id})">
+      return`<div class="proj-carousel-card${isActive?' active-proj':''}" style="animation-delay:${i*.08}s" data-obj-id="${o.id}">
         <div class="proj-carousel-top">
           <div class="proj-carousel-icon">${o.icon}</div>
           <div style="flex:1;min-width:0;padding:0 14px">
