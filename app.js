@@ -321,6 +321,9 @@ function renderMasters(){
   const addLabel=lang==='ru'?'Добавить':lang==='az'?'Əlavə et':'Add';
   const noLabel=lang==='ru'?'Нет подрядчиков':lang==='az'?'Podratçı yoxdur':'No contractors';
   document.getElementById('mastersContent').innerHTML=`
+    <div style="padding:16px 16px 4px">
+      <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+    </div>
     <div class="tab-page-title">${title}</div>
     <div style="padding:0 16px">
       <button onclick="addContractorManual()" class="btn btn-primary" style="width:100%;margin-bottom:16px">＋ ${addLabel}</button>
