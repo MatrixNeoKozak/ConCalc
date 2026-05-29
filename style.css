@@ -221,8 +221,9 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* Точки */
 .proj-dots{display:flex;justify-content:center;gap:5px;margin-bottom:20px}
 /* Кнопка "Все проекты" */
-.all-projects-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:none;border:none;color:var(--text3);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;margin:10px auto 4px;padding:6px 16px;transition:color .18s}
+.all-projects-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:none;border:none;color:var(--text3);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;margin:10px auto 20px;padding:6px 16px;transition:color .18s}
 .all-projects-btn:active{color:var(--text)}
+.all-projects-btn .ph-arrow-right{color:var(--gold)}
 .proj-dot{width:6px;height:6px;border-radius:3px;background:var(--border2);transition:all .25s;cursor:pointer}
 .proj-dot.active{width:18px;background:var(--gold)}
 /* Старые карточки для этапов (остаются вертикальными) */
