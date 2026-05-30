@@ -541,6 +541,7 @@ function renderMastersList(){
   }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`;
 }
 function renderMasters(){
+  _mastersSearch=''; // сброс поиска при каждом входе
   syncContractorsFromData();
   const allList=loadContractors().sort((a,b)=>{
     const da=getContractorStats(a.name).debt>0?1:0;
@@ -609,12 +610,20 @@ function showProjectsSheet(){
     }).join('');
   showModal(html);
 }
+function openProjectsPage(){
+  // Показать страницу проектов не меняя активный таб
+  Object.entries(TAB_PAGES).forEach(([t,pg])=>{
+    document.getElementById(pg)?.classList.add('page-hidden-right');
+  });
+  document.getElementById('pageProjects')?.classList.remove('page-hidden-right');
+  renderProjects();
+}
 function renderProjects(){
   const title=lang==='ru'?'Проекты':lang==='az'?'Layihələr':'Projects';
   const addLabel=lang==='ru'?'Новый объект':lang==='az'?'Yeni obyekt':'New project';
   document.getElementById('projectsContent').innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
-      <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <button class="back-btn" onclick="document.getElementById('pageProjects').classList.add('page-hidden-right')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
       <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${title}</div>
       <button onclick="addObjectPrompt()" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ ${addLabel}</button>
     </div>
@@ -872,13 +881,15 @@ function onTabAdd(){
   const onPos=!document.getElementById('pagePos').classList.contains('page-hidden-right');
   const onDetail=!document.getElementById('pageDetail').classList.contains('page-hidden-right');
   if(onPos){
-    // На странице позиции — добавить работу
-    toggleWorkForm();
+    // На странице позиции — открыть форму добавления работы
+    const wf=document.getElementById('workFormOuter');
+    if(wf&&wf.style.display==='none'){toggleWorkForm();}
     document.getElementById('workFormOuter')?.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('newWorkName')?.focus();
   } else if(onDetail){
-    // На странице этапа — добавить позицию
+    // На странице этапа — фокус на поле добавления позиции
     document.getElementById('newPosName')?.focus();
-    document.getElementById('addPosForm')?.scrollIntoView({behavior:'smooth',block:'center'});
+    document.getElementById('newPosName')?.scrollIntoView({behavior:'smooth',block:'center'});
   } else {
     showStageModal(null);
   }
@@ -1627,7 +1638,7 @@ function renderDash(){
     }).join('')}
     </div>
     <div class="proj-dots" id="projDots" style="display:none"></div>
-    <button class="all-projects-btn" onclick="switchTab('projects')">
+    <button class="all-projects-btn" onclick="openProjectsPage()">
       <i class="ph ph-folder-open"></i>
       ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
       <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px"></i>
@@ -2164,7 +2175,7 @@ function editWorkPrompt(stageId,posId,workId){
   const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const w=(p?.works||[]).find(wk=>wk.id===workId);if(!w)return;
   const sDisp=w.startDate?'<i class="ph ph-calendar"></i> '+w.startDate.split('-').reverse().join('.'):'<i class="ph ph-calendar"></i> '+t('startDate');
   const eDisp=w.endDate?'<i class="ph ph-flag"></i> '+w.endDate.split('-').reverse().join('.'):'<i class="ph ph-flag"></i> '+t('endDate');
-  showModal(`<div class="modal-handle"></div><div class="modal-title"><i class="ph ph-hard-hat"></i> ${t('editPos')}</div>
+  showModal(`<div class="modal-handle"></div><div class="modal-title"><i class="ph ph-hard-hat"></i> ${lang==='ru'?'Редактировать работу':lang==='az'?'İşi redaktə et':'Edit work'}</div>
     <div class="form-group"><label class="form-label">${t('workName')}</label><input type="text" id="ewName" value="${w.name.replace(/"/g,'&quot;')}"/></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
       <div><label class="form-label">${t('contractAmount')} ₼</label><input type="number" id="ewContract" value="${w.contractAmount||0}"/></div>
