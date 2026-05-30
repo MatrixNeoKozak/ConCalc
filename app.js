@@ -921,9 +921,8 @@ function renderAnalytics(){
     <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 0px">
       <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
     </div>
-    <div style="padding:12px 16px 0">
       <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА — full width -->
-      <div style="margin:0 -16px 16px;background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:24px 24px 28px;position:relative;overflow:hidden">
+      <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:24px 24px 28px;position:relative;overflow:hidden">
         <!-- Декоративный круг -->
         <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.08) 0%,transparent 70%);pointer-events:none"></div>
         <div style="position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.05) 0%,transparent 70%);pointer-events:none"></div>
@@ -953,6 +952,7 @@ function renderAnalytics(){
           <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
         </div>
       </div>
+    <div style="padding:0 16px">
       <!-- АЛЕРТЫ -->
       ${alerts.length?`<div style="border-radius:16px;border:1px solid rgba(204,123,123,.25);overflow:hidden;margin-bottom:14px">
         ${alerts.map((a,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;${i<alerts.length-1?'border-bottom:1px solid rgba(204,123,123,.15)':''}">
@@ -1009,6 +1009,7 @@ function renderAnalytics(){
         </div>
         <i class="ph ph-arrow-right" style="color:var(--gold);font-size:16px;flex-shrink:0"></i>
       </div>
+    </div>
     </div>`;
 }
 let _calcMode='concrete';
