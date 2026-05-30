@@ -135,8 +135,15 @@ function renderJournal(){
     <div style="padding:0 16px">
       <!-- Форма добавления -->
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:20px">
-        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px"><i class="ph ph-note-pencil"></i> ${lang==='ru'?'Новая запись':'New entry'}</div>
-        <textarea id="journalNoteInput" placeholder="${lang==='ru'?'Что произошло сегодня? Привезли материалы, приехал мастер...':'What happened today?'}" style="width:100%;min-height:72px;resize:none;background:transparent;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:14px;outline:none;line-height:1.5;-webkit-user-select:text;user-select:text"></textarea>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px"><i class="ph ph-note-pencil"></i> ${lang==='ru'?'Новая запись':'New entry'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px">
+          ${lang==='ru'?'Совет: напишите':'Tip:'} <span style="color:var(--gold);font-weight:600">@Имя 50000</span> ${lang==='ru'?'для быстрой выплаты':'to log a payment'}
+        </div>
+        <div style="position:relative">
+          <textarea id="journalNoteInput" placeholder="${lang==='ru'?'Что произошло? Или @Мастер сумма — для выплаты':'What happened? Or @Master amount for payment'}" oninput="journalInputHint(this)" style="width:100%;min-height:72px;resize:none;background:transparent;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:14px;outline:none;line-height:1.5;-webkit-user-select:text;user-select:text"></textarea>
+          <div id="journalHintBox" style="display:none;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden"></div>
+          <div id="journalActionPreview" style="display:none;font-size:12px;color:var(--green);margin-top:6px;padding:6px 10px;background:rgba(128,200,154,.08);border-radius:8px;border:1px solid rgba(128,200,154,.2)"></div>
+        </div>
         <div style="display:flex;justify-content:flex-end;margin-top:8px">
           <button onclick="addJournalNote()" class="btn btn-sm" style="background:rgba(201,170,124,.15);color:var(--gold);border:1px solid rgba(201,170,124,.3);padding:7px 16px">${lang==='ru'?'Записать':'Save'}</button>
         </div>
@@ -163,14 +170,96 @@ function goBackJournal(){
   document.getElementById('pageDash').classList.remove('page-hidden-left');
   renderDash();setTimeout(initCarouselDots,150);
 }
+function journalInputHint(inp){
+  const val=inp.value;
+  const hint=document.getElementById('journalHintBox');
+  const preview=document.getElementById('journalActionPreview');
+  if(!hint||!preview)return;
+  // Парсим @Имя [сумма]
+  const match=val.match(/^@(\S*)\s*(\d+)?/);
+  if(match){
+    const nameQ=match[1].toLowerCase();
+    const amount=match[2]?parseInt(match[2]):null;
+    // Автодополнение по подрядчикам
+    if(!nameQ){
+      const ctrs=loadContractors().slice(0,5);
+      hint.style.display=ctrs.length?'block':'none';
+      hint.innerHTML=ctrs.map(c=>`<div onclick="document.getElementById('journalNoteInput').value='@${c.name} ';journalInputHint(document.getElementById('journalNoteInput'))" style="padding:9px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)"><span style="color:var(--gold)">@</span>${c.name}<span style="font-size:11px;color:var(--text3);margin-left:8px">${c.specialization||''}</span></div>`).join('');
+      preview.style.display='none';
+    } else {
+      // Нашли подрядчика
+      const ctr=loadContractors().find(c=>c.name.toLowerCase().startsWith(nameQ));
+      if(ctr&&amount){
+        hint.style.display='none';
+        const stats=getContractorStats(ctr.name);
+        preview.style.display='block';
+        preview.innerHTML=`<i class="ph ph-coins"></i> ${lang==='ru'?'Выплата':'Payment'} <b>${fmtShort(amount)}</b> → <b>${ctr.name}</b>${stats.debt>0?' · '+lang==='ru'?'долг':'debt'+' '+fmtShort(stats.debt):''}`;
+      } else if(ctr){
+        hint.style.display='none';
+        preview.style.display='block';
+        const stats=getContractorStats(ctr.name);
+        preview.innerHTML=`<i class="ph ph-user"></i> ${ctr.name} · ${lang==='ru'?'долг':'debt'}: <b style="color:${stats.debt>0?'var(--red)':'var(--green)'}">${fmtShort(stats.debt)}</b> · ${lang==='ru'?'выплачено':'paid'}: ${fmtShort(stats.paid)} · ${lang==='ru'?'добавьте сумму для выплаты':'add amount to pay'}`;
+      } else {
+        hint.style.display='none';
+        preview.style.display='none';
+      }
+    }
+  } else {
+    hint.style.display='none';
+    preview.style.display='none';
+  }
+}
 function addJournalNote(){
   const inp=document.getElementById('journalNoteInput');
   const text=inp?.value.trim();
   if(!text)return;
   const o=curObj();if(!o)return;
+  // Парсим @Имя сумма
+  const match=text.match(/^@(.+?)\s+(\d+)$/);
+  if(match){
+    const name=match[1].trim();
+    const amount=parseInt(match[2]);
+    const ctr=loadContractors().find(c=>c.name.toLowerCase()===name.toLowerCase()||c.name.toLowerCase().startsWith(name.toLowerCase()));
+    if(ctr&&amount>0){
+      // Найти работу с долгом у этого подрядчика
+      let paid=false;
+      const stages=o.stages||[];
+      for(const s of stages){
+        for(const p of s.positions||[]){
+          for(const w of p.works||[]){
+            if(w.contractor&&w.contractor.toLowerCase()===ctr.name.toLowerCase()){
+              const unpaid=Math.max(0,(w.contractAmount||0)-(w.paid||0));
+              if(unpaid>0){
+                const newPaid=Math.min((w.paid||0)+amount,(w.contractAmount||0));
+                // Обновляем выплату
+                const stageId=s.id,posId=p.id,workId=w.id;
+                updatePos(stageId,posId,pos=>({...pos,works:(pos.works||[]).map(wk=>wk.id!==workId?wk:{...wk,paid:newPaid})}));
+                addJournalEntry(o.id,'payment',(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(amount)+' → '+ctr.name+' · '+w.name,{amount,contractor:ctr.name});
+                upsertContractor(ctr.name,ctr.phone||'');
+                saveDB();renderDashBottom();
+                inp.value='';
+                document.getElementById('journalHintBox').style.display='none';
+                document.getElementById('journalActionPreview').style.display='none';
+                renderJournal();
+                showToast((lang==='ru'?'Выплачено: ':'Paid: ')+fmtShort(amount)+' → '+ctr.name);
+                paid=true;break;
+              }
+            }
+          }if(paid)break;
+        }if(paid)break;
+      }
+      if(!paid){
+        showToast(lang==='ru'?'Нет долга у '+ctr.name:'No debt for '+ctr.name,'err');
+      }
+      return;
+    }
+  }
+  // Обычная заметка
   addJournalEntry(o.id,'note',text);
   saveDB();
   inp.value='';
+  document.getElementById('journalHintBox').style.display='none';
+  document.getElementById('journalActionPreview').style.display='none';
   renderJournal();
   showToast(lang==='ru'?'Записано':'Saved');
 }
