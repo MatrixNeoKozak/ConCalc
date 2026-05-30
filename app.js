@@ -916,9 +916,6 @@ function renderAnalytics(){
   const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
   const colorMap={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text3)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
   el.innerHTML=`
-    <div style="display:flex;align-items:center;gap:10px;padding:calc(var(--top) + 12px) 16px 0;position:absolute;top:0;left:0;right:0;z-index:5">
-      <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-    </div>
       <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА — full width -->
       <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 56px) 24px 28px;position:relative;overflow:hidden">
         <!-- Декоративный круг -->
