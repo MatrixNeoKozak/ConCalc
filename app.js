@@ -303,6 +303,17 @@ function journalInputHint(inp){
     preview.style.display='none';
   }
 }
+function homeAddNote(){
+  const inp=document.getElementById('homeQuickNote');
+  const text=inp?.value.trim();
+  if(!text)return;
+  const o=curObj();if(!o)return;
+  addJournalEntry(o.id,'note',text);
+  saveDB();
+  inp.value='';
+  renderAnalytics();
+  showToast(lang==='ru'?'Записано':'Saved');
+}
 function addJournalNote(){
   const inp=document.getElementById('journalNoteInput');
   const text=inp?.value.trim();
@@ -886,6 +897,23 @@ function showAnalytics(){
 function renderAnalytics(){
   const el=document.getElementById('analyticsContent');
   if(!el)return;
+  // Пустое состояние
+  if(db.objects.length===0){
+    const hr=new Date().getHours();
+    const greetTxt=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
+    el.innerHTML=`
+      <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 16px) 24px 40px;position:relative;overflow:hidden">
+        <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">${greetTxt} 👋</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">${lang==='ru'?'Добро пожаловать в Construct':'Welcome to Construct'}</div>
+      </div>
+      <div style="padding:40px 16px;text-align:center">
+        <div style="font-size:48px;margin-bottom:16px">🏗</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:8px">${lang==='ru'?'Начните стройку':'Start building'}</div>
+        <div style="font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.6">${lang==='ru'?'Создайте первый проект чтобы начать отслеживать бюджет и этапы':'Create your first project to track budget and stages'}</div>
+        <button onclick="addObjectPrompt()" class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px">＋ ${lang==='ru'?'Новый проект':'New project'}</button>
+      </div>`;
+    return;
+  }
   const o=curObj();
   const allPos=db.objects.flatMap(obj=>(obj.stages||[]).flatMap(s=>s.positions||[]));
   const totalBudget=db.objects.reduce((a,obj)=>a+(obj.totalBudget||0),0);
@@ -915,15 +943,24 @@ function renderAnalytics(){
   const entries=(o?.journal||[]).slice(0,4);
   const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
   const colorMap={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text3)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
+  const hr=new Date().getHours();
+  const greetTxt=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
+  const syncIcon=_fbUser?'☁️':'';
   el.innerHTML=`
       <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА — full width -->
-      <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 56px) 24px 28px;position:relative;overflow:hidden">
-        <!-- Декоративный круг -->
+      <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 16px) 24px 28px;position:relative;overflow:hidden">
         <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.08) 0%,transparent 70%);pointer-events:none"></div>
         <div style="position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.05) 0%,transparent 70%);pointer-events:none"></div>
-        <!-- Контент -->
         <div style="position:relative">
-          <div style="font-size:10px;color:rgba(201,170,124,.5);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:8px">${db.objects.length} ${lang==='ru'?'проекта':'projects'} · ${lang==='ru'?'Общий бюджет':'Total budget'}</div>
+          <!-- Приветствие -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <div>
+              <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text)">${greetTxt} 👋</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:3px">${db.objects.length} ${lang==='ru'?'проектов':'projects'} · ${lang==='ru'?'общий бюджет':'total budget'}</div>
+            </div>
+            <div style="font-size:18px;cursor:pointer" onclick="switchTab('more')" title="${_fbUser?_fbUser.email:'Не авторизован'}">${syncIcon||'👤'}</div>
+          </div>
+          <div style="font-size:10px;color:rgba(201,170,124,.5);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:8px"></div>
           <div style="font-family:'DM Mono',monospace;font-size:42px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-1px;margin-bottom:20px">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
           <!-- Прогресс-бар -->
           <div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:20px;overflow:hidden">
@@ -993,16 +1030,22 @@ function renderAnalytics(){
           </div>
         </div>`).join('')}
       </div>`:''}
-      <!-- ЖУРНАЛ свёрнутый -->
-      <div style="background:var(--bg3);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="goJournal()">
-        <div style="display:flex;align-items:center;gap:8px">
-          <i class="ph ph-list" style="color:var(--text3);font-size:16px"></i>
-          <div>
-            <div style="font-size:13px;font-weight:600">${lang==='ru'?'Журнал событий':'Activity log'}</div>
-            <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,40)+(entries[0].text.length>40?'…':''):lang==='ru'?'Нет записей':'No entries'}</div>
+      <!-- ЖУРНАЛ + быстрая заметка -->
+      <div style="background:var(--bg3);border-radius:14px;overflow:hidden;margin-bottom:14px">
+        <div style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05)" onclick="goJournal()">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ph ph-list" style="color:var(--text3);font-size:16px"></i>
+            <div>
+              <div style="font-size:13px;font-weight:600">${lang==='ru'?'Журнал':'Activity'}</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,38)+(entries[0].text.length>38?'…':''):lang==='ru'?'Нет записей':'No entries'}</div>
+            </div>
           </div>
+          <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px;flex-shrink:0"></i>
         </div>
-        <i class="ph ph-arrow-right" style="color:var(--gold);font-size:16px;flex-shrink:0"></i>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px">
+          <input type="text" id="homeQuickNote" placeholder="${lang==='ru'?'Быстрая заметка...':'Quick note...'}" style="flex:1;background:none;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-user-select:text;user-select:text" onkeydown="if(event.key==='Enter'){homeAddNote();}" />
+          <button onclick="homeAddNote()" style="background:none;border:none;color:var(--gold);font-size:18px;cursor:pointer;padding:4px"><i class="ph ph-paper-plane-right"></i></button>
+        </div>
       </div>
     </div>
     </div>`;
@@ -1923,11 +1966,6 @@ function renderDash(){
     }).join('')}
     </div>
     <div class="proj-dots" id="projDots" style="display:none"></div>
-    <button class="all-projects-btn" onclick="openProjectsPage()">
-      <i class="ph ph-folder-open"></i>
-      ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
-      <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px"></i>
-    </button>
     <div id="dashBottom"></div>`;
   renderDashBottom();
 }
