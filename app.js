@@ -950,40 +950,53 @@ function renderAnalytics(){
   const syncIcon=_fbUser?'☁️':'';
   el.innerHTML=`
       <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА — full width -->
-      <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 16px) 24px 28px;position:relative;overflow:hidden">
-        <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.08) 0%,transparent 70%);pointer-events:none"></div>
-        <div style="position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.05) 0%,transparent 70%);pointer-events:none"></div>
+      <div style="background:linear-gradient(145deg,#1c1708 0%,#151210 50%,#0d0f16 100%);border-bottom:1px solid rgba(201,170,124,.12);padding:calc(var(--top) + 16px) 24px 32px;position:relative;overflow:hidden">
+        <!-- Текстура точек -->
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.04;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#C9AA7C"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)"/></svg>
+        <!-- Большой светящийся круг справа -->
+        <div style="position:absolute;top:-80px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.12) 0%,rgba(201,170,124,.04) 40%,transparent 70%);pointer-events:none"></div>
+        <!-- Малый круг слева снизу -->
+        <div style="position:absolute;bottom:-60px;left:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.06) 0%,transparent 70%);pointer-events:none"></div>
         <div style="position:relative">
           <!-- Приветствие -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
             <div>
-              <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text)">${greetTxt} 👋</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:3px">${db.objects.length} ${l3('проектов','layihə','projects')} · ${l3('общий бюджет','ümumi büdcə','total budget')}</div>
+              <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px">${greetTxt} 👋</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:.3px">${db.objects.length} ${l3('проектов','layihə','projects')} · ${l3('общий бюджет','ümumi büdcə','total budget')}</div>
             </div>
-            <div style="font-size:18px;cursor:pointer" onclick="switchTab('more')" title="${_fbUser?_fbUser.email:'Не авторизован'}">${syncIcon||'👤'}</div>
+            <div onclick="switchTab('more')" style="cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${syncIcon||'👤'}</div>
           </div>
-          <div style="font-size:10px;color:rgba(201,170,124,.5);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:8px"></div>
-          <div style="font-family:'DM Mono',monospace;font-size:42px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-1px;margin-bottom:20px">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
-          <!-- Прогресс-бар -->
-          <div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:20px;overflow:hidden">
-            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--gold),rgba(201,170,124,.6));border-radius:2px;transition:width 1s ease"></div>
+          <!-- Главное число -->
+          <div style="margin-bottom:6px">
+            <div style="font-size:11px;color:rgba(201,170,124,.45);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">${l3('Общий бюджет','Ümumi büdcə','Total budget')}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:44px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-2px;text-shadow:0 0 40px rgba(201,170,124,.3)">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
           </div>
-          <!-- 3 метрики -->
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0">
-            <div style="padding-right:16px;border-right:1px solid rgba(255,255,255,.07)">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Потрачено','Xərcləndi','Spent')}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--green);white-space:nowrap">${fmtShort(totalSpent)}</div>
+          <!-- Прогресс-бар улучшенный -->
+          <div style="margin:20px 0 6px;position:relative">
+            <div style="height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#C9AA7C,#e8c97e,rgba(201,170,124,.5));border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(201,170,124,.4)"></div>
             </div>
-            <div style="padding:0 16px;border-right:1px solid rgba(255,255,255,.07)">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Остаток','Qalıq','Left')}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'};white-space:nowrap">${totalBudget>0?fmtShort(remaining):'—'}</div>
-            </div>
-            <div style="padding-left:16px">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Долги','Borçlar','Debts')}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'};white-space:nowrap">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
+            <div style="display:flex;justify-content:space-between;margin-top:5px">
+              <div style="font-size:10px;color:rgba(255,255,255,.2)">0</div>
+              <div style="font-size:10px;color:rgba(201,170,124,.5);font-weight:600">${Math.round(pct)}% ${l3('израсходовано','istifadə','used')}</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.2)">${totalBudget>0?fmtShort(totalBudget):''}</div>
             </div>
           </div>
-          <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${l3('использовано','istifadə','used')}</div>
+          <!-- 3 метрики — с иконками -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px">
+            <div style="background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px">
+              <div style="font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">${l3('Потрачено','Xərcləndi','Spent')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--green);white-space:nowrap">${fmtShort(totalSpent)}</div>
+            </div>
+            <div style="background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px">
+              <div style="font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">${l3('Остаток','Qalıq','Left')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:${isOver?'var(--red)':'rgba(255,255,255,.8)'};white-space:nowrap">${totalBudget>0?fmtShort(remaining):'—'}</div>
+            </div>
+            <div style="background:${totalDebtAll>0?'rgba(204,123,123,.08)':'rgba(255,255,255,.04)'};border-radius:12px;padding:10px 12px">
+              <div style="font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px">${l3('Долги','Borçlar','Debts')}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'rgba(255,255,255,.3)'};white-space:nowrap">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
+            </div>
+          </div>
         </div>
       </div>
     <div style="padding:0 16px;margin-top:14px">
