@@ -846,23 +846,42 @@ function renderAnalytics(){
         const debtors=loadContractors().map(c=>({...c,...getContractorStats(c.name)})).filter(c=>c.debt>0).sort((a,b)=>b.debt-a.debt);
         if(!debtors.length)return '';
         const totalDebt=debtors.reduce((a,c)=>a+c.debt,0);
+        const top=debtors[0];
+        const rest=debtors.slice(1);
         return`<div style="background:var(--bg2);border:1px solid rgba(204,123,123,.2);border-radius:18px;margin-bottom:12px;overflow:hidden">
           <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-            <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-warning"></i> ${lang==='ru'?'Задолженности':'Debts'}</div>
+            <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-warning"></i> ${lang==='ru'?'Задолженности':'Debts'} · ${debtors.length}</div>
             <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div>
           </div>
-          ${debtors.map(c=>`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border)">
-            <div style="width:36px;height:36px;border-radius:50%;background:rgba(204,123,123,.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--red);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+          <!-- Главный должник -->
+          <div style="padding:14px 16px;${rest.length?'border-bottom:1px solid var(--border);':''}">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <div style="width:48px;height:48px;border-radius:50%;background:rgba(204,123,123,.12);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--red);flex-shrink:0">${top.name[0].toUpperCase()}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:15px;font-weight:700">${top.name}</div>
+                <div style="font-size:12px;color:var(--text2)">${top.specialization||'—'}</div>
+                ${top.phone?`<div style="font-size:11px;color:var(--text3);margin-top:2px"><i class="ph ph-phone"></i> ${top.phone}</div>`:''}
+              </div>
+              <div style="text-align:right;flex-shrink:0">
+                <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--red)">${fmtShort(top.debt)}</div>
+                <div style="font-size:10px;color:var(--text3)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(top.paid)}</div>
+              </div>
+            </div>
+            ${top.phone?`<div style="display:flex;gap:8px">
+              <a href="tel:${top.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;background:rgba(128,200,154,.1);border:1px solid rgba(128,200,154,.25);border-radius:12px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none"><i class="ph ph-phone" style="font-size:16px"></i> ${lang==='ru'?'Позвонить':'Call'}</a>
+              <a href="https://wa.me/${top.phone.replace(/\D/g,'')}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.2);border-radius:12px;color:#25D366;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none"><i class="ph ph-chat-circle" style="font-size:16px"></i> WhatsApp</a>
+            </div>`:''}
+          </div>
+          <!-- Остальные -->
+          ${rest.map(c=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--border)">
+            <div style="width:34px;height:34px;border-radius:50%;background:rgba(204,123,123,.08);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--red);flex-shrink:0">${c.name[0].toUpperCase()}</div>
             <div style="flex:1;min-width:0">
               <div style="font-size:13px;font-weight:600">${c.name}</div>
               <div style="font-size:11px;color:var(--text3)">${c.specialization||''}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-              <div style="text-align:right">
-                <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--red)">${fmtShort(c.debt)}</div>
-                <div style="font-size:10px;color:var(--text3)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(c.paid)}</div>
-              </div>
-              ${c.phone?`<a href="tel:${c.phone}" onclick="event.stopPropagation()" style="width:32px;height:32px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:16px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--red)">${fmtShort(c.debt)}</div>
+              ${c.phone?`<a href="tel:${c.phone}" style="width:30px;height:30px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
             </div>
           </div>`).join('')}
         </div>`;
