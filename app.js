@@ -6,6 +6,8 @@ en:{appName:'Construct',myObjects:'My projects',objects:'MY PROJECTS',newObject:
 };
 let lang=localStorage.getItem('isapp_lang')||'ru';
 const t=k=>LANGS[lang][k]||LANGS['ru'][k]||k;
+// Хелпер для 3 языков без ключа
+const l3=(ru,az,en)=>lang==='az'?az:lang==='en'?en:ru;
 // ── FORMAT ──
 const fmt=n=>{try{return new Intl.NumberFormat('az-AZ',{style:'currency',currency:'AZN',maximumFractionDigits:0}).format(n);}catch{return Math.round(n).toLocaleString()+' ₼';}};
 const fmtShort=n=>{const abs=Math.abs(n),s=n<0?'−':'';if(abs>=1e6)return s+(abs/1e6).toFixed(1).replace('.0','')+' млн ₼';return fmt(n);};
@@ -2864,6 +2866,7 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
 
 
 
