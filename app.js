@@ -2555,7 +2555,7 @@ function openDrumPicker(field,currentVal){
   const dl=lang==='en'?'Day':lang==='az'?'Gün':'День';
   const ml=lang==='en'?'Month':lang==='az'?'Ay':'Месяц';
   const yl=lang==='en'?'Year':lang==='az'?'İl':'Год';
-  const isOv=(field==='ewStart'||field==='ewEnd');
+  const isOv=(field==='ewStart'||field==='ewEnd'||field==='stageEnd');
   const showFn=isOv?showDrumOverlay:showModal;
   showFn('<div class="modal-handle"></div>'
     +'<div class="modal-title">'+(field.includes('Start')||field==='nwStart'?t('startDate'):t('endDate'))+'</div>'
@@ -2589,7 +2589,7 @@ function confirmDrumDate(){
   const val=y+'-'+m+'-'+d,disp=d+'.'+m+'.'+y,f=_drum.field;
   const MAP={nwStart:['nwStartVal','nwStartDisp','<i class="ph ph-calendar"></i> '],nwEnd:['nwEndVal','nwEndDisp','<i class="ph ph-flag"></i> '],ewStart:['ewStartVal','ewStartDisp','<i class="ph ph-calendar"></i> '],ewEnd:['ewEndVal','ewEndDisp','<i class="ph ph-flag"></i> '],stageEnd:['stageEndDate','stageEndDateDisp','<i class="ph ph-flag"></i> ']};
   const e=MAP[f];if(e){const h=document.getElementById(e[0]);if(h)h.value=val;const dis=document.getElementById(e[1]);if(dis){dis.innerHTML=e[2]+disp;dis.classList.add('has-value');}}
-  if(f==='ewStart'||f==='ewEnd')closeDrumOverlay();else closeModal();showToast(disp);
+  if(f==='ewStart'||f==='ewEnd'||f==='stageEnd')closeDrumOverlay();else closeModal();showToast(disp);
 }
 function clearDrumDate(field){
   const MAP={nwStart:['nwStartVal','nwStartDisp','<i class="ph ph-calendar"></i> '+t('startDate')],nwEnd:['nwEndVal','nwEndDisp','<i class="ph ph-flag"></i> '+t('endDate')],ewStart:['ewStartVal','ewStartDisp','<i class="ph ph-calendar"></i> '+t('startDate')],ewEnd:['ewEndVal','ewEndDisp','<i class="ph ph-flag"></i> '+t('endDate')]};
