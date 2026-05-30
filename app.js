@@ -2085,7 +2085,7 @@ function addWork(stageId,posId){
   const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.innerHTML='<i class="ph ph-flag"></i> '+t('endDate');ed2.classList.remove('has-value');}
   if(navigator.vibrate)navigator.vibrate(30);
   toggleWorkForm();
-  renderPos();renderDetail();renderDash();showToast(t('posAdded'));
+  renderPos();renderDetail();renderDashBottom();showToast(t('posAdded'));
 }
 function addMat(stageId,posId){
   const name=document.getElementById('newMatName')?.value.trim();
@@ -2100,7 +2100,7 @@ function addMat(stageId,posId){
   const qel=document.getElementById('newMatQty');if(qel)qel.value='1';
   if(navigator.vibrate)navigator.vibrate(30);
   toggleMatForm();
-  renderPos();renderDetail();renderDash();showToast(t('posAdded'));
+  renderPos();renderDetail();renderDashBottom();showToast(t('posAdded'));
 }
 function autoStageStatus(stageId){
   const prevStatus=(stages().find(s=>s.id===stageId)||{}).status;
@@ -2125,7 +2125,7 @@ function toggleWork(stageId,posId,workId){
     return{...p,works,status:allDone?'done':anyDone?'active':'idle'};
   });
   autoStageStatus(stageId);
-  renderPos();renderDetail();renderDash();
+  renderPos();renderDetail();renderDashBottom();
   setTimeout(animateNums,50);
 }
 function deleteWork(stageId,posId,workId){
@@ -2142,7 +2142,7 @@ function deleteWork(stageId,posId,workId){
 }
 function confirmDeleteWork(stageId,posId,workId){
   updatePos(stageId,posId,p=>({...p,works:(p.works||[]).filter(w=>w.id!==workId)}));
-  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+  closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('posDeleted'));
 }
 function deleteMat(stageId,posId,matId){
   const s=stages().find(st=>st.id===stageId);
@@ -2158,7 +2158,7 @@ function deleteMat(stageId,posId,matId){
 }
 function confirmDeleteMat(stageId,posId,matId){
   updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).filter(m=>m.id!==matId)}));
-  closeModal();renderPos();renderDetail();renderDash();showToast(t('posDeleted'));
+  closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('posDeleted'));
 }
 function editWorkPrompt(stageId,posId,workId){
   const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const w=(p?.works||[]).find(wk=>wk.id===workId);if(!w)return;
@@ -2225,7 +2225,7 @@ function confirmQuickPay(stageId,posId,workId){
     {amount:amt,contract:w.contractAmount,work:w.name,contractor:w.contractor});
   if(w.contractor)upsertContractor(w.contractor,w.phone||'');
   saveDB();
-  closeModal();renderPos();renderDetail();renderDash();
+  closeModal();renderPos();renderDetail();renderDashBottom();
   showToast((lang==='ru'?'Выплачено: ':'Paid: ')+fmtShort(amt));
 }
 function saveWorkEdit(stageId,posId,workId){
@@ -2249,10 +2249,10 @@ function saveWorkEdit(stageId,posId,workId){
     addJournalEntry(db.activeObjectId,'payment_adjust',text,{amount:newPaid,contractor:ctr});
   saveDB();
   }
-  closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));
+  closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));
 }
 function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit(${stageId},${posId},${matId})">${t('save')}</button></div>`);}
-function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
+function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));}
 // ── MODAL ──
 function showModal(html){
   closeModal();
@@ -2518,4 +2518,6 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
+
 
