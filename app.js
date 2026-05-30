@@ -826,28 +826,36 @@ function renderAnalytics(){
       <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
     </div>
     <div style="padding:12px 16px 0">
-      <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА -->
-      <div style="background:linear-gradient(135deg,rgba(201,170,124,.12) 0%,rgba(201,170,124,.04) 100%);border:1px solid rgba(201,170,124,.25);border-radius:22px;padding:20px;margin-bottom:14px">
-        <div style="font-size:10px;color:rgba(201,170,124,.6);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;font-weight:600">${lang==='ru'?'Общий бюджет':'Total Budget'} · ${db.objects.length} ${lang==='ru'?'проектов':'projects'}</div>
-        <div style="font-family:'DM Mono',monospace;font-size:36px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
-        <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin:14px 0 12px;overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:${isOver?'var(--red)':'var(--gold)'};border-radius:3px;transition:width .8s"></div>
+      <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА — full width -->
+      <div style="margin:0 -16px 16px;background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:24px 24px 28px;position:relative;overflow:hidden">
+        <!-- Декоративный круг -->
+        <div style="position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.08) 0%,transparent 70%);pointer-events:none"></div>
+        <div style="position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.05) 0%,transparent 70%);pointer-events:none"></div>
+        <!-- Контент -->
+        <div style="position:relative">
+          <div style="font-size:10px;color:rgba(201,170,124,.5);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:8px">${db.objects.length} ${lang==='ru'?'проекта':'projects'} · ${lang==='ru'?'Общий бюджет':'Total budget'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:42px;font-weight:700;color:var(--gold);line-height:1;letter-spacing:-1px;margin-bottom:20px">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
+          <!-- Прогресс-бар -->
+          <div style="height:4px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:20px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--gold),rgba(201,170,124,.6));border-radius:2px;transition:width 1s ease"></div>
+          </div>
+          <!-- 3 метрики -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0">
+            <div style="padding-right:16px;border-right:1px solid rgba(255,255,255,.07)">
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Потрачено':'Spent'}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--green)">${fmtShort(totalSpent)}</div>
+            </div>
+            <div style="padding:0 16px;border-right:1px solid rgba(255,255,255,.07)">
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Остаток':'Left'}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'}">${totalBudget>0?fmtShort(remaining):'—'}</div>
+            </div>
+            <div style="padding-left:16px">
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Долги':'Debts'}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'}">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
-          <div>
-            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Потрачено':'Spent'}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--green)">${fmtShort(totalSpent)}</div>
-          </div>
-          <div>
-            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Остаток':'Remaining'}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'}">${totalBudget>0?fmtShort(remaining):'—'}</div>
-          </div>
-          <div>
-            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Долги':'Debts'}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'}">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
-          </div>
-        </div>
-        <div style="margin-top:12px;font-size:11px;color:rgba(201,170,124,.5);text-align:right">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
       </div>
       <!-- АЛЕРТЫ -->
       ${alerts.length?`<div style="border-radius:16px;border:1px solid rgba(204,123,123,.25);overflow:hidden;margin-bottom:14px">
