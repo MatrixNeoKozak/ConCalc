@@ -938,82 +938,10 @@ function calcUpdate(){
 }
 function renderMore(){
   const title=lang==='ru'?'Ещё':lang==='az'?'Daha çox':'More';
-  // Аналитические данные
-  const allStages2=db.objects.flatMap(o=>o.stages||[]);
-  const allPos2=allStages2.flatMap(s=>s.positions||[]);
-  const tb2=db.objects.reduce((a,o)=>a+(o.totalBudget||0),0);
-  const workTotal2=allPos2.reduce((a,p)=>a+(p.works||[]).reduce((b,w)=>b+(w.paid||0),0),0);
-  const matTotal2=allPos2.reduce((a,p)=>a+(p.mats||[]).reduce((b,m)=>b+(m.qty||1)*(m.price||0),0),0);
-  const grandTotal2=workTotal2+matTotal2||1;
-  const workPct2=Math.round(workTotal2/grandTotal2*100);
-  const ctrs2=loadContractors().map(c=>{const s=getContractorStats(c.name);return{...c,...s};}).filter(c=>c.total>0).sort((a,b)=>b.total-a.total).slice(0,4);
-  const r2=42,circ2=2*Math.PI*r2;
-  const donut2=`<svg width="80" height="80" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="${r2}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
-    <circle cx="50" cy="50" r="${r2}" fill="none" stroke="var(--blue)" stroke-width="12" stroke-dasharray="${circ2}" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-    <circle cx="50" cy="50" r="${r2}" fill="none" stroke="var(--gold)" stroke-width="12" stroke-dasharray="${circ2}" stroke-dashoffset="${circ2*(1-workPct2/100)}" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-    <text x="50" y="47" text-anchor="middle" fill="var(--text)" font-family="DM Mono,monospace" font-size="11" font-weight="700">${workPct2}%</text>
-    <text x="50" y="60" text-anchor="middle" fill="var(--text3)" font-size="8">${lang==='ru'?'работы':'work'}</text>
-  </svg>`;
   document.getElementById('moreContent').innerHTML=`
     <div class="tab-page-title">${title}</div>
     <div style="padding:0 16px;display:flex;flex-direction:column;gap:10px">
-      <!-- Аналитика -->
-      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:4px 0">${lang==='ru'?'Аналитика':'Analytics'}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
-          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Проектов':'Projects'}</div>
-          <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--gold)">${db.objects.length}</div>
-        </div>
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
-          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Потрачено':'Spent'}</div>
-          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--green)">${fmtShort(workTotal2+matTotal2)}</div>
-        </div>
-        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center">
-          <div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Бюджет':'Budget'}</div>
-          <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${tb2>0?fmtShort(tb2):'—'}</div>
-        </div>
-      </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px">
-        ${donut2}
-        <div style="flex:1">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-            <div style="width:8px;height:8px;border-radius:2px;background:var(--gold)"></div>
-            <div style="font-size:12px;flex:1">${lang==='ru'?'Работы':'Labour'}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtShort(workTotal2)}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div style="width:8px;height:8px;border-radius:2px;background:var(--blue)"></div>
-            <div style="font-size:12px;flex:1">${lang==='ru'?'Материалы':'Materials'}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:12px;font-weight:700">${fmtShort(matTotal2)}</div>
-          </div>
-        </div>
-      </div>
-      ${db.objects.length>0?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px">${lang==='ru'?'По проектам':'By project'}</div>
-        ${db.objects.map(o=>{
-          const oFact=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posFact(p),0);
-          const pct=o.totalBudget>0?Math.min(oFact/o.totalBudget*100,100):0;
-          return`<div style="margin-bottom:10px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
-              <div style="font-size:13px;font-weight:600">${o.icon} ${tName(o)||o.name}</div>
-              <div style="font-size:11px;color:var(--text3)">${fmtShort(oFact)}${o.totalBudget?' / '+fmtShort(o.totalBudget):''}</div>
-            </div>
-            <div style="height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden">
-              <div style="height:100%;width:${pct}%;background:${pct>=80?'var(--green)':'var(--gold)'};border-radius:3px"></div>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`:''}
-      ${ctrs2.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px">${lang==='ru'?'Топ мастеров':'Top workers'}</div>
-        ${ctrs2.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)">
-          <div style="width:30px;height:30px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold)">${c.name[0]}</div>
-          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${c.name}</div><div style="font-size:10px;color:var(--text3)">${c.specialization||'—'}</div></div>
-          <div style="text-align:right"><div style="font-size:12px;font-weight:700;color:var(--green)">${fmtShort(c.paid)}</div>${c.debt>0?`<div style="font-size:10px;color:var(--red)">${fmtShort(c.debt)}</div>`:''}</div>
-        </div>`).join('')}
-      </div>`:''}
-      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:4px 0">${lang==='ru'?'Настройки':'Settings'}</div>
+      <button onclick="switchTab('analytics')" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-chart-bar" style="font-size:20px"></i> ${lang==='ru'?'Аналитика':'Analytics'}</button>
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px">
         <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">${lang==='ru'?'Язык':lang==='az'?'Dil':'Language'}</div>
         <div style="display:flex;gap:8px">
