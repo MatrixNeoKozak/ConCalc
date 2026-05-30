@@ -802,6 +802,72 @@ function renderAnalytics(){
       <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">Главная v2</div>
     </div>
     <div style="padding:0 16px">
+      <!-- Срочно -->
+      ${(()=>{
+        const today=new Date().toISOString().slice(0,10);
+        const items=[];
+        db.objects.forEach(o=>(o.stages||[]).forEach(s=>{
+          if(s.endDate&&s.status!=='done'){
+            const diff=Math.round((new Date(s.endDate)-new Date(today))/(1000*60*60*24));
+            if(diff<0)items.push({text:(tName(s)||s.name),obj:tName(o)||o.name,sub:(lang==='ru'?'Просрочено на ':'Overdue ')+Math.abs(diff)+(lang==='ru'?' дн.':' d'),overdue:true});
+            else if(diff<=3)items.push({text:(tName(s)||s.name),obj:tName(o)||o.name,sub:(lang==='ru'?'Через ':'In ')+diff+(lang==='ru'?' дн.':' d'),overdue:false});
+          }
+        }));
+        if(!items.length)return '';
+        return`<div style="background:rgba(204,123,123,.07);border:1px solid rgba(204,123,123,.2);border-radius:16px;padding:12px 14px;margin-bottom:12px">
+          <div style="font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:8px"><i class="ph ph-warning"></i> ${lang==='ru'?'Срочно':'Urgent'}</div>
+          ${items.map(u=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(204,123,123,.1)">
+            <div style="width:6px;height:6px;border-radius:50%;background:${u.overdue?'var(--red)':'var(--gold)'};flex-shrink:0"></div>
+            <div style="flex:1;font-size:13px;font-weight:600">${u.text} <span style="font-size:11px;color:var(--text3);font-weight:400">· ${u.obj}</span></div>
+            <div style="font-size:11px;color:${u.overdue?'var(--red)':'var(--gold)'};font-weight:600;flex-shrink:0">${u.sub}</div>
+          </div>`).join('')}
+        </div>`;
+      })()}
+      <!-- Сводка -->
+      ${(()=>{
+        const allPos=db.objects.flatMap(o=>(o.stages||[]).flatMap(s=>s.positions||[]));
+        const spent=allPos.reduce((a,p)=>a+posFact(p),0);
+        const budget=db.objects.reduce((a,o)=>a+(o.totalBudget||0),0);
+        const debt=db.objects.flatMap(o=>o.stages||[]).reduce((a,s)=>a+stageDebt(s),0);
+        const rem=budget-spent;
+        return`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px">
+            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${lang==='ru'?'Потрачено':'Spent'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--green)">${fmtShort(spent)}</div>
+            ${budget>0?`<div style="margin-top:6px;height:3px;background:rgba(255,255,255,.07);border-radius:2px"><div style="height:100%;width:${Math.min(spent/budget*100,100)}%;background:${spent>budget?'var(--red)':'var(--gold)'};border-radius:2px"></div></div>`:''}
+          </div>
+          <div style="background:var(--bg2);border:1px solid ${debt>0?'rgba(204,123,123,.2)':'var(--border)'};border-radius:14px;padding:12px">
+            <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${lang==='ru'?'К выплате':'To pay'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${debt>0?'var(--red)':'var(--text3)'}">${debt>0?fmtShort(debt):'—'}</div>
+            ${budget>0?`<div style="margin-top:6px;font-size:10px;color:var(--text3)">${lang==='ru'?'Остаток':'Left'}: ${fmtShort(Math.max(0,rem))}</div>`:''}
+          </div>
+        </div>`;
+      })()}
+      <!-- Кто работает -->
+      ${(()=>{
+        const working=[];
+        db.objects.forEach(o=>(o.stages||[]).forEach(s=>(s.positions||[]).forEach(p=>(p.works||[]).filter(w=>!w.done&&w.contractor).forEach(w=>{
+          if(!working.find(x=>x.name===w.contractor))
+            working.push({name:w.contractor,phone:w.phone||'',stage:tName(s)||s.name,obj:tName(o)||o.name,debt:Math.max(0,(w.contractAmount||0)-(w.paid||0))});
+        }))));
+        if(!working.length)return '';
+        return`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
+          <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border)">
+            <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-hammer"></i> ${lang==='ru'?'Сейчас работают':'Working now'} · ${working.length}</div>
+          </div>
+          ${working.map(w=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(201,170,124,.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:600">${w.name}</div>
+              <div style="font-size:11px;color:var(--text3)">${w.stage} · ${w.obj}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              ${w.debt>0?`<span style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</span>`:''}
+              ${w.phone?`<a href="tel:${w.phone}" onclick="event.stopPropagation()" style="width:30px;height:30px;border-radius:50%;background:rgba(128,200,154,.08);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+            </div>
+          </div>`).join('')}
+        </div>`;
+      })()}
       <!-- Проекты -->
       ${db.objects.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
         <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
