@@ -2069,7 +2069,9 @@ function addWork(stageId,posId){
   if(!ca){showToast(t('enterBudget'),'err');return;}
   updatePos(stageId,posId,p=>({...p,works:[...(p.works||[]),{id:newId(),name,contractAmount:ca,paid:pd,contractor:ctr,phone:phn,startDate:sd,endDate:ed,note,done:false}]}));
   if(ctr)upsertContractor(ctr,phn);
-  if(pd>0)addJournalEntry(db.activeObjectId,'payment',(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(pd)+(ctr?' → '+ctr:''),{amount:pd,contractor:ctr});
+  if(pd>0)addJournalEntry(db.activeObjectId,'payment',
+    (lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(pd)+(ca?' / '+lang==='ru'?'договор ':'contract '+fmtShort(ca):'')+(name?' · '+name:'')+(ctr?' → '+ctr:''),
+    {amount:pd,contract:ca,work:name,contractor:ctr});
   ['newWorkName','newWorkContract','newWorkPaid','newWorkContractor','newWorkPhone','newWorkNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.innerHTML='<i class="ph ph-calendar"></i> '+t('startDate');sd2.classList.remove('has-value');}
   const ed2=document.getElementById('nwEndDisp');if(ed2){ed2.innerHTML='<i class="ph ph-flag"></i> '+t('endDate');ed2.classList.remove('has-value');}
@@ -2182,9 +2184,11 @@ function saveWorkEdit(stageId,posId,workId){
   // Логируем если выплата изменилась
   if(newPaid!==oldPaid&&newPaid>0){
     const diff=newPaid-oldPaid;
+    const wName=patch.name||'';
+    const ca=patch.contractAmount||0;
     const text=diff>0
-      ?(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(diff)+(ctr?' → '+ctr:'')
-      :(lang==='ru'?'Выплата скорректирована: ':'Payment adjusted: ')+fmtShort(newPaid)+(ctr?' → '+ctr:'');
+      ?(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(diff)+(ca?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(ca):'')+(wName?' · '+wName:'')+(ctr?' → '+ctr:'')
+      :(lang==='ru'?'Выплата скорректирована: ':'Payment adjusted: ')+fmtShort(newPaid)+(wName?' · '+wName:'')+(ctr?' → '+ctr:'');
     addJournalEntry(db.activeObjectId,'payment',text,{amount:newPaid,contractor:ctr});
   }
   closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));
