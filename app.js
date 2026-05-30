@@ -1685,7 +1685,6 @@ function renderDashBottom(){
             </div>
           </div>`;
         }).join(''):`<div onclick="goJournal()" style="padding:16px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer">${lang==='ru'?'Нет записей — нажмите чтобы добавить':'No entries yet'}</div>`}
-        ${entries.length>0?`<button onclick="goJournal()" style="width:100%;background:none;border:none;padding:10px;color:var(--text3);font-size:12px;cursor:pointer;font-family:'Mulish',sans-serif">${lang==='ru'?'Открыть журнал →':'Open journal →'}</button>`:''}
       </div>`;
     })()}`;
 }
