@@ -841,6 +841,32 @@ function renderAnalytics(){
           </div>`;
         }).join('')}
       </div>`:''}
+      <!-- Задолженности -->
+      ${(()=>{
+        const debtors=loadContractors().map(c=>({...c,...getContractorStats(c.name)})).filter(c=>c.debt>0).sort((a,b)=>b.debt-a.debt);
+        if(!debtors.length)return '';
+        const totalDebt=debtors.reduce((a,c)=>a+c.debt,0);
+        return`<div style="background:var(--bg2);border:1px solid rgba(204,123,123,.2);border-radius:18px;margin-bottom:12px;overflow:hidden">
+          <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-warning"></i> ${lang==='ru'?'Задолженности':'Debts'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--red)">${fmtShort(totalDebt)}</div>
+          </div>
+          ${debtors.map(c=>`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border)">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(204,123,123,.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--red);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:600">${c.name}</div>
+              <div style="font-size:11px;color:var(--text3)">${c.specialization||''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+              <div style="text-align:right">
+                <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--red)">${fmtShort(c.debt)}</div>
+                <div style="font-size:10px;color:var(--text3)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(c.paid)}</div>
+              </div>
+              ${c.phone?`<a href="tel:${c.phone}" onclick="event.stopPropagation()" style="width:32px;height:32px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:16px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+            </div>
+          </div>`).join('')}
+        </div>`;
+      })()}
       <!-- Журнал -->
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
