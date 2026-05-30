@@ -119,7 +119,11 @@ function addJournalEntry(objId,type,text,meta){
 const JOURNAL_ICONS={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>',work_added:'<i class="ph ph-hard-hat"></i>',mat_added:'<i class="ph ph-package"></i>'};
 const JOURNAL_COLORS={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text2)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)',work_added:'var(--blue)',mat_added:'var(--gold)'};
 function goJournal(){
-  document.getElementById('pageDash').classList.add('page-hidden-left');
+  // Скрываем текущую страницу (дашборд или аналитику)
+  ['pageDash','pageAnalytics','pageMasters','pageProjects','pageMore'].forEach(pg=>{
+    const el=document.getElementById(pg);
+    if(el&&!el.classList.contains('page-hidden-right'))el.classList.add('page-hidden-left');
+  });
   document.getElementById('pageJournal').classList.remove('page-hidden-right');
   renderJournal();
 }
@@ -167,8 +171,19 @@ function renderJournal(){
 }
 function goBackJournal(){
   document.getElementById('pageJournal').classList.add('page-hidden-right');
-  document.getElementById('pageDash').classList.remove('page-hidden-left');
-  renderDash();setTimeout(initCarouselDots,150);
+  // Возвращаемся на страницу которая была скрыта
+  const prevPages=['pageDash','pageAnalytics','pageMasters','pageProjects','pageMore'];
+  let returned=false;
+  prevPages.forEach(pg=>{
+    const el=document.getElementById(pg);
+    if(el&&el.classList.contains('page-hidden-left')){
+      el.classList.remove('page-hidden-left');
+      if(pg==='pageDash'){renderDash();setTimeout(initCarouselDots,150);}
+      else if(pg==='pageAnalytics'){renderAnalytics();}
+      returned=true;
+    }
+  });
+  if(!returned){renderDash();setTimeout(initCarouselDots,150);}
 }
 function journalInputHint(inp){
   const val=inp.value;
