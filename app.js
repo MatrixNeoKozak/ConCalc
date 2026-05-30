@@ -899,21 +899,6 @@ function renderAnalytics(){
         }).join('')}
         <div onclick="addObjectPrompt()" style="flex-shrink:0;width:56px;background:none;border:2px dashed rgba(201,170,124,.2);border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer"><i class="ph ph-plus"></i></div>
       </div>
-      <!-- РАБОТАЮТ -->
-      ${working.length?`<div style="margin-bottom:14px">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px"><i class="ph ph-hammer"></i> ${lang==='ru'?'Сейчас работают':'On site'} · ${working.length}</div>
-        ${working.map(w=>`<div style="background:var(--bg3);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
-          <div style="width:36px;height:36px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
-          <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:700">${w.name}</div>
-            <div style="font-size:11px;color:var(--text3);margin-top:1px">${w.stage}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            ${w.debt>0?`<div style="text-align:right"><div style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</div><div style="font-size:9px;color:var(--text3)">${lang==='ru'?'долг':'debt'}</div></div>`:'<i class="ph ph-check-circle" style="color:var(--green);font-size:18px"></i>'}
-            ${w.phone?`<a href="tel:${w.phone}" style="width:32px;height:32px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
-          </div>
-        </div>`).join('')}
-      </div>`:''}
       <!-- ЗАДОЛЖЕННОСТИ -->
       ${debtors.length?`<div style="margin-bottom:14px">
         <div style="font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px"><i class="ph ph-warning"></i> ${lang==='ru'?'К выплате':'Debts'} · ${fmtShort(debtors.reduce((a,c)=>a+c.debt,0))}</div>
@@ -932,26 +917,17 @@ function renderAnalytics(){
           </div>
         </div>`).join('')}
       </div>`:''}
-      <!-- ЖУРНАЛ как лента -->
-      ${entries.length?`<div style="margin-bottom:14px">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
-          <span><i class="ph ph-list"></i> ${lang==='ru'?'Лента событий':'Activity'}</span>
-          <button onclick="goJournal()" style="background:none;border:none;color:var(--gold);font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">${lang==='ru'?'Все →':'All →'}</button>
+      <!-- ЖУРНАЛ свёрнутый -->
+      <div style="background:var(--bg3);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="goJournal()">
+        <div style="display:flex;align-items:center;gap:8px">
+          <i class="ph ph-list" style="color:var(--text3);font-size:16px"></i>
+          <div>
+            <div style="font-size:13px;font-weight:600">${lang==='ru'?'Журнал событий':'Activity log'}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,40)+(entries[0].text.length>40?'…':''):lang==='ru'?'Нет записей':'No entries'}</div>
+          </div>
         </div>
-        ${entries.map(e=>{
-          const d=new Date(e.ts);
-          const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
-          const icon=iconMap[e.type]||'<i class="ph ph-info"></i>';
-          const color=colorMap[e.type]||'var(--text3)';
-          return`<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px" onclick="goJournal()">
-            <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;color:${color};flex-shrink:0">${icon}</div>
-            <div style="flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;cursor:pointer">
-              <div style="font-size:13px;line-height:1.4;margin-bottom:3px">${e.text}</div>
-              <div style="font-size:10px;color:var(--text3)">${dateStr}</div>
-            </div>
-          </div>`;
-        }).join('')}
-      </div>`:`<div onclick="goJournal()" style="text-align:center;padding:24px;color:var(--text3);font-size:13px;cursor:pointer;background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:14px"><i class="ph ph-list" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4"></i>${lang==='ru'?'Журнал пуст — нажмите чтобы добавить':'Journal empty'}</div>`}
+        <i class="ph ph-arrow-right" style="color:var(--gold);font-size:16px;flex-shrink:0"></i>
+      </div>
     </div>`;
 }
 let _calcMode='concrete';
