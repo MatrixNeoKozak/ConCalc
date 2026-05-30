@@ -1704,45 +1704,63 @@ function renderDetail(){
   const s=stages().find(st=>st.id===activeStageId);if(!s)return;
   const sm=stageSmeta(s),fc=stageFact(s),fp=sm>0?Math.min(fc/sm*100,100):0;
   const positions=s.positions||[];
+  const debt=stageDebt(s);
+  const donePct=positions.length>0?Math.round(positions.filter(p=>p.status==='done').length/positions.length*100):0;
   document.getElementById('detailHero').innerHTML=`
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
       <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
       <button class="btn btn-icon btn-sm" onclick="editStage(${s.id})" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
     </div>
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px">
-      <div style="flex:1;min-width:0"><div style="font-size:28px;margin-bottom:5px">${s.icon}</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
+      <div style="font-size:36px">${s.icon}</div>
+      <div style="flex:1;min-width:0">
         <div class="detail-hero-name">${tName(s)}</div>
-        <div class="detail-hero-sub">${t('factShort')}: ${fmt(fc)} · ${t('debt')}: ${stageDebt(s)>0?fmt(stageDebt(s)):'—'}</div>
-      ${s.note?`<div style="font-size:12px;color:var(--text2);margin-top:4px;padding-bottom:4px">${s.note}</div>`:''}
-      ${s.endDate?`<div style="font-size:11px;color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'};padding-bottom:6px"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+        ${s.endDate?`<div style="font-size:11px;color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+        ${s.note?`<div style="font-size:12px;color:var(--text2);margin-top:3px;font-style:italic">${s.note}</div>`:''}
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:700;color:${s.color}">${donePct}%</div>
+        <div style="font-size:10px;color:var(--text3)">${positions.filter(p=>p.status==='done').length}/${positions.length} ${lang==='ru'?'поз.':'pos.'}</div>
+      </div>
     </div>
-      <div>${ringHTML(fp,s.color,64)}</div></div>
-    <div class="detail-two-bar"><div class="dtb-fact" style="width:${fp}%;background:${s.color}"></div></div>`;
+    <div style="height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-bottom:2px">
+      <div style="height:100%;width:${fp}%;background:${s.color};border-radius:3px;transition:width .5s"></div>
+    </div>`;
   document.getElementById('detailContent').innerHTML=`
-    <div class="stat-grid" style="margin-top:4px">
-      <div class="stat-box"><div class="stat-lbl">${t('factShort')}</div><div class="stat-val c-green">${fmtShort(fc)}</div></div>
-      <div class="stat-box"><div class="stat-lbl">${t('debt')}</div><div class="stat-val" style="color:${stageDebt(s)>0?'var(--red)':'var(--text3)'}">${stageDebt(s)>0?fmtShort(stageDebt(s)):'—'}</div></div>
-      <div class="stat-box"><div class="stat-lbl">${t('positions')}</div><div class="stat-val">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;margin-bottom:16px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${t('factShort')}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--green)">${fmtShort(fc)}</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid ${debt>0?'rgba(204,123,123,.3)':'var(--border)'};border-radius:12px;padding:12px;text-align:center">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${t('debt')}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:${debt>0?'var(--red)':'var(--text3)'}">${debt>0?fmtShort(debt):'—'}</div>
+      </div>
+      <div style="background:${sm>0?'var(--bg2)':'var(--bg2)'};border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">${lang==='ru'?'Смета':'Budget'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${sm>0?fmtShort(sm):'—'}</div>
+      </div>
     </div>
-    <div class="section-title">${t('positions')}</div>
-    ${positions.map((p,i)=>{
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="section-title" style="margin:0">${t('positions')}</div>
+    </div>
+    ${positions.slice().sort((a,b)=>{const o={'active':0,'idle':1,'done':2};return (o[a.status]??1)-(o[b.status]??1);}).map((p,i)=>{
       const ps=posSmeta(p),pf=posFact(p);
       const wc=(p.works||[]).length,mc=(p.mats||[]).length;
-      const sc=p.status==='done'?'pos-status-done':p.status==='active'?'pos-status-active':'pos-status-idle';
-      const sl=p.status==='done'?t('statusDone'):p.status==='active'?t('statusActive'):t('statusIdle');
-      const sp=p.status==='done'?'status-done':p.status==='active'?'status-active':'status-idle';
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
-      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${pOverdue?'var(--red)':pDebt>0?'rgba(204,123,123,.4)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)'};cursor:pointer" onclick="handlePosClick(event,${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+      const borderCol=pOverdue?'var(--red)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)';
+      const dotCol=p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'rgba(255,255,255,.2)';
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${borderCol};cursor:pointer" onclick="handlePosClick(event,${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
         <div class="pos-card-header">
-          <div class="pos-status-dot ${sc}"></div>
+          <div style="width:10px;height:10px;border-radius:50%;background:${dotCol};flex-shrink:0;box-shadow:${p.status==='active'?'0 0 6px '+dotCol:'none'}"></div>
           <div class="pos-card-name">${p.name}</div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-
-            <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${fmtShort(ps)}</div>
-
-          </div>
+          <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);flex-shrink:0">${fmtShort(ps)}</div>
         </div>
-        ${(wc>0||mc>0)?`<div style="padding:6px 14px 10px;border-top:1px solid var(--border);background:rgba(0,0,0,.1)"><div style="font-size:11px;color:var(--text3);display:flex;gap:14px;flex-wrap:wrap">${wc>0?`<span><i class="ph ph-hard-hat"></i> ${wc}</span>`:''} ${mc>0?`<span><i class="ph ph-package"></i> ${mc}</span>`:''} ${posDebt(p)>0?'<span style="color:var(--red);margin-left:auto;font-weight:700"><i class="ph ph-warning"></i> '+fmtShort(posDebt(p))+'</span>':''}</div></div>`:''}
+        ${(wc>0||mc>0||pDebt>0)?`<div style="padding:5px 14px 9px;border-top:1px solid var(--border);background:rgba(0,0,0,.1);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          ${wc>0?`<span style="font-size:11px;color:var(--text3)"><i class="ph ph-hard-hat"></i> ${wc}</span>`:''}
+          ${mc>0?`<span style="font-size:11px;color:var(--text3)"><i class="ph ph-package"></i> ${mc}</span>`:''}
+          ${pDebt>0?`<span style="font-size:11px;color:var(--red);font-weight:700;margin-left:auto"><i class="ph ph-warning"></i> ${fmtShort(pDebt)}</span>`:''}
+        </div>`:''}
       </div>`;
     }).join('')}
     ${positions.length===0?`<div class="empty" style="padding:24px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:8px;color:var(--text2)"><i class="ph ph-list"></i></div><div style="font-size:13px">${lang==='ru'?'Нет позиций':lang==='az'?'Mövqe yoxdur':'No positions'}</div></div>`:''}
@@ -1751,7 +1769,9 @@ function renderDetail(){
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
       <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
     </div>
-    <button onclick="confirmDeleteStage(${s.id})" style="width:100%;margin-top:6px;background:none;border:1px solid rgba(204,123,123,.2);color:rgba(204,123,123,.5);border-radius:10px;padding:8px;font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer">${t('deleteStage')}</button>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center">
+      <button onclick="confirmDeleteStage(${s.id})" style="background:none;border:none;color:rgba(204,123,123,.4);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:4px 12px">${t('deleteStage')}</button>
+    </div>
     <div style="height:8px"></div>`;
 }
 // ── POS PAGE (Works & Mats inside position) ──
