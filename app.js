@@ -802,6 +802,46 @@ function renderAnalytics(){
       <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">Главная v2</div>
     </div>
     <div style="padding:0 16px">
+      <!-- Проекты -->
+      ${db.objects.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
+        <div style="padding:12px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-folder-open"></i> ${lang==='ru'?'Проекты':'Projects'}</div>
+          <button onclick="openProjectsPage()" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">${lang==='ru'?'Все →':'All →'}</button>
+        </div>
+        ${db.objects.map(o=>{
+          const oFact=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posFact(p),0);
+          const oSmeta=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posSmeta(p),0);
+          const pct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
+          const oDebt=(o.stages||[]).reduce((a,s)=>a+stageDebt(s),0);
+          const doneStages=(o.stages||[]).filter(s=>s.status==='done').length;
+          const isActive=o.id===db.activeObjectId;
+          const col=pct>=80?'var(--green)':'var(--gold)';
+          return`<div onclick="switchObject(${o.id})" style="padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;background:${isActive?'rgba(201,170,124,.04)':'none'}">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <div style="font-size:22px">${o.icon}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px">
+                  ${tName(o)||o.name}
+                  ${isActive?'<span style="font-size:10px;color:var(--gold)">●</span>':''}
+                </div>
+                <div style="font-size:11px;color:var(--text3)">${(o.stages||[]).length} ${lang==='ru'?'эт.':'stages'} · ${doneStages} ${lang==='ru'?'готово':'done'}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0">
+                <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:${col}">${Math.round(pct)}%</div>
+                ${oDebt>0?`<div style="font-size:10px;color:var(--red);font-weight:600">${fmtShort(oDebt)}</div>`:''}
+              </div>
+            </div>
+            <div style="height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden">
+              <div style="height:100%;width:${pct}%;background:${col};border-radius:2px;transition:width .5s"></div>
+            </div>
+            ${o.totalBudget>0?`<div style="display:flex;justify-content:space-between;margin-top:5px">
+              <div style="font-size:10px;color:var(--text3)">${lang==='ru'?'Потрачено':'Spent'}: ${fmtShort(oFact)}</div>
+              <div style="font-size:10px;color:var(--text3)">${lang==='ru'?'Бюджет':'Budget'}: ${fmtShort(o.totalBudget)}</div>
+            </div>`:''}
+          </div>`;
+        }).join('')}
+      </div>`:''}
+      <!-- Журнал -->
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
           <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}${o?' · '+( tName(o)||o.name):''}</div>
