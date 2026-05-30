@@ -314,7 +314,7 @@ function homeAddNote(){
   saveDB();
   inp.value='';
   renderAnalytics();
-  showToast(lang==='ru'?'Записано':'Saved');
+  showToast(l3('Записано','Yadda saxlandı','Saved'));
 }
 function addJournalNote(){
   const inp=document.getElementById('journalNoteInput');
@@ -368,7 +368,7 @@ function addJournalNote(){
   document.getElementById('journalHintBox').style.display='none';
   document.getElementById('journalActionPreview').style.display='none';
   renderJournal();
-  showToast(lang==='ru'?'Записано':'Saved');
+  showToast(l3('Записано','Yadda saxlandı','Saved'));
 }
 function deleteJournalEntry(entryId){
   const o=curObj();if(!o)return;
@@ -882,7 +882,7 @@ function showAnalytics(){
     <div class="modal-title">${lang==='ru'?'Аналитика':'Analytics'}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
       <div style="background:var(--bg3);border-radius:12px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Проектов':'Projects'}</div><div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--gold)">${db.objects.length}</div></div>
-      <div style="background:var(--bg3);border-radius:12px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Потрачено':'Spent'}</div><div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--green)">${fmtShort(workTotal+matTotal)}</div></div>
+      <div style="background:var(--bg3);border-radius:12px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);margin-bottom:4px">${l3('Потрачено','Xərcləndi','Spent')}</div><div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--green)">${fmtShort(workTotal+matTotal)}</div></div>
       <div style="background:var(--bg3);border-radius:12px;padding:10px;text-align:center"><div style="font-size:9px;color:var(--text3);margin-bottom:4px">${lang==='ru'?'Бюджет':'Budget'}</div><div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${totalBudget>0?fmtShort(totalBudget):'—'}</div></div>
     </div>
     <div style="background:var(--bg3);border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:14px">
@@ -906,13 +906,13 @@ function renderAnalytics(){
     el.innerHTML=`
       <div style="background:linear-gradient(160deg,#1e1a10 0%,#181510 40%,#0f1218 100%);border-bottom:1px solid rgba(201,170,124,.15);padding:calc(var(--top) + 16px) 24px 40px;position:relative;overflow:hidden">
         <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px">${greetTxt} 👋</div>
-        <div style="font-size:11px;color:rgba(255,255,255,.35)">${lang==='ru'?'Добро пожаловать в Construct':'Welcome to Construct'}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.35)">${l3('Добро пожаловать в Construct','Construct-ə xoş gəldiniz','Welcome to Construct')}</div>
       </div>
       <div style="padding:40px 16px;text-align:center">
         <div style="font-size:48px;margin-bottom:16px">🏗</div>
-        <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:8px">${lang==='ru'?'Начните стройку':'Start building'}</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:8px">${l3('Начните стройку','Tikintiyə başlayın','Start building')}</div>
         <div style="font-size:14px;color:var(--text2);margin-bottom:28px;line-height:1.6">${lang==='ru'?'Создайте первый проект чтобы начать отслеживать бюджет и этапы':'Create your first project to track budget and stages'}</div>
-        <button onclick="addObjectPrompt()" class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px">＋ ${lang==='ru'?'Новый проект':'New project'}</button>
+        <button onclick="addObjectPrompt()" class="btn btn-primary" style="max-width:240px;margin:0 auto;font-size:15px;padding:14px 24px">＋ ${l3('Новый проект','Yeni layihə','New project')}</button>
       </div>`;
     return;
   }
@@ -958,7 +958,7 @@ function renderAnalytics(){
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
             <div>
               <div style="font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--text)">${greetTxt} 👋</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:3px">${db.objects.length} ${lang==='ru'?'проектов':'projects'} · ${lang==='ru'?'общий бюджет':'total budget'}</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.35);margin-top:3px">${db.objects.length} ${l3('проектов','layihə','projects')} · ${l3('общий бюджет','ümumi büdcə','total budget')}</div>
             </div>
             <div style="font-size:18px;cursor:pointer" onclick="switchTab('more')" title="${_fbUser?_fbUser.email:'Не авторизован'}">${syncIcon||'👤'}</div>
           </div>
@@ -971,19 +971,19 @@ function renderAnalytics(){
           <!-- 3 метрики -->
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0">
             <div style="padding-right:16px;border-right:1px solid rgba(255,255,255,.07)">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Потрачено':'Spent'}</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Потрачено','Xərcləndi','Spent')}</div>
               <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--green);white-space:nowrap">${fmtShort(totalSpent)}</div>
             </div>
             <div style="padding:0 16px;border-right:1px solid rgba(255,255,255,.07)">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Остаток':'Left'}</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Остаток','Qalıq','Left')}</div>
               <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'};white-space:nowrap">${totalBudget>0?fmtShort(remaining):'—'}</div>
             </div>
             <div style="padding-left:16px">
-              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Долги':'Debts'}</div>
+              <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${l3('Долги','Borçlar','Debts')}</div>
               <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'};white-space:nowrap">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
             </div>
           </div>
-          <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
+          <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${l3('использовано','istifadə','used')}</div>
         </div>
       </div>
     <div style="padding:0 16px;margin-top:14px">
@@ -1038,14 +1038,14 @@ function renderAnalytics(){
           <div style="display:flex;align-items:center;gap:8px">
             <i class="ph ph-list" style="color:var(--text3);font-size:16px"></i>
             <div>
-              <div style="font-size:13px;font-weight:600">${lang==='ru'?'Журнал':'Activity'}</div>
-              <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,38)+(entries[0].text.length>38?'…':''):lang==='ru'?'Нет записей':'No entries'}</div>
+              <div style="font-size:13px;font-weight:600">${l3('Журnal','Jurnal','Activity')}</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,38)+(entries[0].text.length>38?'…':''):l3('Нет записей','Qeyd yoxdur','No entries')}</div>
             </div>
           </div>
           <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px;flex-shrink:0"></i>
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding:8px 14px">
-          <input type="text" id="homeQuickNote" placeholder="${lang==='ru'?'Быстрая заметка...':'Quick note...'}" style="flex:1;background:none;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-user-select:text;user-select:text" onkeydown="if(event.key==='Enter'){homeAddNote();}" />
+          <input type="text" id="homeQuickNote" placeholder="${l3('Быстрая заметка...','Sürətli qeyd...','Quick note...')}" style="flex:1;background:none;border:none;color:var(--text);font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-user-select:text;user-select:text" onkeydown="if(event.key==='Enter'){homeAddNote();}" />
           <button onclick="homeAddNote()" style="background:none;border:none;color:var(--gold);font-size:18px;cursor:pointer;padding:4px"><i class="ph ph-paper-plane-right"></i></button>
         </div>
       </div>
@@ -1171,7 +1171,7 @@ function renderMore(){
       <button onclick="pinSettings()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-lock" style="font-size:20px"></i> PIN</button>
       <!-- Firebase Auth -->
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">☁️ ${lang==='ru'?'Облачный аккаунт':'Cloud account'}</div>
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">☁️ ${l3('Облачный аккаунт','Bulud hesabı','Cloud account')}</div>
         ${_fbUser?`
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
             <img src="${_fbUser.photoURL||''}" style="width:36px;height:36px;border-radius:50%;${_fbUser.photoURL?'':'display:none'}"/>
@@ -1181,14 +1181,14 @@ function renderMore(){
             </div>
           </div>
           <div style="display:flex;gap:8px">
-            <button onclick="cloudSave();showToast('Синхронизировано ✓')" class="btn btn-sm" style="flex:1;background:rgba(128,200,154,.1);color:var(--green);border:1px solid rgba(128,200,154,.2)">☁️ ${lang==='ru'?'Синхронизировать':'Sync now'}</button>
-            <button onclick="signOut()" class="btn btn-sm btn-secondary">${lang==='ru'?'Выйти':'Sign out'}</button>
+            <button onclick="cloudSave();showToast('Синхронизировано ✓')" class="btn btn-sm" style="flex:1;background:rgba(128,200,154,.1);color:var(--green);border:1px solid rgba(128,200,154,.2)">☁️ ${l3('Синхronizasiya','Sinxronizasiya','Sync now')}</button>
+            <button onclick="signOut()" class="btn btn-sm btn-secondary">${l3('Выйти','Çıxış','Sign out')}</button>
           </div>
         `:`
           <div style="font-size:13px;color:var(--text2);margin-bottom:10px">${lang==='ru'?'Войдите чтобы данные сохранялись в облаке и были доступны на всех устройствах':'Sign in to sync data across devices'}</div>
           <button onclick="signInWithGoogle()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:white;color:#1f1f1f;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">
             <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
-            ${lang==='ru'?'Войти через Google':'Sign in with Google'}
+            ${l3('Войти через Google','Google ilə daxil ol','Sign in with Google')}
           </button>
         `}
       </div>
@@ -1949,7 +1949,7 @@ function renderDash(){
         <div class="proj-carousel-stats">
           <div class="proj-carousel-stat">
             <div class="proj-carousel-stat-val" style="color:var(--green)">${fmtShort(oFact)}</div>
-            <div class="proj-carousel-stat-lbl">${lang==='ru'?'Потрачено':'Spent'}</div>
+            <div class="proj-carousel-stat-lbl">${l3('Потрачено','Xərcləndi','Spent')}</div>
           </div>
           <div style="width:1px;background:var(--border)"></div>
           <div class="proj-carousel-stat">
@@ -1959,8 +1959,8 @@ function renderDash(){
           <div style="width:1px;background:var(--border)"></div>
           <div class="proj-carousel-stat">
             ${oDebt>0
-              ?`<div class="proj-carousel-stat-val" style="color:var(--red)">${fmtShort(oDebt)}</div><div class="proj-carousel-stat-lbl" style="color:var(--red)">${lang==='ru'?'К выплате':'To pay'}</div>`
-              :`<div class="proj-carousel-stat-val" style="color:${isOverBudget?'var(--red)':'var(--text)'}">${budgetLeft!==null?fmtShort(Math.abs(budgetLeft)):'—'}</div><div class="proj-carousel-stat-lbl" style="color:${isOverBudget?'var(--red)':'var(--text3)'}">${isOverBudget?(lang==='ru'?'Перерасход':'Over'):(lang==='ru'?'Остаток':'Left')}</div>`
+              ?`<div class="proj-carousel-stat-val" style="color:var(--red)">${fmtShort(oDebt)}</div><div class="proj-carousel-stat-lbl" style="color:var(--red)">${l3('К выплате','Ödəniləcək','To pay')}</div>`
+              :`<div class="proj-carousel-stat-val" style="color:${isOverBudget?'var(--red)':'var(--text)'}">${budgetLeft!==null?fmtShort(Math.abs(budgetLeft)):'—'}</div><div class="proj-carousel-stat-lbl" style="color:${isOverBudget?'var(--red)':'var(--text3)'}">${isOverBudget?(lang==='ru'?'Перерасход':'Over'):(l3('Остаток','Qalıq','Left'))}</div>`
             }
           </div>
         </div>
@@ -2731,8 +2731,8 @@ function exportPDF(){
       <div class="stage-sub">${positions.filter(p=>p.status==='done').length}/${positions.length} ${lang==='ru'?'позиций':'positions'}${s.endDate?' · 🏁 '+s.endDate.split('-').reverse().join('.'):''}${s.note?' · '+s.note:''}</div></div>
       <div class="stage-pct" style="color:${s.color}">${Math.round(sp)}%</div></div>
       <div class="stage-stats">
-        <div class="stat-cell"><div class="stat-label">${lang==='ru'?'Потрачено':'Spent'}</div><div class="stat-value green">${fmt(fc)}</div></div>
-        <div class="stat-cell"><div class="stat-label">${lang==='ru'?'К выплате':'To pay'}</div><div class="stat-value ${sd>0?'red':'grey'}">${sd>0?fmt(sd):'—'}</div></div>
+        <div class="stat-cell"><div class="stat-label">${l3('Потрачено','Xərcləndi','Spent')}</div><div class="stat-value green">${fmt(fc)}</div></div>
+        <div class="stat-cell"><div class="stat-label">${l3('К выплате','Ödəniləcək','To pay')}</div><div class="stat-value ${sd>0?'red':'grey'}">${sd>0?fmt(sd):'—'}</div></div>
         <div class="stat-cell"><div class="stat-label">${lang==='ru'?'Позиции':'Positions'}</div><div class="stat-value">${positions.filter(p=>p.status==='done').length}/${positions.length}</div></div>
       </div>${posHTML}</div>`;
   }).join('');
@@ -2766,8 +2766,8 @@ function exportPDF(){
   @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
   <div class="doc-header"><div><div class="doc-title">${obj.icon} ${tName(obj)||obj.name}</div><div class="doc-sub">${lang==='ru'?'Отчёт о бюджете строительства':'Construction budget report'}</div></div><div style="font-size:11px;color:#888">${dateStr}</div></div>
   <div class="summary">
-    <div class="sum-box" style="border-top:3px solid #80C89A"><div class="sum-lbl">${lang==='ru'?'Потрачено':'Spent'}</div><div class="sum-val green">${fmt(tf)}</div></div>
-    <div class="sum-box" style="border-top:3px solid #CC7B7B"><div class="sum-lbl">${lang==='ru'?'К выплате':'To pay'}</div><div class="sum-val ${totalDebt>0?'red':'grey'}">${totalDebt>0?fmt(totalDebt):'—'}</div></div>
+    <div class="sum-box" style="border-top:3px solid #80C89A"><div class="sum-lbl">${l3('Потрачено','Xərcləndi','Spent')}</div><div class="sum-val green">${fmt(tf)}</div></div>
+    <div class="sum-box" style="border-top:3px solid #CC7B7B"><div class="sum-lbl">${l3('К выплате','Ödəniləcək','To pay')}</div><div class="sum-val ${totalDebt>0?'red':'grey'}">${totalDebt>0?fmt(totalDebt):'—'}</div></div>
     <div class="sum-box" style="border-top:3px solid #7BB8CC"><div class="sum-lbl">${lang==='ru'?'Бюджет':'Budget'}</div><div class="sum-val blue">${tb>0?fmt(tb):'—'}</div></div>
   </div>
   ${stHTML}
@@ -2866,6 +2866,7 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
 
 
 
