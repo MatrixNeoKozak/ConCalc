@@ -1550,6 +1550,7 @@ function goBack(){
 }
 // ── DASH ──
 function renderDash(){
+  setTimeout(initCarouselDots,100);
   if(db.objects.length===0){
     const hr=new Date().getHours();
     const greet=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):lang==='az'?(hr<12?'Sabahınız xeyir':hr<17?'Günortanız xeyir':'Axşamınız xeyir'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
