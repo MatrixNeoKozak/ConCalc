@@ -843,15 +843,15 @@ function renderAnalytics(){
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0">
             <div style="padding-right:16px;border-right:1px solid rgba(255,255,255,.07)">
               <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Потрачено':'Spent'}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--green)">${fmtShort(totalSpent)}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:var(--green);white-space:nowrap">${fmtShort(totalSpent)}</div>
             </div>
             <div style="padding:0 16px;border-right:1px solid rgba(255,255,255,.07)">
               <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Остаток':'Left'}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'}">${totalBudget>0?fmtShort(remaining):'—'}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'};white-space:nowrap">${totalBudget>0?fmtShort(remaining):'—'}</div>
             </div>
             <div style="padding-left:16px">
               <div style="font-size:9px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">${lang==='ru'?'Долги':'Debts'}</div>
-              <div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'}">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
+              <div style="font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'};white-space:nowrap">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
             </div>
           </div>
           <div style="margin-top:14px;font-size:11px;color:rgba(201,170,124,.4)">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
