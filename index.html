@@ -76,6 +76,23 @@
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const _fbConfig={
+  apiKey:"AIzaSyBo8eIujjdIIwN2j8qUD4UyQF1zZKSJDVE",
+  authDomain:"construct-84360.firebaseapp.com",
+  projectId:"construct-84360",
+  storageBucket:"construct-84360.firebasestorage.app",
+  messagingSenderId:"356011986506",
+  appId:"1:356011986506:web:806f1015dc76c3bb7060b3"
+};
+firebase.initializeApp(_fbConfig);
+const _fbAuth=firebase.auth();
+const _fbDb=firebase.firestore();
+</script>
 <script src="app.js"></script>
 </body>
 </html>

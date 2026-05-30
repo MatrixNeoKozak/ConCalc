@@ -106,7 +106,88 @@ function updateStorageBadge(){
   const el=document.getElementById('storageBadge');
   if(el)el.textContent='💾 '+_storageSource;
 }
-function saveDB(){idbSave(db);updateTabLabels();}
+function saveDB(){idbSave(db);updateTabLabels();localStorage.setItem('db_updated',String(Date.now()));cloudSave();}
+
+// ── FIREBASE CLOUD ──
+let _fbUser=null;
+let _cloudSaveTimer=null;
+
+function cloudSave(){
+  if(!_fbUser)return;
+  // Дебаунс — не чаще раза в 3 секунды
+  clearTimeout(_cloudSaveTimer);
+  _cloudSaveTimer=setTimeout(async()=>{
+    try{
+      await _fbDb.collection('users').doc(_fbUser.uid).set({
+        data:JSON.stringify(db),
+        updated:Date.now(),
+        version:1
+      });
+    }catch(e){console.warn('Cloud save failed:',e.message);}
+  },3000);
+}
+
+async function cloudLoad(){
+  if(!_fbUser)return null;
+  try{
+    const doc=await _fbDb.collection('users').doc(_fbUser.uid).get();
+    if(doc.exists()){
+      const d=doc.data();
+      return{data:JSON.parse(d.data),updated:d.updated};
+    }
+  }catch(e){console.warn('Cloud load failed:',e.message);}
+  return null;
+}
+
+async function signInWithGoogle(){
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    await _fbAuth.signInWithPopup(provider);
+  }catch(e){showToast('Ошибка входа: '+e.message,'err');}
+}
+
+function signOut(){
+  _fbAuth.signOut();
+  _fbUser=null;
+  renderMore();
+  showToast(lang==='ru'?'Вышли из аккаунта':'Signed out');
+}
+
+// Слушаем статус авторизации
+_fbAuth.onAuthStateChanged(async user=>{
+  _fbUser=user;
+  if(user){
+    // Пробуем загрузить облачные данные
+    const cloud=await cloudLoad();
+    if(cloud){
+      const localUpdated=parseInt(localStorage.getItem('db_updated')||'0');
+      if(cloud.updated>localUpdated&&cloud.data.objects?.length>0){
+        // Облако новее — берём его
+        db=cloud.data;
+        idbSave(db);
+        localStorage.setItem('db_updated',String(cloud.updated));
+        renderDash();setTimeout(initCarouselDots,150);
+        showToast(lang==='ru'?'Данные синхронизированы ☁️':'Synced from cloud ☁️');
+      } else if(db.objects?.length>0){
+        // Локальные данные новее — пушим в облако
+        cloudSave();
+      }
+    } else if(db.objects?.length>0){
+      // Аккаунт новый — заливаем локальные данные
+      cloudSave();
+    }
+    updateCloudBadge();
+    renderMore();
+  } else {
+    updateCloudBadge();
+  }
+});
+
+function updateCloudBadge(){
+  const badge=document.getElementById('cloudBadge');
+  if(!badge)return;
+  badge.textContent=_fbUser?'☁️ '+(_fbUser.displayName||_fbUser.email):'—';
+}
 
 // ── ЖУРНАЛ ──
 function addJournalEntry(objId,type,text,meta){
@@ -1047,6 +1128,29 @@ function renderMore(){
       <button id="moreImportBtn" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px;width:100%"><i class="ph ph-download" style="font-size:20px"></i> ${lang==='ru'?'Импорт JSON':'Import JSON'}</button>
       <button onclick="showCalc()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-calculator" style="font-size:20px"></i> ${lang==='ru'?'Калькулятор материалов':'Material calculator'}</button>
       <button onclick="pinSettings()" class="btn btn-secondary" style="justify-content:flex-start;gap:12px;padding:16px"><i class="ph ph-lock" style="font-size:20px"></i> PIN</button>
+      <!-- Firebase Auth -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">☁️ ${lang==='ru'?'Облачный аккаунт':'Cloud account'}</div>
+        ${_fbUser?`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <img src="${_fbUser.photoURL||''}" style="width:36px;height:36px;border-radius:50%;${_fbUser.photoURL?'':'display:none'}"/>
+            <div>
+              <div style="font-size:13px;font-weight:600">${_fbUser.displayName||''}</div>
+              <div style="font-size:11px;color:var(--text3)">${_fbUser.email||''}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onclick="cloudSave();showToast('Синхронизировано ✓')" class="btn btn-sm" style="flex:1;background:rgba(128,200,154,.1);color:var(--green);border:1px solid rgba(128,200,154,.2)">☁️ ${lang==='ru'?'Синхронизировать':'Sync now'}</button>
+            <button onclick="signOut()" class="btn btn-sm btn-secondary">${lang==='ru'?'Выйти':'Sign out'}</button>
+          </div>
+        `:`
+          <div style="font-size:13px;color:var(--text2);margin-bottom:10px">${lang==='ru'?'Войдите чтобы данные сохранялись в облаке и были доступны на всех устройствах':'Sign in to sync data across devices'}</div>
+          <button onclick="signInWithGoogle()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:white;color:#1f1f1f;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+            ${lang==='ru'?'Войти через Google':'Sign in with Google'}
+          </button>
+        `}
+      </div>
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;font-size:11px;color:var(--text3);display:flex;align-items:center;gap:10px">
         <i class="ph ph-coins" style="font-size:16px"></i>
         ${lang==='ru'?'Данные хранятся на устройстве':'Data stored on device'}
