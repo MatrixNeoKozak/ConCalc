@@ -1822,7 +1822,7 @@ function renderPos(){
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
             <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
-            ${!w.done?`<button onclick="event.stopPropagation();quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
+            ${(w.contractAmount||0)>(w.paid||0)?`<button onclick="event.stopPropagation();quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
           </div>
           <button class="pos-item-del" onclick="deleteWork(${s.id},${p.id},${w.id})">×</button>
         </div>`;
