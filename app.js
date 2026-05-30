@@ -961,8 +961,8 @@ function renderAnalytics(){
           <!-- Шапка -->
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
             <div>
-              <div style="font-size:11px;color:rgba(201,170,124,.5);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:6px">CONSTRUCT</div>
-              <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:-.2px">${new Date().toLocaleDateString(lang==='ru'?'ru-RU':lang==='az'?'az-AZ':'en-US',{weekday:'long',day:'numeric',month:'long'})}</div>
+              <img src="icons/Construct-light.svg" alt="Construct" style="height:18px;display:block;margin-bottom:8px;opacity:.85"/>
+              <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.2px">${new Date().toLocaleDateString(lang==='ru'?'ru-RU':lang==='az'?'az-AZ':'en-US',{weekday:'long',day:'numeric',month:'long'})}</div>
             </div>
             <div onclick="switchTab('more')" style="cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:16px;flex-shrink:0"><i class="ph ph-user-circle"></i></div>
           </div>
