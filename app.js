@@ -1661,30 +1661,92 @@ function renderDash(){
       </div>`;
     return;
   }
-  // ── Stats across all objects ──
+  // ── Данные ──
   const allStages=db.objects.flatMap(o=>o.stages||[]);
   const allPos=allStages.flatMap(s=>s.positions||[]);
   const tb=db.objects.reduce((a,o)=>a+(o.totalBudget||0),0);
   const tf=allPos.reduce((a,p)=>a+posFact(p),0);
-  const totalOvd=allStages.reduce((a,s)=>a+stageOverdueCount(s),0);
   const totalDebt=allStages.reduce((a,s)=>a+stageDebt(s),0);
   const isOver=tf>tb&&tb>0;
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
   const isStandalone=window.matchMedia('(display-mode:standalone)').matches||navigator.standalone;
   const hr=new Date().getHours();
   const greet=lang==='ru'?(hr<12?'Доброе утро':hr<17?'Добрый день':'Добрый вечер'):lang==='az'?(hr<12?'Sabahınız xeyir':hr<17?'Günortanız xeyir':'Axşamınız xeyir'):(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening');
-  // Кнопка переключения режима
-  const modeBtn=`<button onclick="toggleDashMode()" style="background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--text3);font-family:'Mulish',sans-serif;cursor:pointer">${_dashMode==='lite'?'PRO':'LITE'}</button>`;
-  // Если LITE режим
-  if(_dashMode==='lite'){renderDashLite(greet,modeBtn,totalOvd,totalDebt,isStandalone,isIOS);return;}
+  const today=new Date().toISOString().slice(0,10);
+  // Срочное
+  const urgent=[];
+  db.objects.forEach(o=>(o.stages||[]).forEach(s=>{
+    if(s.endDate&&s.status!=='done'){
+      const diff=Math.round((new Date(s.endDate)-new Date(today))/(1000*60*60*24));
+      if(diff<0)urgent.push({text:(tName(s)||s.name),sub:(lang==='ru'?'Просрочено на ':'Overdue ')+Math.abs(diff)+(lang==='ru'?' дн.':' days'),color:'var(--red)',obj:tName(o)||o.name});
+      else if(diff<=3)urgent.push({text:(tName(s)||s.name),sub:(lang==='ru'?'Через ':'In ')+diff+(lang==='ru'?' дн.':' days'),color:'var(--gold)',obj:tName(o)||o.name});
+    }
+  }));
+  // Кто работает
+  const working=[];
+  db.objects.forEach(o=>(o.stages||[]).forEach(s=>(s.positions||[]).forEach(p=>(p.works||[]).filter(w=>!w.done&&w.contractor).forEach(w=>{
+    if(!working.find(x=>x.name===w.contractor))working.push({name:w.contractor,phone:w.phone||'',stage:tName(s)||s.name,obj:tName(o)||o.name,debt:Math.max(0,(w.contractAmount||0)-(w.paid||0))});
+  }))));
+  // Топ должников
+  const debtors=loadContractors().map(c=>({...c,...getContractorStats(c.name)})).filter(c=>c.debt>0).sort((a,b)=>b.debt-a.debt).slice(0,3);
   const st=stages();
   document.getElementById('dashContent').innerHTML=`
-    ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px;color:var(--gold)"><i class="ph ph-device-mobile"></i></div><div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div><div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
-    ${(!isStandalone&&!isIOS&&window._installPrompt)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">${t('install')}</div></div><button class="btn btn-sm" style="background:rgba(201,170,124,.2);color:#C9AA7C;border:1px solid rgba(201,170,124,.3)" onclick="installApp()">${t('installBtn')}</button></div></div>`:''}
-    <div class="dash-greeting" style="display:flex;align-items:center;justify-content:space-between">
-      <div class="dash-greeting-title">${greet} 👋</div>
-      ${modeBtn}
+    ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:10px 14px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><div style="color:var(--gold)"><i class="ph ph-device-mobile"></i></div><div style="font-size:12px">${t('installHint')}</div></div></div>`:''}
+    <div class="dash-greeting"><div class="dash-greeting-title">${greet} 👋</div></div>
+    ${urgent.length?`<div style="background:rgba(204,123,123,.07);border:1px solid rgba(204,123,123,.2);border-radius:16px;padding:12px 14px;margin-bottom:12px">
+      <div style="font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:8px"><i class="ph ph-warning"></i> ${lang==='ru'?'Срочно':'Urgent'}</div>
+      ${urgent.slice(0,3).map(u=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(204,123,123,.1)">
+        <div style="width:6px;height:6px;border-radius:50%;background:${u.color};flex-shrink:0"></div>
+        <div style="flex:1;min-width:0"><span style="font-size:13px;font-weight:600">${u.text}</span> <span style="font-size:11px;color:var(--text3)">· ${u.obj}</span></div>
+        <div style="font-size:11px;color:${u.color};font-weight:600;flex-shrink:0">${u.sub}</div>
+      </div>`).join('')}
+    </div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${lang==='ru'?'Потрачено':'Spent'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--green)">${fmtShort(tf)}</div>
+        ${tb>0?`<div style="margin-top:6px;height:3px;background:rgba(255,255,255,.07);border-radius:2px"><div style="height:100%;width:${Math.min(tf/tb*100,100)}%;background:${isOver?'var(--red)':'var(--gold)'};border-radius:2px"></div></div>`:''}
+      </div>
+      <div style="background:var(--bg2);border:1px solid ${totalDebt>0?'rgba(204,123,123,.25)':'var(--border)'};border-radius:14px;padding:12px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">${lang==='ru'?'К выплате':'To pay'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${totalDebt>0?'var(--red)':'var(--text3)'}">${totalDebt>0?fmtShort(totalDebt):'—'}</div>
+        ${tb>0?`<div style="margin-top:6px;font-size:10px;color:var(--text3)">${lang==='ru'?'Бюджет':'Budget'}: ${fmtShort(tb)}</div>`:''}
+      </div>
     </div>
+    ${working.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:12px">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px"><i class="ph ph-hammer"></i> ${lang==='ru'?'Сейчас работают':'Working now'}</div>
+      ${working.slice(0,4).map(w=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)">
+        <div style="width:34px;height:34px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600">${w.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${w.stage} · ${w.obj}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          ${w.debt>0?`<span style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</span>`:''}
+          ${w.phone?`<a href="tel:${w.phone}" onclick="event.stopPropagation()" style="width:30px;height:30px;border-radius:50%;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:16px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+        </div>
+      </div>`).join('')}
+    </div>`:''}
+    <div style="margin-bottom:12px">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px"><i class="ph ph-folder-open"></i> ${lang==='ru'?'Проекты':'Projects'}</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px">
+        ${db.objects.map(o=>{
+          const oFact=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posFact(p),0);
+          const oSmeta=(o.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posSmeta(p),0);
+          const pct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
+          const isActive=o.id===db.activeObjectId;
+          const col=pct>=80?'var(--green)':'var(--gold)';
+          return`<div onclick="switchObject(${o.id})" style="flex-shrink:0;min-width:110px;background:${isActive?'rgba(201,170,124,.08)':'var(--bg2)'};border:1px solid ${isActive?'rgba(201,170,124,.4)':'var(--border)'};border-radius:14px;padding:10px 12px;cursor:pointer">
+            <div style="font-size:20px;margin-bottom:5px">${o.icon}</div>
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px">${tName(o)||o.name}</div>
+            <div style="height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin-bottom:4px"><div style="height:100%;width:${pct}%;background:${col};border-radius:2px"></div></div>
+            <div style="font-size:10px;color:var(--text3)">${Math.round(pct)}%</div>
+          </div>`;
+        }).join('')}
+        <div onclick="addObjectPrompt()" style="flex-shrink:0;min-width:56px;background:none;border:2px dashed rgba(201,170,124,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer"><i class="ph ph-plus"></i></div>
+      </div>
+    </div>
+    <div id="dashBottom"></div>`;
     <div class="proj-stack" id="projStack">
     ${db.objects.map((o,i)=>{
       const oSt=o.stages||[];
@@ -1736,12 +1798,6 @@ function renderDash(){
       </div>`;
     }).join('')}
     </div>
-    <div class="proj-dots" id="projDots" style="display:none"></div>
-    <button class="all-projects-btn" onclick="openProjectsPage()">
-      <i class="ph ph-folder-open"></i>
-      ${lang==='ru'?'Все проекты':lang==='az'?'Bütün layihələr':'All projects'}
-      <i class="ph ph-arrow-right" style="color:var(--gold);font-size:15px"></i>
-    </button>
     <div id="dashBottom"></div>`;
   renderDashBottom();
 }
