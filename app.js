@@ -1790,7 +1790,7 @@ function renderPos(){
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
             <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
-            ${!w.done?`<button onclick="quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
+            ${!w.done?`<button onclick="event.stopPropagation();quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
           </div>
           <button class="pos-item-del" onclick="deleteWork(${s.id},${p.id},${w.id})">×</button>
         </div>`;
@@ -2078,6 +2078,7 @@ function addWork(stageId,posId){
     addJournalEntry(db.activeObjectId,'payment',
       (lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(pd)+(ca?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(ca)+restStr:'')+(name?' · '+name:'')+(ctr?' → '+ctr:''),
       {amount:pd,contract:ca,work:name,contractor:ctr});
+    saveDB();
   }
   ['newWorkName','newWorkContract','newWorkPaid','newWorkContractor','newWorkPhone','newWorkNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const sd2=document.getElementById('nwStartDisp');if(sd2){sd2.innerHTML='<i class="ph ph-calendar"></i> '+t('startDate');sd2.classList.remove('has-value');}
@@ -2223,6 +2224,7 @@ function confirmQuickPay(stageId,posId,workId){
     (w.name?' · '+w.name:'')+(w.contractor?' → '+w.contractor:''),
     {amount:amt,contract:w.contractAmount,work:w.name,contractor:w.contractor});
   if(w.contractor)upsertContractor(w.contractor,w.phone||'');
+  saveDB();
   closeModal();renderPos();renderDetail();renderDash();
   showToast((lang==='ru'?'Выплачено: ':'Paid: ')+fmtShort(amt));
 }
@@ -2245,6 +2247,7 @@ function saveWorkEdit(stageId,posId,workId){
     // Всегда логируем как корректировку (через редактирование, не быструю выплату)
     const text=(lang==='ru'?'Корректировка выплаты: ':'Payment corrected: ')+fmtShort(newPaid)+(ca?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(ca)+restStr:'')+(wName?' · '+wName:'')+(ctr?' → '+ctr:'');
     addJournalEntry(db.activeObjectId,'payment_adjust',text,{amount:newPaid,contractor:ctr});
+  saveDB();
   }
   closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));
 }
