@@ -116,8 +116,8 @@ function addJournalEntry(objId,type,text,meta){
   o.journal.unshift({id:newId(),ts:Date.now(),type,text,meta:meta||{}});
   if(o.journal.length>200)o.journal=o.journal.slice(0,200);
 }
-const JOURNAL_ICONS={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>',work_added:'<i class="ph ph-hard-hat"></i>',mat_added:'<i class="ph ph-package"></i>'};
-const JOURNAL_COLORS={note:'var(--gold)',payment:'var(--green)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)',work_added:'var(--blue)',mat_added:'var(--gold)'};
+const JOURNAL_ICONS={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>',work_added:'<i class="ph ph-hard-hat"></i>',mat_added:'<i class="ph ph-package"></i>'};
+const JOURNAL_COLORS={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text2)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)',work_added:'var(--blue)',mat_added:'var(--gold)'};
 function goJournal(){
   document.getElementById('pageDash').classList.add('page-hidden-left');
   document.getElementById('pageJournal').classList.remove('page-hidden-right');
@@ -1788,7 +1788,10 @@ function renderPos(){
             ${(w.startDate||w.endDate)?`<div class="pos-item-sub" style="color:${overdue?'var(--red)':'var(--text3)'}"><i class="ph ph-calendar"></i> ${w.startDate?w.startDate.split('-').reverse().join('.'):'?'}${w.endDate?' → '+w.endDate.split('-').reverse().join('.'):''}${overdue?' <i class="ph ph-warning" style="color:var(--red)"></i>':''}</div>`:''}
             ${w.note?`<div class="pos-item-sub">${w.note}</div>`:''}
           </div>
-          <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
+            <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
+            ${!w.done?`<button onclick="quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
+          </div>
           <button class="pos-item-del" onclick="deleteWork(${s.id},${p.id},${w.id})">×</button>
         </div>`;
       }).join('')}
@@ -2176,6 +2179,53 @@ function editWorkPrompt(stageId,posId,workId){
     <div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveWorkEdit(${stageId},${posId},${workId})">${t('save')}</button></div>`);
 }
 function pickEwDate(f){const hidId=f==='ewStart'?'ewStartVal':'ewEndVal';openDrumPicker(f,document.getElementById(hidId)?.value||'');}
+function quickPayWork(stageId,posId,workId){
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const w=(p?.works||[]).find(wk=>wk.id===workId);
+  if(!w)return;
+  const unpaid=Math.max(0,(w.contractAmount||0)-(w.paid||0));
+  showModal(`<div class="modal-handle"></div>
+    <div class="modal-title"><i class="ph ph-coins"></i> ${lang==='ru'?'Добавить выплату':'Add payment'}</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">${w.name}${w.contractor?' · '+w.contractor:''}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+      <div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">${lang==='ru'?'Договор':'Contract'}</div>
+        <div style="font-size:13px;font-weight:700">${fmtShort(w.contractAmount||0)}</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:10px;padding:10px;text-align:center">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;margin-bottom:4px">${lang==='ru'?'Остаток':'Remaining'}</div>
+        <div style="font-size:13px;font-weight:700;color:${unpaid>0?'var(--red)':'var(--green)'}">${fmtShort(unpaid)}</div>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">${lang==='ru'?'Сумма выплаты':'Amount'} ₼</label>
+      <input type="number" id="quickPayAmt" placeholder="0" value="${unpaid||''}"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmQuickPay(${stageId},${posId},${workId})">${lang==='ru'?'Выплатить':'Pay'}</button>
+    </div>`);
+  setTimeout(()=>document.getElementById('quickPayAmt')?.focus(),100);
+}
+function confirmQuickPay(stageId,posId,workId){
+  const amt=parseFloat(document.getElementById('quickPayAmt')?.value)||0;
+  if(!amt){showToast(t('enterBudget'),'err');return;}
+  const s=stages().find(st=>st.id===stageId);
+  const p=(s?.positions||[]).find(pos=>pos.id===posId);
+  const w=(p?.works||[]).find(wk=>wk.id===workId);
+  if(!w)return;
+  const newPaid=(w.paid||0)+amt;
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(wk=>wk.id!==workId?wk:{...wk,paid:newPaid})}));
+  const rest=Math.max(0,(w.contractAmount||0)-newPaid);
+  addJournalEntry(db.activeObjectId,'payment',
+    (lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(amt)+
+    (w.contractAmount?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(w.contractAmount)+(rest>0?' · '+(lang==='ru'?'ост. ':'left ')+fmtShort(rest):''):')+
+    (w.name?' · '+w.name:'')+(w.contractor?' → '+w.contractor:''),
+    {amount:amt,contract:w.contractAmount,work:w.name,contractor:w.contractor});
+  if(w.contractor)upsertContractor(w.contractor,w.phone||'');
+  closeModal();renderPos();renderDetail();renderDash();
+  showToast((lang==='ru'?'Выплачено: ':'Paid: ')+fmtShort(amt));
+}
 function saveWorkEdit(stageId,posId,workId){
   const name=document.getElementById('ewName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}
   const newPaid=parseFloat(document.getElementById('ewPaid')?.value)||0;
@@ -2190,12 +2240,11 @@ function saveWorkEdit(stageId,posId,workId){
     const diff=newPaid-oldPaid;
     const wName=patch.name||'';
     const ca=patch.contractAmount||0;
-    const rest=ca-newPaid;
+    const rest=Math.max(0,ca-newPaid);
     const restStr=rest>0?' · '+(lang==='ru'?'ост. ':'left ')+fmtShort(rest):'';
-    const text=diff>0
-      ?(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(diff)+(ca?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(ca)+restStr:'')+(wName?' · '+wName:'')+(ctr?' → '+ctr:'')
-      :(lang==='ru'?'Выплата скорректирована: ':'Payment adjusted: ')+fmtShort(newPaid)+(wName?' · '+wName:'')+(ctr?' → '+ctr:'');
-    addJournalEntry(db.activeObjectId,'payment',text,{amount:newPaid,contractor:ctr});
+    // Всегда логируем как корректировку (через редактирование, не быструю выплату)
+    const text=(lang==='ru'?'Корректировка выплаты: ':'Payment corrected: ')+fmtShort(newPaid)+(ca?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(ca)+restStr:'')+(wName?' · '+wName:'')+(ctr?' → '+ctr:'');
+    addJournalEntry(db.activeObjectId,'payment_adjust',text,{amount:newPaid,contractor:ctr});
   }
   closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));
 }
