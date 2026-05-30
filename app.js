@@ -2170,7 +2170,25 @@ function editWorkPrompt(stageId,posId,workId){
     <div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveWorkEdit(${stageId},${posId},${workId})">${t('save')}</button></div>`);
 }
 function pickEwDate(f){const hidId=f==='ewStart'?'ewStartVal':'ewEndVal';openDrumPicker(f,document.getElementById(hidId)?.value||'');}
-function saveWorkEdit(stageId,posId,workId){const name=document.getElementById('ewName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,contractAmount:parseFloat(document.getElementById('ewContract')?.value)||0,paid:parseFloat(document.getElementById('ewPaid')?.value)||0,contractor:document.getElementById('ewContractor')?.value.trim()||'',phone:document.getElementById('ewPhone')?.value.trim()||'',startDate:document.getElementById('ewStartVal')?.value||'',endDate:document.getElementById('ewEndVal')?.value||'',note:document.getElementById('ewNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
+function saveWorkEdit(stageId,posId,workId){
+  const name=document.getElementById('ewName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}
+  const newPaid=parseFloat(document.getElementById('ewPaid')?.value)||0;
+  const ctr=document.getElementById('ewContractor')?.value.trim()||'';
+  // Получаем старое значение paid для сравнения
+  const oldWork=(stages().find(s=>s.id===stageId)?.positions||[]).find(p=>p.id===posId)?.works?.find(w=>w.id===workId);
+  const oldPaid=oldWork?.paid||0;
+  const patch={name,contractAmount:parseFloat(document.getElementById('ewContract')?.value)||0,paid:newPaid,contractor:ctr,phone:document.getElementById('ewPhone')?.value.trim()||'',startDate:document.getElementById('ewStartVal')?.value||'',endDate:document.getElementById('ewEndVal')?.value||'',note:document.getElementById('ewNote')?.value.trim()||''};
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch})}));
+  // Логируем если выплата изменилась
+  if(newPaid!==oldPaid&&newPaid>0){
+    const diff=newPaid-oldPaid;
+    const text=diff>0
+      ?(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(diff)+(ctr?' → '+ctr:'')
+      :(lang==='ru'?'Выплата скорректирована: ':'Payment adjusted: ')+fmtShort(newPaid)+(ctr?' → '+ctr:'');
+    addJournalEntry(db.activeObjectId,'payment',text,{amount:newPaid,contractor:ctr});
+  }
+  closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));
+}
 function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit(${stageId},${posId},${matId})">${t('save')}</button></div>`);}
 function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDash();showToast(t('objUpdated'));}
 // ── MODAL ──
