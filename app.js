@@ -1670,7 +1670,6 @@ function renderDashBottom(){
       return`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-top:12px;overflow:hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
           <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}</div>
-          <button onclick="goJournal()" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;display:flex;align-items:center;gap:4px">${lang==='ru'?'Все':'All'} <i class="ph ph-arrow-right" style="font-size:12px"></i></button>
         </div>
         ${entries.length?entries.map(e=>{
           const d=new Date(e.ts);
