@@ -2294,13 +2294,6 @@ function showModal(html){
 }
 function closeModal(){
   document.getElementById('modalBackdrop')?.remove();
-  // Возвращаем активный таб на home если были на модальном табе
-  if(_activeTab==='masters'||_activeTab==='more'){
-    ['home','masters','projects','more'].forEach(t=>{
-      document.getElementById('tab-'+t)?.classList.toggle('active',t==='home');
-    });
-    _activeTab='home';
-  }
 }
 function showDrumOverlay(html){closeDrumOverlay();const bd=document.createElement('div');bd.className='modal-backdrop';bd.id='drumOverlay';bd.style.zIndex='250';bd.innerHTML=`<div class="modal">${html}</div>`;bd.addEventListener('click',e=>{if(e.target===bd)closeDrumOverlay();});document.body.appendChild(bd);}
 function closeDrumOverlay(){document.getElementById('drumOverlay')?.remove();}
