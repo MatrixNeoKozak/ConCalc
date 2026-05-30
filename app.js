@@ -1209,19 +1209,45 @@ function renderMore(){
 function onTabAdd(){
   const onPos=!document.getElementById('pagePos').classList.contains('page-hidden-right');
   const onDetail=!document.getElementById('pageDetail').classList.contains('page-hidden-right');
+  // На детальных страницах — контекстное действие
   if(onPos){
-    // На странице позиции — открыть форму добавления работы
     const wf=document.getElementById('workFormOuter');
     if(wf&&wf.style.display==='none'){toggleWorkForm();}
     document.getElementById('workFormOuter')?.scrollIntoView({behavior:'smooth',block:'center'});
     document.getElementById('newWorkName')?.focus();
-  } else if(onDetail){
-    // На странице этапа — фокус на поле добавления позиции
+    return;
+  }
+  if(onDetail){
     document.getElementById('newPosName')?.focus();
     document.getElementById('newPosName')?.scrollIntoView({behavior:'smooth',block:'center'});
-  } else {
-    showStageModal(null);
+    return;
   }
+  // На главных экранах — быстрое меню
+  showQuickActions();
+}
+
+function showQuickActions(){
+  const o=curObj();
+  showModal(`<div class="modal-handle"></div>
+    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:14px">${l3('Быстрые действия','Sürətli əməliyyatlar','Quick actions')}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onclick="closeModal();addObjectPrompt()" style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:none;border-radius:14px;padding:14px 16px;cursor:pointer;width:100%;text-align:left">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--gold);flex-shrink:0"><i class="ph ph-buildings"></i></div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text)">${l3('Новый проект','Yeni layihə','New project')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${l3('Добавить объект строительства','Tikinti layihəsi','Add a construction project')}</div></div>
+      </button>
+      ${o?`<button onclick="closeModal();showStageModal(null)" style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:none;border-radius:14px;padding:14px 16px;cursor:pointer;width:100%;text-align:left">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--green);flex-shrink:0"><i class="ph ph-hammer"></i></div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text)">${l3('Новый этап','Yeni mərhələ','New stage')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${tName(o)||o.name}</div></div>
+      </button>`:``}
+      ${o?`<button onclick="closeModal();goJournal()" style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:none;border-radius:14px;padding:14px 16px;cursor:pointer;width:100%;text-align:left">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(123,184,204,.1);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--blue);flex-shrink:0"><i class="ph ph-note-pencil"></i></div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text)">${l3('Заметка в журнал','Jurnala qeyd','Add note')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${l3('Записать событие или заметку','Hadisə qeyd edin','Record an event or note')}</div></div>
+      </button>`:``}
+      <button onclick="closeModal();switchTab('masters')" style="display:flex;align-items:center;gap:14px;background:var(--bg3);border:none;border-radius:14px;padding:14px 16px;cursor:pointer;width:100%;text-align:left">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(204,123,123,.1);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--red);flex-shrink:0"><i class="ph ph-coins"></i></div>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text)">${l3('Выплатить мастеру','Usta ödənişi','Pay contractor')}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${l3('Перейти к списку мастеров','Ustalar siyahısı','Go to contractors')}</div></div>
+      </button>
+    </div>`);
 }
 
 function showProjectsPage(){
