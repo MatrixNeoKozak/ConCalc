@@ -884,17 +884,36 @@ function renderAnalytics(){
         }).join('')}
         <div onclick="addObjectPrompt()" style="flex-shrink:0;width:56px;background:none;border:2px dashed rgba(201,170,124,.2);border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer"><i class="ph ph-plus"></i></div>
       </div>
-      <!-- РАБОТАЮТ + ДОЛГИ -->
-      ${working.length||debtors.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:14px;overflow:hidden">
-        ${working.map((w,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)">
-          <div style="width:34px;height:34px;border-radius:50%;background:rgba(201,170,124,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
+      <!-- РАБОТАЮТ -->
+      ${working.length?`<div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px"><i class="ph ph-hammer"></i> ${lang==='ru'?'Сейчас работают':'On site'} · ${working.length}</div>
+        ${working.map(w=>`<div style="background:var(--bg3);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:13px;font-weight:600">${w.name}</div>
-            <div style="font-size:11px;color:var(--text3)">${w.stage}</div>
+            <div style="font-size:13px;font-weight:700">${w.name}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:1px">${w.stage}</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-            ${w.debt>0?`<span style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</span>`:'<span style="font-size:11px;color:var(--green)">✓</span>'}
-            ${w.phone?`<a href="tel:${w.phone}" style="width:30px;height:30px;border-radius:50%;background:rgba(128,200,154,.08);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+            ${w.debt>0?`<div style="text-align:right"><div style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</div><div style="font-size:9px;color:var(--text3)">${lang==='ru'?'долг':'debt'}</div></div>`:'<i class="ph ph-check-circle" style="color:var(--green);font-size:18px"></i>'}
+            ${w.phone?`<a href="tel:${w.phone}" style="width:32px;height:32px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+          </div>
+        </div>`).join('')}
+      </div>`:''}
+      <!-- ЗАДОЛЖЕННОСТИ -->
+      ${debtors.length?`<div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--red);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px"><i class="ph ph-warning"></i> ${lang==='ru'?'К выплате':'Debts'} · ${fmtShort(debtors.reduce((a,c)=>a+c.debt,0))}</div>
+        ${debtors.map(c=>`<div style="background:var(--bg3);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(204,123,123,.1);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text2);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700">${c.name}</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:1px">${c.specialization||''}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <div style="text-align:right">
+              <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--red)">${fmtShort(c.debt)}</div>
+              <div style="font-size:9px;color:var(--text3)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(c.paid)}</div>
+            </div>
+            ${c.phone?`<a href="tel:${c.phone}" style="width:32px;height:32px;border-radius:50%;background:rgba(128,200,154,.1);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
           </div>
         </div>`).join('')}
       </div>`:''}
