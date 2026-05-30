@@ -793,14 +793,124 @@ function renderAnalytics(){
   const el=document.getElementById('analyticsContent');
   if(!el)return;
   const o=curObj();
-  const entries=(o?.journal||[]).slice(0,5);
+  const allPos=db.objects.flatMap(obj=>(obj.stages||[]).flatMap(s=>s.positions||[]));
+  const totalBudget=db.objects.reduce((a,obj)=>a+(obj.totalBudget||0),0);
+  const totalSpent=allPos.reduce((a,p)=>a+posFact(p),0);
+  const totalDebtAll=db.objects.flatMap(obj=>obj.stages||[]).reduce((a,s)=>a+stageDebt(s),0);
+  const remaining=Math.max(0,totalBudget-totalSpent);
+  const pct=totalBudget>0?Math.min(totalSpent/totalBudget*100,100):0;
+  const isOver=totalBudget>0&&totalSpent>totalBudget;
+  const today=new Date().toISOString().slice(0,10);
+  // Алерты
+  const alerts=[];
+  db.objects.forEach(obj=>(obj.stages||[]).forEach(s=>{
+    if(s.endDate&&s.status!=='done'){
+      const diff=Math.round((new Date(s.endDate)-new Date(today))/(1000*60*60*24));
+      if(diff<0)alerts.push({text:(tName(s)||s.name)+' · '+(tName(obj)||obj.name),sub:(lang==='ru'?'Просрочено':'Overdue')+' '+Math.abs(diff)+(lang==='ru'?' дн.':' d'),red:true});
+      else if(diff<=3)alerts.push({text:(tName(s)||s.name)+' · '+(tName(obj)||obj.name),sub:(lang==='ru'?'Через ':'In ')+diff+(lang==='ru'?' дн.':' d'),red:false});
+    }
+  }));
+  // Работают
+  const working=[];
+  db.objects.forEach(obj=>(obj.stages||[]).forEach(s=>(s.positions||[]).forEach(p=>(p.works||[]).filter(w=>!w.done&&w.contractor).forEach(w=>{
+    if(!working.find(x=>x.name===w.contractor))working.push({name:w.contractor,phone:w.phone||'',stage:tName(s)||s.name,debt:Math.max(0,(w.contractAmount||0)-(w.paid||0))});
+  }))));
+  // Должники
+  const debtors=loadContractors().map(c=>({...c,...getContractorStats(c.name)})).filter(c=>c.debt>0).sort((a,b)=>b.debt-a.debt);
+  // Журнал
+  const entries=(o?.journal||[]).slice(0,4);
   const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
-  const colorMap={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text2)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
+  const colorMap={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text3)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
   el.innerHTML=`
-    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
+    <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 0px">
       <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">Главная v2</div>
     </div>
+    <div style="padding:12px 16px 0">
+      <!-- ГЛАВНАЯ КАРТОЧКА БЮДЖЕТА -->
+      <div style="background:linear-gradient(135deg,rgba(201,170,124,.12) 0%,rgba(201,170,124,.04) 100%);border:1px solid rgba(201,170,124,.25);border-radius:22px;padding:20px;margin-bottom:14px">
+        <div style="font-size:10px;color:rgba(201,170,124,.6);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;font-weight:600">${lang==='ru'?'Общий бюджет':'Total Budget'} · ${db.objects.length} ${lang==='ru'?'проектов':'projects'}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:36px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px">${totalBudget>0?fmtShort(totalBudget):'—'}</div>
+        <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin:14px 0 12px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${isOver?'var(--red)':'var(--gold)'};border-radius:3px;transition:width .8s"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Потрачено':'Spent'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--green)">${fmtShort(totalSpent)}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Остаток':'Remaining'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${isOver?'var(--red)':'var(--text)'}">${totalBudget>0?fmtShort(remaining):'—'}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px">${lang==='ru'?'Долги':'Debts'}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:${totalDebtAll>0?'var(--red)':'var(--text3)'}">${totalDebtAll>0?fmtShort(totalDebtAll):'—'}</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:rgba(201,170,124,.5);text-align:right">${Math.round(pct)}% ${lang==='ru'?'использовано':'used'}</div>
+      </div>
+      <!-- АЛЕРТЫ -->
+      ${alerts.length?`<div style="border-radius:16px;border:1px solid rgba(204,123,123,.25);overflow:hidden;margin-bottom:14px">
+        ${alerts.map((a,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;${i<alerts.length-1?'border-bottom:1px solid rgba(204,123,123,.15)':''}">
+          <i class="ph ph-${a.red?'warning-circle':'clock'}" style="color:${a.red?'var(--red)':'var(--gold)'};font-size:16px;flex-shrink:0"></i>
+          <div style="flex:1;font-size:13px;font-weight:500">${a.text}</div>
+          <div style="font-size:11px;color:${a.red?'var(--red)':'var(--gold)'};font-weight:600;flex-shrink:0">${a.sub}</div>
+        </div>`).join('')}
+      </div>`:''}
+      <!-- ПРОЕКТЫ горизонтально -->
+      <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:14px">
+        ${db.objects.map(obj=>{
+          const oFact=(obj.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posFact(p),0);
+          const oSmeta=(obj.stages||[]).flatMap(s=>s.positions||[]).reduce((a,p)=>a+posSmeta(p),0);
+          const p2=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
+          const isAct=obj.id===db.activeObjectId;
+          const col=p2>=80?'var(--green)':'var(--gold)';
+          const activeStages=(obj.stages||[]).filter(s=>s.status==='active').length;
+          return`<div onclick="switchObject(${obj.id})" style="flex-shrink:0;width:160px;background:${isAct?'rgba(201,170,124,.08)':'var(--bg2)'};border:1px solid ${isAct?'rgba(201,170,124,.35)':'var(--border)'};border-radius:18px;padding:14px;cursor:pointer">
+            <div style="font-size:24px;margin-bottom:8px">${obj.icon}</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tName(obj)||obj.name}</div>
+            <div style="font-size:10px;color:var(--text3);margin-bottom:8px">${activeStages} ${lang==='ru'?'акт.':'active'} · ${(obj.stages||[]).length} ${lang==='ru'?'эт.':'st.'}</div>
+            <div style="height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin-bottom:6px"><div style="height:100%;width:${p2}%;background:${col};border-radius:2px"></div></div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:${col}">${Math.round(p2)}%</div>
+          </div>`;
+        }).join('')}
+        <div onclick="addObjectPrompt()" style="flex-shrink:0;width:56px;background:none;border:2px dashed rgba(201,170,124,.2);border-radius:18px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer"><i class="ph ph-plus"></i></div>
+      </div>
+      <!-- РАБОТАЮТ + ДОЛГИ -->
+      ${working.length||debtors.length?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:14px;overflow:hidden">
+        ${working.map((w,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(201,170,124,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold);flex-shrink:0">${w.name[0].toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:600">${w.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${w.stage}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            ${w.debt>0?`<span style="font-size:12px;color:var(--red);font-weight:700">${fmtShort(w.debt)}</span>`:'<span style="font-size:11px;color:var(--green)">✓</span>'}
+            ${w.phone?`<a href="tel:${w.phone}" style="width:30px;height:30px;border-radius:50%;background:rgba(128,200,154,.08);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:15px;text-decoration:none"><i class="ph ph-phone"></i></a>`:''}
+          </div>
+        </div>`).join('')}
+      </div>`:''}
+      <!-- ЖУРНАЛ как лента -->
+      ${entries.length?`<div style="margin-bottom:14px">
+        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+          <span><i class="ph ph-list"></i> ${lang==='ru'?'Лента событий':'Activity'}</span>
+          <button onclick="goJournal()" style="background:none;border:none;color:var(--gold);font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">${lang==='ru'?'Все →':'All →'}</button>
+        </div>
+        ${entries.map(e=>{
+          const d=new Date(e.ts);
+          const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
+          const icon=iconMap[e.type]||'<i class="ph ph-info"></i>';
+          const color=colorMap[e.type]||'var(--text3)';
+          return`<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px" onclick="goJournal()">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;color:${color};flex-shrink:0">${icon}</div>
+            <div style="flex:1;min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;cursor:pointer">
+              <div style="font-size:13px;line-height:1.4;margin-bottom:3px">${e.text}</div>
+              <div style="font-size:10px;color:var(--text3)">${dateStr}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`:`<div onclick="goJournal()" style="text-align:center;padding:24px;color:var(--text3);font-size:13px;cursor:pointer;background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:14px"><i class="ph ph-list" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4"></i>${lang==='ru'?'Журнал пуст — нажмите чтобы добавить':'Journal empty'}</div>`}
+    </div>`;
     <div style="padding:0 16px">
       <!-- Срочно -->
       ${(()=>{
