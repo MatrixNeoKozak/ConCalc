@@ -958,13 +958,13 @@ function renderAnalytics(){
         <!-- Малый круг слева снизу -->
         <div style="position:absolute;bottom:-60px;left:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(201,170,124,.06) 0%,transparent 70%);pointer-events:none"></div>
         <div style="position:relative">
-          <!-- Приветствие -->
+          <!-- Шапка -->
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
             <div>
-              <div style="font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.3px">${greetTxt} 👋</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:.3px">${db.objects.length} ${l3('проектов','layihə','projects')} · ${l3('общий бюджет','ümumi büdcə','total budget')}</div>
+              <div style="font-size:11px;color:rgba(201,170,124,.5);letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:6px">CONSTRUCT</div>
+              <div style="font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:-.2px">${new Date().toLocaleDateString(lang==='ru'?'ru-RU':lang==='az'?'az-AZ':'en-US',{weekday:'long',day:'numeric',month:'long'})}</div>
             </div>
-            <div onclick="switchTab('more')" style="cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${syncIcon||'👤'}</div>
+            <div onclick="switchTab('more')" style="cursor:pointer;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:16px;flex-shrink:0"><i class="ph ph-user-circle"></i></div>
           </div>
           <!-- Главное число -->
           <div style="margin-bottom:6px">
@@ -977,9 +977,9 @@ function renderAnalytics(){
               <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#C9AA7C,#e8c97e,rgba(201,170,124,.5));border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(201,170,124,.4)"></div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:5px">
-              <div style="font-size:10px;color:rgba(255,255,255,.2)">0</div>
-              <div style="font-size:10px;color:rgba(201,170,124,.5);font-weight:600">${Math.round(pct)}% ${l3('израсходовано','istifadə','used')}</div>
-              <div style="font-size:10px;color:rgba(255,255,255,.2)">${totalBudget>0?fmtShort(totalBudget):''}</div>
+              <div style="font-size:10px;color:rgba(201,170,124,.4);font-weight:600">${fmtShort(totalSpent)}</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.25)">${Math.round(pct)}%</div>
+              <div style="font-size:10px;color:rgba(255,255,255,.25)">${totalBudget>0?fmtShort(totalBudget):''}</div>
             </div>
           </div>
           <!-- 3 метрики — с иконками -->
@@ -1051,7 +1051,7 @@ function renderAnalytics(){
           <div style="display:flex;align-items:center;gap:8px">
             <i class="ph ph-list" style="color:var(--text3);font-size:16px"></i>
             <div>
-              <div style="font-size:13px;font-weight:600">${l3('Журnal','Jurnal','Activity')}</div>
+              <div style="font-size:13px;font-weight:600">${l3('Журнал','Jurnal','Activity')}</div>
               <div style="font-size:11px;color:var(--text3);margin-top:1px">${entries.length?entries[0].text.slice(0,38)+(entries[0].text.length>38?'…':''):l3('Нет записей','Qeyd yoxdur','No entries')}</div>
             </div>
           </div>
