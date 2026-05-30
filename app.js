@@ -1768,9 +1768,9 @@ function renderDashBottom(){
       const entries=(o.journal||[]).slice(0,3);
       const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
       const colorMap={note:'var(--gold)',payment:'var(--green)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
-      return`<div style="background:var(--bg2);border:1px solid var(--border);border-left:3px solid rgba(201,170,124,.5);border-radius:18px;margin-top:28px;overflow:hidden">
+      return`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-top:12px;overflow:hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
-          <div style="font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;font-weight:700"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}</div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}</div>
         </div>
         ${entries.length?entries.map(e=>{
           const d=new Date(e.ts);
