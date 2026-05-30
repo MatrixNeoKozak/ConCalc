@@ -1677,7 +1677,7 @@ function renderDashBottom(){
           const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'});
           const icon=iconMap[e.type]||'<i class="ph ph-info"></i>';
           const color=colorMap[e.type]||'var(--text3)';
-          return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)" onclick="goJournal()">
+          return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
             <div style="font-size:14px;color:${color};margin-top:1px;flex-shrink:0">${icon}</div>
             <div style="flex:1;min-width:0">
               <div style="font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.text}</div>
