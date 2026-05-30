@@ -912,8 +912,6 @@ function renderAnalytics(){
       </div>`:`<div onclick="goJournal()" style="text-align:center;padding:24px;color:var(--text3);font-size:13px;cursor:pointer;background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:14px"><i class="ph ph-list" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4"></i>${lang==='ru'?'Журнал пуст — нажмите чтобы добавить':'Journal empty'}</div>`}
     </div>`;
 }
-    </div>`;
-}
 let _calcMode='concrete';
 function showCalc(){
   const modes=[
