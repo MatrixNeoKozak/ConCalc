@@ -2219,7 +2219,7 @@ function confirmQuickPay(stageId,posId,workId){
   const rest=Math.max(0,(w.contractAmount||0)-newPaid);
   addJournalEntry(db.activeObjectId,'payment',
     (lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(amt)+
-    (w.contractAmount?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(w.contractAmount)+(rest>0?' · '+(lang==='ru'?'ост. ':'left ')+fmtShort(rest):''):')+
+    (w.contractAmount?' / '+(lang==='ru'?'договор ':'contract ')+fmtShort(w.contractAmount)+(rest>0?' · '+(lang==='ru'?'ост. ':'left ')+fmtShort(rest):''):'')+
     (w.name?' · '+w.name:'')+(w.contractor?' → '+w.contractor:''),
     {amount:amt,contract:w.contractAmount,work:w.name,contractor:w.contractor});
   if(w.contractor)upsertContractor(w.contractor,w.phone||'');
