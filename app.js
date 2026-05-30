@@ -1530,13 +1530,7 @@ function saveObject(){const name=document.getElementById('oName')?.value.trim();
 function deleteObjectConfirm(id){showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteObj')}?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteObjConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteObject(${id})">${t('delete')}</button></div>`);}
 function deleteObject(id){if(db.objects.length<=1){showToast(t('cantDeleteLast'),'err');closeModal();return;}db.objects=db.objects.filter(o=>o.id!==id);db.activeObjectId=db.objects[0].id;saveDB();closeModal();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));renderDash();showToast(t('objDeleted'));}
 // ── NAVIGATION ──
-function goDetail(stageId){
-  activeStageId=stageId;
-  document.getElementById('pageDash').classList.add('page-hidden-left');
-  document.getElementById('pageDetail').classList.remove('page-hidden-right');
-  document.getElementById('pagePos').classList.add('page-hidden-right');
-  try{renderDetail();}catch(e){console.error('renderDetail error:',e.message,e.stack);showToast('Ошибка: '+e.message,'err');}
-}
+function goDetail(stageId){activeStageId=stageId;document.getElementById('pageDash').classList.add('page-hidden-left');document.getElementById('pageDetail').classList.remove('page-hidden-right');document.getElementById('pagePos').classList.add('page-hidden-right');renderDetail();}
 function goPos(posId){activePosId=posId;document.getElementById('pageDetail').classList.add('page-hidden-left');document.getElementById('pagePos').classList.remove('page-hidden-right');renderPos();}
 function goBack(){
   const pp=document.getElementById('pagePos');
