@@ -792,10 +792,35 @@ function showAnalytics(){
 function renderAnalytics(){
   const el=document.getElementById('analyticsContent');
   if(!el)return;
+  const o=curObj();
+  const entries=(o?.journal||[]).slice(0,5);
+  const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',payment_adjust:'<i class="ph ph-pencil"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
+  const colorMap={note:'var(--gold)',payment:'var(--green)',payment_adjust:'var(--text2)',stage_done:'var(--green)',stage_active:'var(--blue)',stage_created:'var(--gold)'};
   el.innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;padding:16px 16px 8px">
       <button class="back-btn" onclick="switchTab('home')"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
       <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">Главная v2</div>
+    </div>
+    <div style="padding:0 16px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid ${entries.length?'var(--border)':'transparent'}">
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600"><i class="ph ph-list"></i> ${lang==='ru'?'Журнал':'Journal'}${o?' · '+( tName(o)||o.name):''}</div>
+          <button onclick="goJournal()" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer">${lang==='ru'?'Открыть →':'Open →'}</button>
+        </div>
+        ${entries.length?entries.map(e=>{
+          const d=new Date(e.ts);
+          const dateStr=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+          const icon=iconMap[e.type]||'<i class="ph ph-info"></i>';
+          const color=colorMap[e.type]||'var(--text3)';
+          return`<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer" onclick="goJournal()">
+            <div style="font-size:14px;color:${color};margin-top:1px;flex-shrink:0">${icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.text}</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">${dateStr}</div>
+            </div>
+          </div>`;
+        }).join(''):`<div onclick="goJournal()" style="padding:20px;text-align:center;color:var(--text3);font-size:13px;cursor:pointer">${lang==='ru'?'Нет записей — нажмите чтобы добавить':'No entries yet'}</div>`}
+      </div>
     </div>`;
 }
 let _calcMode='concrete';
