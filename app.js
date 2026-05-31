@@ -92,13 +92,13 @@ function initDB(){
       _storageSource='localStorage→IDB';
       idbSave(fallback);
     }
-    renderAnalytics();
+    renderDash();setTimeout(initCarouselDots,100);
     updateStorageBadge();
   }).catch(e=>{
     console.warn('IDB load failed, using localStorage:',e);
     db=loadDBFallback();
     _storageSource='localStorage (IDB error)';
-    renderAnalytics();
+    renderDash();setTimeout(initCarouselDots,100);
     updateStorageBadge();
   });
 }
@@ -653,7 +653,7 @@ function saveNewContractor(){
 // ── TAB BAR ──
 let _activeTab='home';
 
-const TAB_PAGES={home:'pageAnalytics',masters:'pageMasters',projects:'pageDash',more:'pageMore',analytics:'pageProjects'};
+const TAB_PAGES={home:'pageDash',masters:'pageMasters',projects:'pageAnalytics',more:'pageMore',analytics:'pageProjects'};
 function switchTab(tab){
   _activeTab=tab;
   ['home','masters','projects','more'].forEach(t=>{
@@ -669,9 +669,9 @@ function switchTab(tab){
     if(t===tab){el.classList.remove('page-hidden-right','page-hidden-left');}
     else{el.classList.add('page-hidden-right');}
   });
-  if(tab==='home'){renderAnalytics();}
+  if(tab==='home'){renderDash();setTimeout(initCarouselDots,150);}
   else if(tab==='masters'){renderMasters();}
-  else if(tab==='projects'){renderDash();setTimeout(initCarouselDots,150);}
+  else if(tab==='projects'){renderAnalytics();}
   else if(tab==='more'){renderMore();}
   else if(tab==='analytics'){renderProjects();}
 }
@@ -2897,7 +2897,8 @@ addSwipeBack(document.getElementById('pageJournal'), goBackJournal);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // Инициализация: сначала показываем из localStorage, потом обновляем из IDB
 db=loadDB();
-renderAnalytics(); // Новый главный экран
+renderDash();
+setTimeout(initCarouselDots,150);
 checkPin();
 // Асинхронно подгружаем из IndexedDB
 initDB();
