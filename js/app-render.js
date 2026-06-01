@@ -568,11 +568,6 @@ function renderDashBottom(){
         <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3);margin-left:auto"></i>
       </div>
       ${oSt.length?`<div onclick="showStagesPage()" style="padding:0 14px 12px;cursor:pointer">${barHtml}</div>`:''}
-      <div style="border-top:1px solid var(--border);padding:10px 14px">
-        <button onclick="showStageModal(null)" style="width:100%;background:none;border:none;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 0">
-          <i class="ph ph-plus"></i>${l3('Добавить этап','Mərhələ əlavə et','Add stage')}
-        </button>
-      </div>
     </div>`;
   })();
   el.innerHTML=`
