@@ -221,7 +221,7 @@ function monthDetailHTML(monthIdx,obj){
 }
 function showSpendDetail(){
   const o=curObj();if(!o)return;
-  const{days,weekTotal,monday}=getWeeklyData(o);
+  const{days,weekTotal,monday,hasHistory}=getWeeklyData(o);
   const{laborPaid,matsCost}=getSpendBreakdown(o);
   const wMax=Math.max(...days.map(d=>d.amount),1);
   const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
