@@ -84,8 +84,8 @@ let _storageSource='localStorage';
 // Нормализация всех ID в строки (newId() возвращает число, а onclick передаёт строку)
 function normalizeIds(data){
   if(!data||!data.objects)return data;
-  const sid=v=>String(v??'');
-  data.activeObjectId=sid(data.activeObjectId);
+  const sid=v=>(v==null?'':String(v));
+  data.activeObjectId=sid(data.activeObjectId)||null;
   data.objects=(data.objects||[]).map(o=>({
     ...o,id:sid(o.id),
     stages:(o.stages||[]).map(s=>({
@@ -1293,7 +1293,7 @@ function showProjectsPage(){
   objs.forEach(function(o){
     const tf=(o.stages||[]).reduce(function(a,s){return (s.positions||[]).reduce(function(b,p){return b+posFact(p);},a);},0);
     const isActive=o.id===db.activeObjectId;
-    html+='<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:8px;background:'+(isActive?'rgba(201,170,124,.08)':'var(--bg3)')+';border:1px solid '+(isActive?'rgba(201,170,124,.25)':'var(--border)')+';cursor:pointer" onclick="switchToObject('+o.id+')">'+
+    html+='<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-bottom:8px;background:'+(isActive?'rgba(201,170,124,.08)':'var(--bg3)')+';border:1px solid '+(isActive?'rgba(201,170,124,.25)':'var(--border)')+';cursor:pointer" onclick="switchToObject(\''+o.id+'\')">'+
       '<div style="width:44px;height:44px;border-radius:12px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.15);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">'+o.icon+'</div>'+
       '<div style="flex:1;min-width:0">'+
         '<div style="font-size:14px;font-weight:700;margin-bottom:2px">'+(o.name||'')+'</div>'+

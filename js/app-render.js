@@ -119,11 +119,11 @@ function getWeeklyData(obj){
         if(diff>=0&&diff<=6)dayAmounts[diff]+=p.amount;
       });
     });
-    // Материалы по дате добавления (addedAt), иначе — сегодня
+    // Материалы по дате добавления (только если есть addedAt)
     allMats.forEach(m=>{
+      if(!m.addedAt)return;
       const cost=(m.qty||0)*(m.price||0);if(!cost)return;
-      const ts=m.addedAt||Date.now();
-      const d=new Date(ts);d.setHours(0,0,0,0);
+      const d=new Date(m.addedAt);d.setHours(0,0,0,0);
       const diff=Math.round((d-monday)/(1000*60*60*24));
       if(diff>=0&&diff<=6)dayAmounts[diff]+=cost;
     });
@@ -199,12 +199,22 @@ function monthDetailHTML(monthIdx,obj){
         works.push({name:w.name,contractor:w.contractor||'',dayAmt:p.amount,ts:p.ts});
     });
   });
+  const hasHistoryYear=allWorks.some(w=>(w.paymentHistory||[]).length>0)||allMats.some(m=>m.addedAt);
   allMats.forEach(m=>{
-    if(!m.addedAt)return;
+    if(!m.addedAt){
+      // Fallback: если нет дат и это текущий месяц — показываем все материалы
+      if(!hasHistoryYear&&monthIdx===new Date().getMonth())
+        mats.push({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))});
+      return;
+    }
     const d=new Date(m.addedAt);
     if(d.getFullYear()===year&&d.getMonth()===monthIdx)
       mats.push({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))});
   });
+  // Fallback: нет paymentHistory — показываем все работы в текущем месяце
+  if(!hasHistoryYear&&monthIdx===new Date().getMonth()){
+    allWorks.forEach(w=>{if(w.paid>0)works.push({name:w.name,contractor:w.contractor||'',dayAmt:w.paid,ts:Date.now()});});
+  }
   const dTotal=[...works,...mats].reduce((a,x)=>a+x.dayAmt,0);
   if(dTotal===0)return`<div id="dayDetail" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:16px;margin-bottom:32px;text-align:center;color:var(--text3);font-size:13px;animation:spendFadeIn .2s ease">${l3('Нет данных за этот месяц','Bu ay məlumat yoxdur','No data for this month')}</div>`;
   let rowIdx=0;
@@ -368,7 +378,8 @@ function showSpendDetail(){
   };
   window._spendPeriod=function(p){
     period=p;
-    selIdx=period==='week'?(days.findIndex(d=>d.isToday)||0):new Date().getMonth();
+    const todayFind=days.findIndex(d=>d.isToday);
+    selIdx=period==='week'?(todayFind>=0?todayFind:0):new Date().getMonth();
     el.innerHTML=buildHTML(selIdx);
   };
   document.body.appendChild(el);
