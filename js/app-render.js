@@ -3,8 +3,16 @@ function goDetail(stageId){activeStageId=stageId;document.getElementById('pageDa
 function goPos(posId){activePosId=posId;document.getElementById('pageDetail').classList.add('page-hidden-left');document.getElementById('pagePos').classList.remove('page-hidden-right');renderPos();}
 function goBack(){
   const pp=document.getElementById('pagePos');
-  if(!pp.classList.contains('page-hidden-right')){pp.classList.add('page-hidden-right');document.getElementById('pageDetail').classList.remove('page-hidden-left');renderDetail();}
-  else{document.getElementById('pageDetail').classList.add('page-hidden-right');document.getElementById('pageDash').classList.remove('page-hidden-left');renderDash();}
+  if(!pp.classList.contains('page-hidden-right')){
+    pp.classList.add('page-hidden-right');
+    document.getElementById('pageDetail').classList.remove('page-hidden-left');
+    renderDetail();
+  } else {
+    document.getElementById('pageDetail').classList.add('page-hidden-right');
+    document.getElementById('pageDash').classList.remove('page-hidden-left');
+    // Только обновляем данные под карточкой — не пересоздаём карусель
+    renderDashBottom();
+  }
 }
 // ── DASH ──
 function renderDash(){

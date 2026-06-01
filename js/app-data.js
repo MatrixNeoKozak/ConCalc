@@ -1855,7 +1855,7 @@ function initStack(){
   const cards=[...stack.querySelectorAll('.proj-stack-card')];
   const M=cards.length;
   if(!M)return;
-  _stackIdx=Math.max(0,cards.findIndex(c=>+c.dataset.objId===db.activeObjectId));
+  _stackIdx=Math.max(0,cards.findIndex(c=>String(c.dataset.objId)===String(db.activeObjectId)));
   requestAnimationFrame(()=>{
     const CARD_H=cards[0]?.offsetHeight||200;
     const PEEK=18;
