@@ -742,15 +742,18 @@ function renderMastersList(){
           <div style="font-size:11px;color:var(--green)">${lang==='ru'?'выпл.':'paid'} ${fmtShort(stats.paid)}</div>
         </div>
       </div>
-      ${c.phone?`<div style="display:flex;border-top:1px solid var(--border);gap:0">
-        <a href="tel:${c.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
-          <i class="ph ph-phone" style="font-size:16px"></i>${lang==='ru'?'Позвонить':'Call'}
+      <div style="display:flex;border-top:1px solid var(--border);gap:0">
+        ${hasDebt?`<button onclick="payContractorPrompt('${c.name.replace(/'/g,"\\'")}')" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;background:none;border:none;color:var(--gold);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;border-right:1px solid var(--border)">
+          <i class="ph ph-coins" style="font-size:16px"></i>${lang==='ru'?'Выплатить':'Pay'}
+        </button>`:''}
+        ${c.phone?`
+        <a href="tel:${c.phone}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:var(--green);font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none${hasDebt?';border-right:1px solid var(--border)':''}">
+          <i class="ph ph-phone" style="font-size:16px"></i>${lang==='ru'?'Звонок':'Call'}
         </a>
-        <div style="width:1px;background:var(--border)"></div>
         <a href="https://wa.me/${c.phone.replace(/\D/g,'')}" target="_blank" style="flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;color:#25D366;font-size:13px;font-weight:600;font-family:'Mulish',sans-serif;text-decoration:none">
-          <i class="ph ph-chat-circle" style="font-size:16px"></i>WhatsApp
-        </a>
-      </div>`:''}
+          <i class="ph ph-chat-circle" style="font-size:16px"></i>WA
+        </a>`:`<div style="flex:1;padding:10px;text-align:center;color:var(--text3);font-size:12px">${lang==='ru'?'Нет телефона':'No phone'}</div>`}
+      </div>
     </div>`;
   }).join(''):`<div style="text-align:center;padding:48px 0;color:var(--text3)">${_mastersSearch?lang==='ru'?'Не найдено':'Not found':noLabel}</div>`;
 }
@@ -1715,6 +1718,57 @@ function getContractorStats(name){
     });
   });
   return{total,paid,debt:total-paid,works};
+}
+function payContractorPrompt(name){
+  const stats=getContractorStats(name);
+  if(stats.debt<=0){showToast(lang==='ru'?'Долгов нет':'No debt');return;}
+  // Список незакрытых работ
+  const unpaidWorks=[];
+  db.objects.forEach(o=>(o.stages||[]).forEach(s=>(s.positions||[]).forEach(p=>(p.works||[]).forEach(w=>{
+    if(w.contractor&&w.contractor.toLowerCase()===name.toLowerCase()&&w.paid<w.contractAmount)
+      unpaidWorks.push({objId:o.id,stageId:s.id,posId:p.id,workId:w.id,name:w.name,debt:w.contractAmount-w.paid,stageName:tName(s)||s.name});
+  }))));
+  const worksHTML=unpaidWorks.map(w=>`<div style="font-size:12px;color:var(--text3);padding:6px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><span>${w.stageName} · ${w.name}</span><span style="color:var(--red);font-weight:600">${fmtShort(w.debt)}</span></div>`).join('');
+  showModal(`<div class="modal-handle"></div>
+    <div class="modal-title"><i class="ph ph-coins" style="color:var(--gold)"></i> ${lang==='ru'?'Выплата':'Payment'} — ${name}</div>
+    <div style="margin-bottom:12px;background:var(--bg3);border-radius:12px;padding:10px 12px">
+      ${worksHTML}
+      <div style="display:flex;justify-content:space-between;padding-top:8px;font-size:13px;font-weight:700">
+        <span>${lang==='ru'?'Итого долг':'Total debt'}</span>
+        <span style="color:var(--red)">${fmtShort(stats.debt)}</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">${lang==='ru'?'Сумма выплаты ₼':'Payment amount ₼'}</label>
+      <input type="number" id="ctPayAmt" value="${stats.debt}" inputmode="decimal" style="font-size:18px;font-weight:700"/>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmContractorPay('${name.replace(/'/g,"\\'")}')"><i class="ph ph-check"></i> ${lang==='ru'?'Выплатить':'Pay'}</button>
+    </div>`);
+}
+function confirmContractorPay(name){
+  const amt=parseFloat(document.getElementById('ctPayAmt')?.value)||0;
+  if(!amt){showToast(t('enterBudget'),'err');return;}
+  let remaining=amt;
+  const ts=Date.now();
+  // Распределяем по работам от первой к последней
+  db.objects.forEach(o=>(o.stages||[]).forEach(s=>(s.positions||[]).forEach(p=>{
+    p.works=(p.works||[]).map(w=>{
+      if(remaining<=0)return w;
+      if(!w.contractor||w.contractor.toLowerCase()!==name.toLowerCase())return w;
+      const debt=Math.max(0,(w.contractAmount||0)-(w.paid||0));
+      if(debt<=0)return w;
+      const pay=Math.min(remaining,debt);
+      remaining-=pay;
+      return{...w,paid:(w.paid||0)+pay,paymentHistory:[...(w.paymentHistory||[]),{amount:pay,ts,contractor:name,name:w.name}]};
+    });
+  })));
+  addJournalEntry(db.activeObjectId,'payment',(lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(amt)+' → '+name,{amount:amt,contractor:name});
+  saveDB();
+  closeModal();
+  renderMasters();
+  showToast((lang==='ru'?'Выплачено: ':'Paid: ')+fmtShort(amt));
 }
 function loadMyTemplates(){try{return JSON.parse(localStorage.getItem(TPLS_KEY))||[];}catch{return[];}}
 function openStageDatePicker(){
