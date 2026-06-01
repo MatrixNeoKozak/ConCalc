@@ -416,11 +416,12 @@ function showContractorPicker(nameId, phoneId){
       ${stats.debt>0?`<div style="font-size:11px;color:var(--red);font-weight:700;flex-shrink:0">${fmtShort(stats.debt)}</div>`:''}
     </div>`;
   }).join('');
-  showModal(`<div class="modal-handle"></div>
+  // Используем drumOverlay чтобы не закрывать родительскую модалку
+  showDrumOverlay(`<div class="modal-handle"></div>
     <div style="font-size:15px;font-weight:700;padding:4px 0 12px">${lang==='ru'?'Выбрать подрядчика':'Select contractor'}</div>
     <div id="ctPickList" style="margin:0 -16px;max-height:60vh;overflow-y:auto">${rows}</div>`);
   setTimeout(()=>{
-    document.querySelectorAll('[data-cpi]').forEach(el=>{
+    document.querySelectorAll('#ctPickList [data-cpi]').forEach(el=>{
       el.addEventListener('click',()=>{
         const idx=parseInt(el.dataset.cpi);
         const {list,nameId:nId,phoneId:pId}=window._ctPickData;
@@ -429,7 +430,7 @@ function showContractorPicker(nameId, phoneId){
         const pEl=document.getElementById(pId);
         if(nEl)nEl.value=c.name;
         if(pEl&&c.phone)pEl.value=c.phone;
-        closeModal();
+        closeDrumOverlay();
       });
     });
   },50);
