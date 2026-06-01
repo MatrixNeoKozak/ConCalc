@@ -2122,11 +2122,9 @@ function showSpendDetail(){
       </div>`;
     }).join('');
     return`<div style="padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 0">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-        <button onclick="document.getElementById('spendPage').remove()" style="background:rgba(255,255,255,.06);border:none;border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;display:flex;align-items:center">
-          <i class="ph ph-arrow-left" style="font-size:16px"></i>
-        </button>
-        <span style="font-size:16px;font-weight:700;color:var(--text)">${l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses')}</span>
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:20px">
+        <button class="back-btn" onclick="document.getElementById('spendPage').remove()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${l3('Назад','Geri','Back')}</button>
+        <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses')}</div>
       </div>
       <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(weekTotal)}</div>
       <div style="font-size:12px;color:var(--green);margin-bottom:20px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
@@ -2140,23 +2138,9 @@ function showSpendDetail(){
   window._spendSel=function(i){
     if(i===selIdx)return;
     selIdx=i;
-    // Обновляем бары (только цвет/shadow)
-    el.querySelectorAll('[data-bar]').forEach((b,bi)=>{
-      const isSel=bi===i;
-      b.style.background=days[bi].isFuture?'rgba(255,255,255,.07)':isSel?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
-      b.style.boxShadow=isSel?'0 0 10px rgba(201,170,124,.3)':'';
-      b.parentElement.querySelector('.bar-lbl').style.color=isSel?'var(--gold)':'var(--text3)';
-      b.parentElement.querySelector('.bar-lbl').style.fontWeight=isSel?'700':'500';
-      b.parentElement.querySelector('.bar-amt').style.color=isSel?'var(--gold)':'var(--text3)';
-    });
-    // Fade-in деталь дня
-    const dd=el.querySelector('#dayDetail');
-    if(dd){dd.style.animation='none';dd.offsetHeight;dd.style.animation='spendFadeIn .2s ease';}
-    const newDetail=document.createElement('div');
-    newDetail.innerHTML=dayDetailHTML(i);
-    const oldDetail=el.querySelector('#dayDetail');
-    if(oldDetail)oldDetail.replaceWith(newDetail.firstElementChild);
-    else el.querySelector('.spend-body').insertAdjacentHTML('beforeend',dayDetailHTML(i));
+    const scrollY=el.scrollTop;
+    el.innerHTML=buildHTML(i);
+    el.scrollTop=scrollY;
   };
   document.body.appendChild(el);
 }
