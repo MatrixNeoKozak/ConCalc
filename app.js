@@ -544,8 +544,8 @@ function showMasterMenu(e,id){
       `<div class="ctx-item" style="color:#25D366" onclick="closeCtxMenu();window.open('https://wa.me/${c.phone.replace(/\D/g,'')}')"><i class="ph ph-chat-circle"></i> WhatsApp</div>`+
       `<div style="height:1px;background:var(--border);margin:4px 0"></div>`
     :'')+
-    `<div class="ctx-item" onclick="closeCtxMenu();editContractorPrompt(${id})"><i class="ph ph-pencil"></i> ${lang==='ru'?'Редактировать':'Edit'}</div>`+
-    `<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deleteContractor(${id})"><i class="ph ph-trash"></i> ${lang==='ru'?'Удалить':'Delete'}</div>`;
+    `<div class="ctx-item" onclick="closeCtxMenu();editContractorPrompt('${id}')"><i class="ph ph-pencil"></i> ${lang==='ru'?'Редактировать':'Edit'}</div>`+
+    `<div class="ctx-item ctx-item-danger" onclick="closeCtxMenu();deleteContractor('${id}')"><i class="ph ph-trash"></i> ${lang==='ru'?'Удалить':'Delete'}</div>`;
   document.body.appendChild(menu);
   setTimeout(()=>document.addEventListener('click',closeCtxMenuOnOut,true),0);
 }
@@ -580,8 +580,8 @@ function editContractorPrompt(id){
     <div class="form-group"><label class="form-label">${lang==='ru'?'Заметка':'Note'}</label>
       <textarea id="editCNote" placeholder="${lang==='ru'?'Надёжный, опаздывает, рекомендую...':'Notes...'}" style="height:60px">${(c.note||'')}</textarea></div>
     <div style="display:flex;gap:8px;margin-top:4px">
-      <button class="btn btn-secondary" onclick="closeModal();showContractorDetail(${id})">${t('cancel')}</button>
-      <button class="btn btn-primary" style="flex:1" onclick="saveContractorEdit(${id})">${t('save')}</button>
+      <button class="btn btn-secondary" onclick="closeModal();showContractorDetail('${id}')">${t('cancel')}</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveContractorEdit('${id}')">${t('save')}</button>
     </div>`);
 }
 function toggleSpecChip(el,spec){
@@ -1906,7 +1906,7 @@ function editObjectPrompt(id){const o=db.objects.find(x=>x.id===id);if(!o)return
 function selObjIcon(ic){window._objfd.icon=ic;document.querySelectorAll('.icon-opt').forEach(el=>el.classList.toggle('sel',el.textContent===ic));}
 function createObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=newId();db.objects.push({id,name,icon:window._objfd.icon||'🏠',totalBudget:budget,stages:[]});db.activeObjectId=id;saveDB();closeModal();switchTab('home');setTimeout(initCarouselDots,150);showToast(t('objCreated'));}
 function saveObject(){const name=document.getElementById('oName')?.value.trim();const budget=parseInt(document.getElementById('oBudget')?.value)||0;if(!name){showToast(t('enterName'),'err');return;}const id=window._objfd.id;db.objects=db.objects.map(o=>o.id===id?{...o,name,icon:window._objfd.icon||o.icon,totalBudget:budget}:o);saveDB();closeModal();renderDash();showToast(t('objUpdated'));}
-function deleteObjectConfirm(id){showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteObj')}?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteObjConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteObject(${id})">${t('delete')}</button></div>`);}
+function deleteObjectConfirm(id){showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteObj')}?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteObjConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteObject('${id}')">${t('delete')}</button></div>`);}
 function deleteObject(id){if(db.objects.length<=1){showToast(t('cantDeleteLast'),'err');closeModal();return;}db.objects=db.objects.filter(o=>o.id!==id);db.activeObjectId=db.objects[0].id;saveDB();closeModal();['pageDetail','pagePos'].forEach(pg=>document.getElementById(pg).classList.add('page-hidden-right'));renderDash();showToast(t('objDeleted'));}
 // ── NAVIGATION ──
 function goDetail(stageId){activeStageId=stageId;document.getElementById('pageDash').classList.add('page-hidden-left');document.getElementById('pageDetail').classList.remove('page-hidden-right');document.getElementById('pagePos').classList.add('page-hidden-right');renderDetail();}
@@ -2443,7 +2443,7 @@ function renderPos(){
 }
 // ── STAGE ACTIONS ──
 function updateStages(fn){db.objects=db.objects.map(o=>o.id===db.activeObjectId?{...o,stages:fn(o.stages||[])}:o);saveDB();}
-function confirmDeleteStage(id){const s=stages().find(st=>st.id===id);if(!s)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteStage')} «${tName(s)}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteStageConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteStage(${id})">${t('delete')}</button></div>`);}
+function confirmDeleteStage(id){const s=stages().find(st=>st.id===id);if(!s)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deleteStage')} «${tName(s)}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deleteStageConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deleteStage('${id}')">${t('delete')}</button></div>`);}
 function deleteStage(id){updateStages(ss=>ss.filter(s=>s.id!==id));closeModal();goBack();renderDash();showToast(t('stageDeleted'));}
 function showStageModal(existing){
   const isEdit=!!existing,data=existing||{name:'',icon:'🏠',color:'#7BB8CC'};
@@ -2634,9 +2634,9 @@ function addPosition(stageId){
   document.getElementById('newPosName').value='';renderDetail();showToast(t('posAdded'));
 }
 
-function deletePosConfirm(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deletePos')} «${p.name}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deletePosConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deletePos(${stageId},${posId})">${t('delete')}</button></div>`);}
+function deletePosConfirm(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('deletePos')} «${p.name}»?</div><p style="color:var(--text2);font-size:14px;margin-bottom:20px">${t('deletePosConfirm')}</p><div style="display:flex;gap:10px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger" style="flex:1" onclick="deletePos('${stageId}','${posId}')">${t('delete')}</button></div>`);}
 function deletePos(stageId,posId){updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).filter(p=>p.id!==posId)}));closeModal();renderDetail();showToast(t('posDeleted'));}
-function editPosPrompt(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editPos')}</div><div class="form-group"><label class="form-label">${t('posName')}</label><input type="text" id="epName" value="${p.name.replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="closeThenDeletePos(${stageId},${posId})">${t('deletePos')}</button><button class="btn btn-primary" style="flex:1" onclick="savePosEdit(${stageId},${posId})">${t('save')}</button></div>`);}
+function editPosPrompt(stageId,posId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);if(!p)return;showModal(`<div class="modal-handle"></div><div class="modal-title">${t('editPos')}</div><div class="form-group"><label class="form-label">${t('posName')}</label><input type="text" id="epName" value="${p.name.replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-danger btn-sm" onclick="closeThendeletePos('${stageId}','${posId}')">${t('deletePos')}</button><button class="btn btn-primary" style="flex:1" onclick="savePosEdit('${stageId}','${posId}')">${t('save')}</button></div>`);}
 function closeThenDeletePos(stageId,posId){closeModal();deletePosConfirm(stageId,posId);}
 function savePosEdit(stageId,posId){const name=document.getElementById('epName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}updateStages(ss=>ss.map(s=>s.id!==stageId?s:{...s,positions:(s.positions||[]).map(p=>p.id!==posId?p:{...p,name})}));closeModal();renderPos();showToast(t('objUpdated'));}
 // ── WORK/MAT ACTIONS ──
@@ -2786,7 +2786,7 @@ function quickPayWork(stageId,posId,workId){
     </div>
     <div style="display:flex;gap:8px;margin-top:4px">
       <button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button>
-      <button class="btn btn-primary" style="flex:1" onclick="confirmQuickPay(${stageId},${posId},${workId})">${lang==='ru'?'Выплатить':'Pay'}</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmQuickPay('${stageId}','${posId}','${workId}')">${lang==='ru'?'Выплатить':'Pay'}</button>
     </div>`);
   setTimeout(()=>document.getElementById('quickPayAmt')?.focus(),100);
 }
@@ -2837,7 +2837,7 @@ function saveWorkEdit(stageId,posId,workId){
   }
   closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));
 }
-function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit(${stageId},${posId},${matId})">${t('save')}</button></div>`);}
+function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit('${stageId}','${posId}','${matId}')">${t('save')}</button></div>`);}
 function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));}
 // ── MODAL ──
 function showModal(html){
@@ -3097,6 +3097,7 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
 
 
 
