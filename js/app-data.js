@@ -81,22 +81,40 @@ function loadDB(){
   return loadDBFallback();
 }
 let _storageSource='localStorage';
+// Нормализация всех ID в строки (newId() возвращает число, а onclick передаёт строку)
+function normalizeIds(data){
+  if(!data||!data.objects)return data;
+  const sid=v=>String(v??'');
+  data.activeObjectId=sid(data.activeObjectId);
+  data.objects=(data.objects||[]).map(o=>({
+    ...o,id:sid(o.id),
+    stages:(o.stages||[]).map(s=>({
+      ...s,id:sid(s.id),
+      positions:(s.positions||[]).map(p=>({
+        ...p,id:sid(p.id),
+        works:(p.works||[]).map(w=>({...w,id:sid(w.id)})),
+        mats:(p.mats||[]).map(m=>({...m,id:sid(m.id)}))
+      }))
+    }))
+  }));
+  return data;
+}
 function initDB(){
   idbLoad().then(idbData=>{
     if(idbData&&idbData.objects&&idbData.objects.length>0){
-      db=idbData;
+      db=normalizeIds(idbData);
       _storageSource='IndexedDB';
     } else {
       const fallback=loadDBFallback();
-      db=fallback;
+      db=normalizeIds(fallback);
       _storageSource='localStorage→IDB';
-      idbSave(fallback);
+      idbSave(db);
     }
     renderDash();setTimeout(initCarouselDots,100);
     updateStorageBadge();
   }).catch(e=>{
     console.warn('IDB load failed, using localStorage:',e);
-    db=loadDBFallback();
+    db=normalizeIds(loadDBFallback());
     _storageSource='localStorage (IDB error)';
     renderDash();setTimeout(initCarouselDots,100);
     updateStorageBadge();
@@ -163,7 +181,7 @@ _fbAuth.onAuthStateChanged(async user=>{
       const localUpdated=parseInt(localStorage.getItem('db_updated')||'0');
       if(cloud.updated>localUpdated&&cloud.data.objects?.length>0){
         // Облако новее — берём его
-        db=cloud.data;
+        db=normalizeIds(cloud.data);
         idbSave(db);
         localStorage.setItem('db_updated',String(cloud.updated));
         renderDash();setTimeout(initCarouselDots,150);
