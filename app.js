@@ -2183,10 +2183,10 @@ function renderDashBottom(){
     ${st.map((s,i)=>{
       const sm=stageSmeta(s),fc=stageFact(s);
       const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
-      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail(${s.id})"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
+      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail('${s.id}')"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
       const sOvCount=stageOverdueCount(s);
       const sPct=sm>0?Math.min(fc/sm*100,100):0;
-      return`<div class="proj-card" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color};${stageHasOverdue(s)?'border-color:rgba(204,123,123,.5);':''}" onclick="goDetail(${s.id})">
+      return`<div class="proj-card" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color};${stageHasOverdue(s)?'border-color:rgba(204,123,123,.5);':''}" onclick="goDetail('${s.id}')">
         <div class="proj-card-icon" style="background:rgba(255,255,255,.06);border-radius:12px">${s.icon}</div>
         <div class="proj-card-info">
           <div class="proj-card-name">${tName(s)}</div>
