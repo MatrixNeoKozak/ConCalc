@@ -539,34 +539,45 @@ function renderDashBottom(){
   const wMax=Math.max(...wDays.map(d=>d.amount),1);
   const today=getTodayData(o);
   const hasToday=today.onSite.length||today.todayPaid||today.todayMats.length||today.todayDone.length;
-  // Прогресс по этапам
-  const stagesProgress=(()=>{
-    if(!oSt.length)return'';
-    return`<div style="margin-top:4px;margin-bottom:18px">
-      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">${l3('Прогресс проекта','Layihə tərəqqisi','Project progress')}</div>
-      <div style="display:flex;gap:3px;align-items:stretch;height:28px;border-radius:10px;overflow:hidden">
+  // Карточка этапов с прогресс-шкалой
+  const stagesCard=(()=>{
+    const doneCount=oSt.filter(s=>s.status==='done').length;
+    const barHtml=oSt.length?`
+      <div style="display:flex;gap:3px;align-items:stretch;height:26px;border-radius:8px;overflow:hidden;margin-top:10px">
         ${oSt.map(s=>{
           const sm=stageSmeta(s),fc=stageFact(s);
-          const w=Math.max(1,oSt.length);
           const pct=sm>0?Math.min(fc/sm*100,100):s.status==='done'?100:0;
-          const bg=s.status==='done'?'rgba(128,200,154,.35)':s.status==='active'?s.color:'rgba(255,255,255,.06)';
+          const bg=s.status==='done'?'rgba(128,200,154,.35)':s.status==='active'?'rgba('+s.color.replace('#','').match(/../g).map(h=>parseInt(h,16)).join(',')+',.2)':'rgba(255,255,255,.06)';
           const fill=s.status==='done'?'var(--green)':s.color;
-          return`<div style="flex:1;position:relative;background:${bg};display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;min-width:0" onclick="goDetail('${s.id}')" title="${tName(s)||s.name}">
-            ${s.status!=='idle'?`<div style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${fill};opacity:.5"></div>`:''}
-            <span style="position:relative;font-size:9px;font-weight:700;color:${s.status==='done'?'var(--green)':s.status==='active'?s.color:'var(--text3)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px">
+          return`<div style="flex:1;position:relative;background:${s.status==='done'?'rgba(128,200,154,.25)':s.status==='active'?s.color+'22':'rgba(255,255,255,.06)'};display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0">
+            ${s.status!=='idle'?`<div style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${fill};opacity:.45"></div>`:''}
+            <span style="position:relative;font-size:9px;font-weight:700;color:${s.status==='done'?'var(--green)':s.status==='active'?s.color:'var(--text3)'}">
               ${s.status==='done'?'✓':s.status==='active'?Math.round(pct)+'%':''}
             </span>
           </div>`;
         }).join('')}
       </div>
-      <div style="display:flex;gap:3px;margin-top:4px">
+      <div style="display:flex;gap:3px;margin-top:3px">
         ${oSt.map(s=>`<div style="flex:1;font-size:8px;color:${s.status==='active'?s.color:'var(--text3)'};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:${s.status==='active'?'700':'400'}">${tName(s)||s.name}</div>`).join('')}
+      </div>`:'';
+    return`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;margin-bottom:16px;overflow:hidden">
+      <div onclick="showStagesPage()" style="display:flex;align-items:center;gap:8px;padding:14px 16px ${oSt.length?'0':'14px'};cursor:pointer">
+        <i class="ph ph-list-checks" style="font-size:16px;color:var(--gold)"></i>
+        <span style="font-size:13px;font-weight:600;color:var(--text)">${l3('Этапы','Mərhələlər','Stages')}</span>
+        <span style="font-size:12px;color:var(--text3)">${doneCount}/${oSt.length}</span>
+        <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3);margin-left:auto"></i>
+      </div>
+      ${oSt.length?`<div onclick="showStagesPage()" style="padding:0 14px 12px;cursor:pointer">${barHtml}</div>`:''}
+      <div style="border-top:1px solid var(--border);padding:10px 14px">
+        <button onclick="showStageModal(null)" style="width:100%;background:none;border:none;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 0">
+          <i class="ph ph-plus"></i>${l3('Добавить этап','Mərhələ əlavə et','Add stage')}
+        </button>
       </div>
     </div>`;
   })();
   el.innerHTML=`
     <div style="height:1px;background:var(--border);margin:20px 0 18px"></div>
-    ${stagesProgress}
+    ${stagesCard}
     ${hasToday?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:16px">
       <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
         <i class="ph ph-sun" style="font-size:15px;color:var(--gold)"></i>
@@ -613,15 +624,6 @@ function renderDashBottom(){
           </div>`;
         }).join('')}
       </div>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
-      <button onclick="showStagesPage()" style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 16px;cursor:pointer;flex:1;margin-right:8px">
-        <i class="ph ph-list-checks" style="font-size:16px;color:var(--gold)"></i>
-        <span style="font-size:13px;font-weight:600;color:var(--text)">${l3('Этапы','Mərhələlər','Stages')}</span>
-        <span style="font-size:12px;color:var(--text3);margin-left:4px">${st.filter(s=>s.status==='done').length}/${st.length}</span>
-        <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3);margin-left:auto"></i>
-      </button>
-      <button onclick="showStageModal(null)" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;flex-shrink:0">＋</button>
     </div>
     ${(()=>{
       const entries=(o.journal||[]).slice(0,3);
