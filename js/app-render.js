@@ -459,6 +459,77 @@ function showSpendDetail(){
     swiping=false;
   },{passive:true});
 }
+function showStagesPage(){
+  const o=curObj();if(!o)return;
+  const st=o.stages||[];
+  const el=document.createElement('div');
+  el.id='stagesPage';
+  el.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp .25s ease';
+  const stHtml=st.length?st.map((s,i)=>{
+    const sm=stageSmeta(s),fc=stageFact(s);
+    const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
+    if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color}" onclick="document.getElementById('stagesPage').remove();goDetail('${s.id}')"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
+    if(s.status==='idle')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid rgba(255,255,255,.15);opacity:.7" onclick="document.getElementById('stagesPage').remove();goDetail('${s.id}')"><div class="scc-check" style="color:var(--text3)"><i class="ph ph-clock" style="font-size:11px"></i></div><div class="scc-icon">${s.icon}</div><div class="scc-name" style="color:var(--text2)">${tName(s)}</div><div class="scc-sum" style="color:var(--text3)">${s.endDate?s.endDate.split('-').reverse().join('.'):'—'}</div></div>`;
+    const sOvCount=stageOverdueCount(s);
+    const sPct=sm>0?Math.min(fc/sm*100,100):0;
+    return`<div class="proj-card" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color};${stageHasOverdue(s)?'border-color:rgba(204,123,123,.5);':''}" onclick="document.getElementById('stagesPage').remove();goDetail('${s.id}')">
+      <div class="proj-card-icon" style="background:rgba(255,255,255,.06);border-radius:12px">${s.icon}</div>
+      <div class="proj-card-info">
+        <div class="proj-card-name">${tName(s)}</div>
+        <div class="proj-card-meta">${pc>0?dc+'/'+pc+' поз':'—'} · ${fmtShort(fc)}</div>
+        ${s.endDate?`<div class="proj-card-deadline" style="color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
+        ${sOvCount>0?`<div style="font-size:11px;color:var(--red)"><i class="ph ph-warning"></i> ${sOvCount} просрочено</div>`:''}
+      </div>
+      <div class="proj-card-ring">${ringHTML(sPct,s.color,52)}</div>
+    </div>`;
+  }).join(''):`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`;
+  el.innerHTML=`<div style="padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 32px">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px">
+      <button class="back-btn" onclick="document.getElementById('stagesPage').remove()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
+      <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${tName(o)||o.name}</div>
+      <button onclick="showStageModal(null)" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:Mulish,sans-serif">＋ ${lang==='ru'?'Этап':'Stage'}</button>
+    </div>
+    ${stHtml}
+  </div>`;
+  document.body.appendChild(el);
+  // Свайп вправо для закрытия
+  let tx0=0,ty0=0,sw=false;
+  el.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;sw=false;},{passive:true});
+  el.addEventListener('touchmove',e=>{const dx=e.touches[0].clientX-tx0,dy=Math.abs(e.touches[0].clientY-ty0);if(!sw&&dx>12&&dy<dx)sw=true;if(sw){const t=Math.max(0,dx);el.style.transform=`translateX(${t}px)`;el.style.opacity=String(Math.max(0,1-t/300));}},{passive:true});
+  el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx0;el.style.transition='transform .25s,opacity .25s';if(sw&&dx>80){el.style.transform='translateX(100%)';el.style.opacity='0';setTimeout(()=>el.remove(),250);}else{el.style.transform='';el.style.opacity='';setTimeout(()=>el.style.transition='',250);}sw=false;},{passive:true});
+}
+function getTodayData(o){
+  const now=new Date();
+  const dayStart=new Date(now);dayStart.setHours(0,0,0,0);
+  const dayEnd=new Date(now);dayEnd.setHours(23,59,59,999);
+  const allPos=(o.stages||[]).flatMap(s=>(s.positions||[]).map(p=>({...p,stageName:tName(s)||s.name,stageColor:s.color})));
+  // Кто сегодня на объекте — работы не завершены и есть подрядчик
+  const onSite=[];
+  const ctrs=new Set();
+  allPos.forEach(p=>(p.works||[]).forEach(w=>{
+    if(!w.done&&w.contractor&&!ctrs.has(w.contractor)){ctrs.add(w.contractor);onSite.push({name:w.contractor,work:w.name,stage:p.stageName});}
+  }));
+  // Выплачено сегодня
+  let todayPaid=0;
+  const todayPayments=[];
+  allPos.forEach(p=>(p.works||[]).forEach(w=>{
+    (w.paymentHistory||[]).forEach(ph=>{
+      if(ph.ts>=dayStart.getTime()&&ph.ts<=dayEnd.getTime()){
+        todayPaid+=ph.amount;
+        todayPayments.push({amount:ph.amount,contractor:w.contractor||'',work:w.name});
+      }
+    });
+  }));
+  // Материалы добавленные сегодня
+  const todayMats=[];
+  allPos.forEach(p=>(p.mats||[]).forEach(m=>{
+    if(m.addedAt&&m.addedAt>=dayStart.getTime()&&m.addedAt<=dayEnd.getTime())
+      todayMats.push({name:m.name,qty:m.qty,unit:m.unit});
+  }));
+  // Этапы завершённые сегодня (по записям журнала)
+  const todayDone=(o.journal||[]).filter(e=>e.type==='stage_done'&&e.ts>=dayStart.getTime()&&e.ts<=dayEnd.getTime());
+  return{onSite,todayPaid,todayPayments,todayMats,todayDone};
+}
 function renderDashBottom(){
   const o=curObj();if(!o)return;
   const oSt=o.stages||[];
@@ -466,8 +537,60 @@ function renderDashBottom(){
   const el=document.getElementById('dashBottom');if(!el)return;
   const{days:wDays,weekTotal:wTotal}=getWeeklyData(o);
   const wMax=Math.max(...wDays.map(d=>d.amount),1);
+  const today=getTodayData(o);
+  const hasToday=today.onSite.length||today.todayPaid||today.todayMats.length||today.todayDone.length;
+  // Прогресс по этапам
+  const stagesProgress=(()=>{
+    if(!oSt.length)return'';
+    return`<div style="margin-top:4px;margin-bottom:18px">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">${l3('Прогресс проекта','Layihə tərəqqisi','Project progress')}</div>
+      <div style="display:flex;gap:3px;align-items:stretch;height:28px;border-radius:10px;overflow:hidden">
+        ${oSt.map(s=>{
+          const sm=stageSmeta(s),fc=stageFact(s);
+          const w=Math.max(1,oSt.length);
+          const pct=sm>0?Math.min(fc/sm*100,100):s.status==='done'?100:0;
+          const bg=s.status==='done'?'rgba(128,200,154,.35)':s.status==='active'?s.color:'rgba(255,255,255,.06)';
+          const fill=s.status==='done'?'var(--green)':s.color;
+          return`<div style="flex:1;position:relative;background:${bg};display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;min-width:0" onclick="goDetail('${s.id}')" title="${tName(s)||s.name}">
+            ${s.status!=='idle'?`<div style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${fill};opacity:.5"></div>`:''}
+            <span style="position:relative;font-size:9px;font-weight:700;color:${s.status==='done'?'var(--green)':s.status==='active'?s.color:'var(--text3)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px">
+              ${s.status==='done'?'✓':s.status==='active'?Math.round(pct)+'%':''}
+            </span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:3px;margin-top:4px">
+        ${oSt.map(s=>`<div style="flex:1;font-size:8px;color:${s.status==='active'?s.color:'var(--text3)'};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:${s.status==='active'?'700':'400'}">${tName(s)||s.name}</div>`).join('')}
+      </div>
+    </div>`;
+  })();
   el.innerHTML=`
     <div style="height:1px;background:var(--border);margin:20px 0 18px"></div>
+    ${stagesProgress}
+    ${hasToday?`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+        <i class="ph ph-sun" style="font-size:15px;color:var(--gold)"></i>
+        <span style="font-size:13px;font-weight:600">${l3('Сегодня','Bu gün','Today')}</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:auto">${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</span>
+      </div>
+      ${today.onSite.length?`<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:7px">
+        <i class="ph ph-hard-hat" style="font-size:13px;color:var(--gold);margin-top:1px;flex-shrink:0"></i>
+        <div style="font-size:13px">${today.onSite.map(w=>`<span style="color:var(--text)">${w.name}</span>`).join(', ')} <span style="color:var(--text3)">· ${lang==='ru'?'на объекте':'on site'}</span></div>
+      </div>`:''}
+      ${today.todayPaid>0?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+        <i class="ph ph-coins" style="font-size:13px;color:var(--green);flex-shrink:0"></i>
+        <span style="font-size:13px">${lang==='ru'?'Выплачено:':'Paid:'} <span style="font-family:'DM Mono',monospace;font-weight:700;color:var(--green)">${fmtShort(today.todayPaid)}</span></span>
+      </div>`:''}
+      ${today.todayMats.length?`<div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:7px">
+        <i class="ph ph-package" style="font-size:13px;color:var(--blue);margin-top:1px;flex-shrink:0"></i>
+        <div style="font-size:13px;color:var(--text)">${today.todayMats.map(m=>`${m.name} ${m.qty} ${m.unit}`).join(', ')}</div>
+      </div>`:''}
+      ${today.todayDone.length?`<div style="display:flex;align-items:flex-start;gap:8px">
+        <i class="ph ph-check-circle" style="font-size:13px;color:var(--green);margin-top:1px;flex-shrink:0"></i>
+        <div style="font-size:13px;color:var(--green)">${today.todayDone.map(e=>e.text.replace(/^[^:]+:\s*/,'')).join(', ')}</div>
+      </div>`:''}
+    </div>`:''}
+
     <div onclick="showSpendDetail()" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 16px 12px;margin-bottom:18px;cursor:pointer;active:opacity:.7">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:7px">
@@ -491,29 +614,15 @@ function renderDashBottom(){
         }).join('')}
       </div>
     </div>
-    <div class="proj-section-header" style="margin-bottom:14px">
-      <div class="proj-section-title">${t('stages')} · ${(tName(o)||o.name).toUpperCase()}</div>
-      <button class="proj-section-link" onclick="showStageModal(null)">＋</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <button onclick="showStagesPage()" style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 16px;cursor:pointer;flex:1;margin-right:8px">
+        <i class="ph ph-list-checks" style="font-size:16px;color:var(--gold)"></i>
+        <span style="font-size:13px;font-weight:600;color:var(--text)">${l3('Этапы','Mərhələlər','Stages')}</span>
+        <span style="font-size:12px;color:var(--text3);margin-left:4px">${st.filter(s=>s.status==='done').length}/${st.length}</span>
+        <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3);margin-left:auto"></i>
+      </button>
+      <button onclick="showStageModal(null)" style="background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:14px;flex-shrink:0">＋</button>
     </div>
-    ${st.map((s,i)=>{
-      const sm=stageSmeta(s),fc=stageFact(s);
-      const pc=(s.positions||[]).length,dc=(s.positions||[]).filter(p=>p.status==='done').length;
-      if(s.status==='done')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color}" onclick="goDetail('${s.id}')"><div class="scc-check"><svg width="10" height="10" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#80C89A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="scc-icon">${s.icon}</div><div class="scc-name">${tName(s)}</div><div class="scc-sum">${fmtShort(fc)}</div>${stageDebt(s)>0?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-left:6px">⚠ '+fmtShort(stageDebt(s))+'</div>':'<div style="font-size:11px;color:var(--green);margin-left:2px">✓</div>'}</div>`;
-      if(s.status==='idle')return`<div class="stage-card-collapsed" style="animation-delay:${i*.07}s;border-left:3px solid rgba(255,255,255,.15);opacity:.7" onclick="goDetail('${s.id}')"><div class="scc-check" style="color:var(--text3)"><i class="ph ph-clock" style="font-size:11px"></i></div><div class="scc-icon">${s.icon}</div><div class="scc-name" style="color:var(--text2)">${tName(s)}</div><div class="scc-sum" style="color:var(--text3)">${s.endDate?s.endDate.split('-').reverse().join('.'):'—'}</div></div>`;
-      const sOvCount=stageOverdueCount(s);
-      const sPct=sm>0?Math.min(fc/sm*100,100):0;
-      return`<div class="proj-card" style="animation-delay:${i*.07}s;border-left:3px solid ${s.color};${stageHasOverdue(s)?'border-color:rgba(204,123,123,.5);':''}" onclick="goDetail('${s.id}')">
-        <div class="proj-card-icon" style="background:rgba(255,255,255,.06);border-radius:12px">${s.icon}</div>
-        <div class="proj-card-info">
-          <div class="proj-card-name">${tName(s)}</div>
-          <div class="proj-card-meta">${pc>0?dc+'/'+pc+' '+(lang==='en'?'pos':lang==='az'?'möv':'поз'):'—'} · ${fmtShort(fc)}</div>
-          ${s.endDate?`<div class="proj-card-deadline" style="color:${isStageDeadlineOverdue(s)?'var(--red)':'var(--text3)'}"><i class="ph ph-flag"></i> ${s.endDate.split('-').reverse().join('.')}</div>`:''}
-          ${sOvCount>0?`<div style="font-size:11px;color:var(--red)"><i class="ph ph-warning"></i> ${sOvCount} ${lang==='ru'?'просрочено':'overdue'}</div>`:''}
-        </div>
-        <div class="proj-card-ring">${ringHTML(sPct,s.color,52)}</div>
-      </div>`;
-    }).join('')}
-    ${st.length===0?`<div class="empty"><div style="font-size:48px;opacity:.3;margin-bottom:12px;color:var(--text2)"><i class="ph ph-buildings"></i></div><div style="font-size:14px;margin-bottom:20px">${t('noStages')}</div><button class="btn btn-primary" style="max-width:220px;margin:0 auto" onclick="showStageModal(null)">＋ ${t('addStage')}</button></div>`:''}
     ${(()=>{
       const entries=(o.journal||[]).slice(0,3);
       const iconMap={note:'<i class="ph ph-note-pencil"></i>',payment:'<i class="ph ph-coins"></i>',stage_done:'<i class="ph ph-check-circle"></i>',stage_active:'<i class="ph ph-hammer"></i>',stage_created:'<i class="ph ph-plus-circle"></i>'};
