@@ -55,7 +55,9 @@ function renderDash(){
       const oSt=o.stages||[];
       const oFact=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posFact(p),a),0);
       const oSmeta=oSt.reduce((a,s)=>(s.positions||[]).reduce((b,p)=>b+posSmeta(p),a),0);
-      const oPct=oSmeta>0?Math.min(oFact/oSmeta*100,100):0;
+      // Прогресс по общему бюджету (если задан) — честнее чем по смете незавершённых этапов
+      const oDenom=o.totalBudget>0?o.totalBudget:oSmeta;
+      const oPct=oDenom>0?Math.min(oFact/oDenom*100,100):0;
       const oOvd=oSt.reduce((a,s)=>a+stageOverdueCount(s),0);
       const oDebt=oSt.reduce((a,s)=>a+stageDebt(s),0);
       const ringCol=oPct>=80?'var(--green)':'var(--gold)';
