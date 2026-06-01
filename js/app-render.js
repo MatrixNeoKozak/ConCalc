@@ -161,21 +161,29 @@ function getYearlyData(obj){
   const year=new Date().getFullYear();
   const monthAmounts=Array(12).fill(0);
   const todayMonth=new Date().getMonth();
-  allWorks.forEach(w=>{
-    (w.paymentHistory||[]).forEach(p=>{
-      const d=new Date(p.ts);
-      if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=p.amount;
+  const hasHistory=allWorks.some(w=>(w.paymentHistory||[]).length>0)||allMats.some(m=>m.addedAt);
+  if(hasHistory){
+    allWorks.forEach(w=>{
+      (w.paymentHistory||[]).forEach(p=>{
+        const d=new Date(p.ts);
+        if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=p.amount;
+      });
     });
-  });
-  allMats.forEach(m=>{
-    if(!m.addedAt)return;
-    const d=new Date(m.addedAt);
-    if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=(m.qty||0)*(m.price||0);
-  });
+    allMats.forEach(m=>{
+      if(!m.addedAt)return;
+      const d=new Date(m.addedAt);
+      if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=(m.qty||0)*(m.price||0);
+    });
+  }else{
+    // Fallback: нет timestamp — кладём всё в текущий месяц
+    const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
+    const totalMats=allMats.reduce((a,m)=>a+(m.qty||0)*(m.price||0),0);
+    monthAmounts[todayMonth]=totalPaid+totalMats;
+  }
   const MONTHS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
   const months=monthAmounts.map((amount,i)=>({label:MONTHS[i],amount:Math.round(amount),isNow:i===todayMonth,isFuture:i>todayMonth}));
   const yearTotal=months.filter(m=>!m.isFuture).reduce((a,m)=>a+m.amount,0);
-  return{months,yearTotal,year};
+  return{months,yearTotal,year,hasHistory};
 }
 function monthDetailHTML(monthIdx,obj){
   const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
