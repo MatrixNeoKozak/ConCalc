@@ -194,7 +194,11 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 .pin-key.empty{background:none;border:none;cursor:default}
 .pin-key-sub{font-size:9px;letter-spacing:1.5px;opacity:.5;margin-top:-2px}
 .pin-bio{background:none;border:none;font-size:36px;cursor:pointer;margin-top:4px}
-#pageDash .content{padding-top:calc(var(--top) + 20px);padding-bottom:calc(100px + var(--safe))}
+#pageDash .content{padding-top:0;padding-left:0;padding-right:0;padding-bottom:calc(100px + var(--safe))}
+.dash-hero{padding:calc(var(--top) + 16px) 16px 24px;background:radial-gradient(ellipse at 90% -10%,rgba(201,170,124,.22) 0%,rgba(201,170,124,.06) 40%,transparent 65%),radial-gradient(ellipse at -10% 110%,rgba(123,184,204,.16) 0%,transparent 50%),var(--bg);position:relative}
+.dash-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(201,170,124,.3) 40%,rgba(201,170,124,.3) 60%,transparent 100%)}
+.dash-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.dash-body{padding:0 16px}
 #pageAnalytics .content{padding-left:0;padding-right:0;padding-top:0}
 /* ── DASHBOARD REDESIGN ── */
 .dash-greeting{padding:4px 0 16px}
