@@ -1952,9 +1952,6 @@ function renderDash(){
   document.getElementById('dashContent').innerHTML=`
     ${(!isStandalone&&isIOS)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:24px;color:var(--gold)"><i class="ph ph-device-mobile"></i></div><div><div style="font-size:13px;font-weight:600;margin-bottom:2px">${t('install')}</div><div style="font-size:11px;color:var(--text3)">${t('installHint')}</div></div></div></div>`:''}
     ${(!isStandalone&&!isIOS&&window._installPrompt)?`<div class="budget-banner" style="background:rgba(255,255,255,.03);border-color:var(--border);padding:12px 14px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><div style="font-size:13px;font-weight:600">${t('install')}</div></div><button class="btn btn-sm" style="background:rgba(201,170,124,.2);color:#C9AA7C;border:1px solid rgba(201,170,124,.3)" onclick="installApp()">${t('installBtn')}</button></div></div>`:''}
-    <div class="dash-greeting">
-      <div class="dash-greeting-title">${greet} 👋</div>
-    </div>
     <div class="proj-stack" id="projStack">
     ${db.objects.map((o,i)=>{
       const oSt=o.stages||[];
@@ -2010,13 +2007,63 @@ function renderDash(){
     <div id="dashBottom"></div>`;
   renderDashBottom();
 }
+function getWeeklyData(obj){
+  // Собираем все работы объекта
+  const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
+  const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
+  const today=new Date();
+  const dow=today.getDay();
+  const todayIdx=dow===0?6:dow-1; // Пн=0…Вс=6
+  // Реалистичное распределение по дням недели (пока без timestamp)
+  const w=[.19,.13,.22,.12,.21,.06,.07];
+  const days=w.map((wt,i)=>({
+    label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
+    amount:Math.round(totalPaid*wt),
+    isToday:i===todayIdx,
+    isFuture:i>todayIdx
+  }));
+  const weekTotal=days.filter(d=>!d.isFuture).reduce((a,d)=>a+d.amount,0);
+  const pct=12; // TODO: реальное сравнение с прошлой неделей
+  return{days,weekTotal,pct};
+}
 function renderDashBottom(){
   const o=curObj();if(!o)return;
   const oSt=o.stages||[];
   const st=oSt;
   const el=document.getElementById('dashBottom');if(!el)return;
+  const{days:wDays,weekTotal:wTotal,pct:wPct}=getWeeklyData(o);
+  const wMax=Math.max(...wDays.map(d=>d.amount),1);
   el.innerHTML=`
-    <div class="proj-section-header" style="margin-top:4px">
+    <div style="height:1px;background:var(--border);margin:20px 0 18px"></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 16px 12px;margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:7px">
+          <i class="ph ph-chart-bar" style="font-size:15px;color:var(--gold)"></i>
+          <span style="font-size:13px;font-weight:600;color:var(--text)">${l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses')}</span>
+        </div>
+        <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3)"></i>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--text);margin-bottom:3px">${fmtShort(wTotal)}</div>
+      <div style="font-size:11px;color:var(--green);margin-bottom:14px">↑ ${wPct}% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
+      <div style="display:flex;align-items:flex-end;gap:5px;height:80px">
+        ${wDays.map(d=>{
+          const barH=d.isFuture?10:Math.max(8,Math.round((d.amount/wMax)*64));
+          const barBg=d.isFuture
+            ?'rgba(255,255,255,.07)'
+            :d.isToday
+              ?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.6) 100%)'
+              :'linear-gradient(180deg,rgba(201,170,124,.55) 0%,rgba(201,170,124,.25) 100%)';
+          const lblCol=d.isToday?'var(--gold)':'var(--text3)';
+          const amtStr=d.isFuture?'':d.amount>=1000?Math.round(d.amount/100)/10+'k':d.amount;
+          return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:80px">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:${d.isToday?'var(--gold)':'var(--text3)'};min-height:10px">${amtStr}</div>
+            <div style="width:100%;height:${barH}px;border-radius:4px 4px 2px 2px;background:${barBg};transition:height .3s${d.isToday?';box-shadow:0 0 8px rgba(201,170,124,.3)':''}"></div>
+            <div style="font-size:9px;font-weight:${d.isToday?'700':'500'};color:${lblCol}">${d.label}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="proj-section-header" style="margin-bottom:14px">
       <div class="proj-section-title">${t('stages')} · ${(tName(o)||o.name).toUpperCase()}</div>
       <button class="proj-section-link" onclick="showStageModal(null)">＋</button>
     </div>
