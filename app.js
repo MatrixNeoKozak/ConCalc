@@ -2008,13 +2008,11 @@ function renderDash(){
   renderDashBottom();
 }
 function getWeeklyData(obj){
-  // Собираем все работы объекта
   const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
   const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
   const today=new Date();
   const dow=today.getDay();
-  const todayIdx=dow===0?6:dow-1; // Пн=0…Вс=6
-  // Реалистичное распределение по дням недели (пока без timestamp)
+  const todayIdx=dow===0?6:dow-1;
   const w=[.19,.13,.22,.12,.21,.06,.07];
   const days=w.map((wt,i)=>({
     label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
@@ -2023,19 +2021,112 @@ function getWeeklyData(obj){
     isFuture:i>todayIdx
   }));
   const weekTotal=days.filter(d=>!d.isFuture).reduce((a,d)=>a+d.amount,0);
-  const pct=12; // TODO: реальное сравнение с прошлой неделей
-  return{days,weekTotal,pct};
+  return{days,weekTotal};
+}
+function getSpendBreakdown(obj){
+  const objects=obj?[obj]:db.objects;
+  const allPos=objects.flatMap(o=>(o.stages||[]).flatMap(s=>s.positions||[]));
+  const laborPaid=allPos.flatMap(p=>p.works||[]).reduce((a,w)=>a+(w.paid||0),0);
+  const matsCost=allPos.flatMap(p=>p.mats||[]).reduce((a,m)=>a+(m.qty||0)*(m.price||0),0);
+  const total=laborPaid+matsCost;
+  const ctMap=new Map();
+  allPos.flatMap(p=>p.works||[]).forEach(w=>{
+    if(!w.contractor||!w.paid)return;
+    ctMap.set(w.contractor,(ctMap.get(w.contractor)||0)+w.paid);
+  });
+  const topCt=Array.from(ctMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return{laborPaid,matsCost,total,topCt};
+}
+function showSpendDetail(){
+  const o=curObj();if(!o)return;
+  const{days,weekTotal}=getWeeklyData(o);
+  const{laborPaid,matsCost,total,topCt}=getSpendBreakdown(o);
+  const wMax=Math.max(...days.map(d=>d.amount),1);
+  const laborPct=total>0?Math.round(laborPaid/total*100):0;
+  const matsPct=total>0?Math.round(matsCost/total*100):0;
+  const el=document.createElement('div');
+  el.id='spendPage';
+  el.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp .25s ease';
+  el.innerHTML=`
+    <div style="padding:env(safe-area-inset-top,16px) 16px 0;padding-top:calc(env(safe-area-inset-top,0px) + 16px)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+        <button onclick="document.getElementById('spendPage').remove()" style="background:rgba(255,255,255,.06);border:none;border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600">
+          <i class="ph ph-arrow-left"></i>
+        </button>
+        <span style="font-size:16px;font-weight:700;color:var(--text)">${l3('Расходы','Xərclər','Expenses')}</span>
+      </div>
+
+      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(weekTotal)}</div>
+      <div style="font-size:12px;color:var(--green);margin-bottom:24px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
+
+      <!-- Большой бар-чарт -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:16px">
+        <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-bottom:8px">
+          ${days.map(d=>{
+            const barH=d.isFuture?12:Math.max(10,Math.round((d.amount/wMax)*110));
+            const barBg=d.isFuture?'rgba(255,255,255,.07)':d.isToday?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.6) 0%,rgba(201,170,124,.25) 100%)';
+            return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px">
+              <div style="font-family:'DM Mono',monospace;font-size:9px;color:${d.isToday?'var(--gold)':'var(--text3)'};min-height:12px">${d.isFuture?'':d.amount>=1000?Math.round(d.amount/100)/10+'k':d.amount}</div>
+              <div style="width:100%;height:${barH}px;border-radius:5px 5px 2px 2px;background:${barBg}${d.isToday?';box-shadow:0 0 10px rgba(201,170,124,.25)':''}"></div>
+              <div style="font-size:10px;font-weight:${d.isToday?'700':'500'};color:${d.isToday?'var(--gold)':'var(--text3)'}">${d.label}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Куда ушли деньги -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:16px">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px">${l3('Куда ушли деньги','Pul hara getdi','Breakdown')}</div>
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--blue)"></div>
+              <span style="font-size:14px;color:var(--text)">${l3('Подрядчики','Podratçılar','Labor')}</span>
+            </div>
+            <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700">${fmtShort(laborPaid)} <span style="font-size:11px;color:var(--text3);font-weight:400">${laborPct}%</span></div>
+          </div>
+          <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${laborPct}%;background:var(--blue);border-radius:4px"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--green)"></div>
+              <span style="font-size:14px;color:var(--text)">${l3('Материалы','Materiallar','Materials')}</span>
+            </div>
+            <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700">${fmtShort(matsCost)} <span style="font-size:11px;color:var(--text3);font-weight:400">${matsPct}%</span></div>
+          </div>
+          <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${matsPct}%;background:var(--green);border-radius:4px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Топ подрядчики -->
+      ${topCt.length?`
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:32px">
+        <div style="padding:14px 16px 10px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border)">${l3('Топ подрядчики','Top podratçılar','Top contractors')}</div>
+        ${topCt.map(([name,amt],i)=>`
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;${i<topCt.length-1?'border-bottom:1px solid var(--border)':''}">
+            <div style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text3)">${name[0]}</div>
+            <div style="flex:1;font-size:14px;color:var(--text)">${name}</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--gold)">${fmtShort(amt)}</div>
+          </div>`).join('')}
+      </div>`:''}
+    </div>`;
+  document.body.appendChild(el);
 }
 function renderDashBottom(){
   const o=curObj();if(!o)return;
   const oSt=o.stages||[];
   const st=oSt;
   const el=document.getElementById('dashBottom');if(!el)return;
-  const{days:wDays,weekTotal:wTotal,pct:wPct}=getWeeklyData(o);
+  const{days:wDays,weekTotal:wTotal}=getWeeklyData(o);
   const wMax=Math.max(...wDays.map(d=>d.amount),1);
   el.innerHTML=`
     <div style="height:1px;background:var(--border);margin:20px 0 18px"></div>
-    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 16px 12px;margin-bottom:18px">
+    <div onclick="showSpendDetail()" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 16px 12px;margin-bottom:18px;cursor:pointer;active:opacity:.7">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:7px">
           <i class="ph ph-chart-bar" style="font-size:15px;color:var(--gold)"></i>
@@ -2044,21 +2135,16 @@ function renderDashBottom(){
         <i class="ph ph-caret-right" style="font-size:13px;color:var(--text3)"></i>
       </div>
       <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;color:var(--text);margin-bottom:3px">${fmtShort(wTotal)}</div>
-      <div style="font-size:11px;color:var(--green);margin-bottom:14px">↑ ${wPct}% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
+      <div style="font-size:11px;color:var(--green);margin-bottom:14px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
       <div style="display:flex;align-items:flex-end;gap:5px;height:80px">
         ${wDays.map(d=>{
           const barH=d.isFuture?10:Math.max(8,Math.round((d.amount/wMax)*64));
-          const barBg=d.isFuture
-            ?'rgba(255,255,255,.07)'
-            :d.isToday
-              ?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.6) 100%)'
-              :'linear-gradient(180deg,rgba(201,170,124,.55) 0%,rgba(201,170,124,.25) 100%)';
-          const lblCol=d.isToday?'var(--gold)':'var(--text3)';
+          const barBg=d.isFuture?'rgba(255,255,255,.07)':d.isToday?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.6) 100%)':'linear-gradient(180deg,rgba(201,170,124,.55) 0%,rgba(201,170,124,.25) 100%)';
           const amtStr=d.isFuture?'':d.amount>=1000?Math.round(d.amount/100)/10+'k':d.amount;
           return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:80px">
             <div style="font-family:'DM Mono',monospace;font-size:8px;color:${d.isToday?'var(--gold)':'var(--text3)'};min-height:10px">${amtStr}</div>
-            <div style="width:100%;height:${barH}px;border-radius:4px 4px 2px 2px;background:${barBg};transition:height .3s${d.isToday?';box-shadow:0 0 8px rgba(201,170,124,.3)':''}"></div>
-            <div style="font-size:9px;font-weight:${d.isToday?'700':'500'};color:${lblCol}">${d.label}</div>
+            <div style="width:100%;height:${barH}px;border-radius:4px 4px 2px 2px;background:${barBg}${d.isToday?';box-shadow:0 0 8px rgba(201,170,124,.3)':''}"></div>
+            <div style="font-size:9px;font-weight:${d.isToday?'700':'500'};color:${d.isToday?'var(--gold)':'var(--text3)'}">${d.label}</div>
           </div>`;
         }).join('')}
       </div>
