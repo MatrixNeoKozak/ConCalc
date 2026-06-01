@@ -106,22 +106,31 @@ function getWeeklyData(obj){
   const monday=new Date(today);
   monday.setDate(today.getDate()-(dow===0?6:dow-1));
   monday.setHours(0,0,0,0);
-  // Считаем по paymentHistory если есть — иначе fallback на распределение
-  const hasHistory=allWorks.some(w=>(w.paymentHistory||[]).length>0);
+  // Все материалы с датой добавления
+  const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
+  const hasHistory=allWorks.some(w=>(w.paymentHistory||[]).length>0)||allMats.some(m=>m.addedAt);
   let dayAmounts=[0,0,0,0,0,0,0];
   if(hasHistory){
+    // Выплаты по работам
     allWorks.forEach(w=>{
       (w.paymentHistory||[]).forEach(p=>{
-        const d=new Date(p.ts);
-        d.setHours(0,0,0,0);
+        const d=new Date(p.ts);d.setHours(0,0,0,0);
         const diff=Math.round((d-monday)/(1000*60*60*24));
         if(diff>=0&&diff<=6)dayAmounts[diff]+=p.amount;
       });
     });
+    // Материалы по дате добавления (addedAt), иначе — сегодня
+    allMats.forEach(m=>{
+      const cost=(m.qty||0)*(m.price||0);if(!cost)return;
+      const ts=m.addedAt||Date.now();
+      const d=new Date(ts);d.setHours(0,0,0,0);
+      const diff=Math.round((d-monday)/(1000*60*60*24));
+      if(diff>=0&&diff<=6)dayAmounts[diff]+=cost;
+    });
   }else{
-    // Fallback: распределяем пропорционально (пока нет реальных данных)
     const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
-    [.19,.13,.22,.12,.21,.06,.07].forEach((wt,i)=>dayAmounts[i]=Math.round(totalPaid*wt));
+    const totalMats=allMats.reduce((a,m)=>a+(m.qty||0)*(m.price||0),0);
+    [.19,.13,.22,.12,.21,.06,.07].forEach((wt,i)=>dayAmounts[i]=Math.round((totalPaid+totalMats)*wt));
   }
   const days=dayAmounts.map((amount,i)=>({
     label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
@@ -169,22 +178,27 @@ function showSpendDetail(){
     const dayStart=new Date(dayDate);dayStart.setHours(0,0,0,0);
     const dayEnd=new Date(dayDate);dayEnd.setHours(23,59,59,999);
     const dateStr=dayDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-    // Реальные платежи дня из paymentHistory
+    // Реальные платежи по работам
     const realPayments=[];
     allWorks.forEach(wk=>{
       (wk.paymentHistory||[]).forEach(p=>{
-        if(p.ts>=dayStart.getTime()&&p.ts<=dayEnd.getTime()){
-          realPayments.push({...p,workName:wk.name,contractor:wk.contractor||''});
-        }
+        if(p.ts>=dayStart.getTime()&&p.ts<=dayEnd.getTime())
+          realPayments.push({name:wk.name,contractor:wk.contractor||'',dayAmt:p.amount});
       });
     });
-    // Fallback: пропорциональное распределение если нет реальных данных
+    // Реальные материалы по дате добавления
+    const realMats=allMats.filter(m=>{
+      const ts=m.addedAt||0;
+      return ts>=dayStart.getTime()&&ts<=dayEnd.getTime()&&(m.qty||0)*(m.price||0)>0;
+    }).map(m=>({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))}));
+    // Fallback если нет реальных дат
     const wb=dayWeights[idx];
-    const dayWorks=realPayments.length>0
-      ?realPayments.map(p=>({name:p.workName,contractor:p.contractor,dayAmt:p.amount}))
+    const hasRealData=realPayments.length>0||realMats.length>0||hasHistory;
+    const dayWorks=hasRealData?realPayments
       :allWorks.map(wk=>({name:wk.name,contractor:wk.contractor||'',dayAmt:Math.round((wk.paid||0)*wb)})).filter(wk=>wk.dayAmt>0);
-    const dTotal=dayWorks.reduce((a,w)=>a+w.dayAmt,0);
-    const dayMatsArr=realPayments.length>0?[]:allMats.map(m=>({...m,dayAmt:Math.round(m.qty*m.price*wb)})).filter(m=>m.dayAmt>0);
+    const dayMatsArr=hasRealData?realMats
+      :allMats.map(m=>({...m,dayAmt:Math.round((m.qty||0)*(m.price||0)*wb)})).filter(m=>m.dayAmt>0);
+    const dTotal=[...dayWorks,...dayMatsArr].reduce((a,x)=>a+x.dayAmt,0);
     let rowIdx=0;
     const row=(inner)=>{const d=rowIdx*55;rowIdx++;return`<div style="animation:spendRowIn .3s ease ${d}ms both">${inner}</div>`;};
     return`
@@ -794,7 +808,7 @@ function addMat(stageId,posId){
   const note=document.getElementById('newMatNote')?.value.trim()||'';
   if(!name){showToast(t('enterName'),'err');return;}
   if(!price){showToast(t('enterBudget'),'err');return;}
-  updatePos(stageId,posId,p=>({...p,mats:[...(p.mats||[]),{id:newId(),name,qty,unit,price,note}]}));
+  updatePos(stageId,posId,p=>({...p,mats:[...(p.mats||[]),{id:newId(),name,qty,unit,price,note,addedAt:Date.now()}]}));
   ['newMatName','newMatPrice','newMatNote'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const qel=document.getElementById('newMatQty');if(qel)qel.value='1';
   if(navigator.vibrate)navigator.vibrate(30);
@@ -955,4 +969,4 @@ function saveWorkEdit(stageId,posId,workId){
   closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));
 }
 function editMatPrompt(stageId,posId,matId){const s=stages().find(st=>st.id===stageId);const p=(s?.positions||[]).find(pos=>pos.id===posId);const m=(p?.mats||[]).find(mt=>mt.id===matId);if(!m)return;const UNITS=['шт','м²','м³','п.м.','кг','мешок','л'];showModal(`<div class="modal-handle"></div><div class="modal-title">🧱 ${t('editPos')}</div><div class="form-group"><label class="form-label">${t('matName')}</label><input type="text" id="emName" value="${m.name.replace(/"/g,'&quot;')}"/></div><div class="form-group"><label class="form-label">${t('qty')} / ${t('unit')}</label><div style="display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:6px"><input type="number" id="emQty" value="${m.qty||1}"/><select id="emUnit" style="background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 6px;font-family:'Mulish',sans-serif;font-size:13px;outline:none;-webkit-appearance:none;text-align:center">${UNITS.map(u=>`<option value="${u}"${(m.unit||'шт')===u?' selected':''}>${u}</option>`).join('')}</select><input type="number" id="emPrice" value="${m.price||0}"/></div></div><div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="emNote" value="${(m.note||'').replace(/"/g,'&quot;')}"/></div><div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveMatEdit('${stageId}','${posId}','${matId}')">${t('save')}</button></div>`);}
-function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||''};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));}
+function saveMatEdit(stageId,posId,matId){const name=document.getElementById('emName')?.value.trim();if(!name){showToast(t('enterName'),'err');return;}const patch={name,qty:parseFloat(document.getElementById('emQty')?.value)||1,unit:document.getElementById('emUnit')?.value||'шт',price:parseFloat(document.getElementById('emPrice')?.value)||0,note:document.getElementById('emNote')?.value.trim()||'',addedAt:Date.now()};updatePos(stageId,posId,p=>({...p,mats:(p.mats||[]).map(m=>m.id!==matId?m:{...m,...patch})}));closeModal();renderPos();renderDetail();renderDashBottom();showToast(t('objUpdated'));}
