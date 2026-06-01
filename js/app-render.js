@@ -187,16 +187,17 @@ function getYearlyData(obj){
   return{months,yearTotal,year,hasHistory};
 }
 function monthDetailHTML(monthIdx,obj){
-  const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
-  const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
+  // Собираем работы с контекстом этапа
+  const allWorksCtx=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.works||[]).map(w=>({...w,stageName:tName(s)||s.name,posName:p.name})))));
+  const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.mats||[]).map(m=>({...m,stageName:tName(s)||s.name})))));
   const year=new Date().getFullYear();
   const MONTHS_FULL=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
   const works=[],mats=[];
-  allWorks.forEach(w=>{
+  allWorksCtx.forEach(w=>{
     (w.paymentHistory||[]).forEach(p=>{
       const d=new Date(p.ts);
       if(d.getFullYear()===year&&d.getMonth()===monthIdx)
-        works.push({name:w.name,contractor:w.contractor||'',dayAmt:p.amount,ts:p.ts});
+        works.push({name:w.name,contractor:w.contractor||'',stageName:w.stageName,dayAmt:p.amount,ts:p.ts});
     });
   });
   const hasHistoryYear=allWorks.some(w=>(w.paymentHistory||[]).length>0)||allMats.some(m=>m.addedAt);
@@ -228,18 +229,26 @@ function monthDetailHTML(monthIdx,obj){
     ${works.sort((a,b)=>a.ts-b.ts).map((w,i)=>{
       const ds=w.ts?new Date(w.ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}):'';
       return row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<works.length-1||mats.length?'border-bottom:1px solid var(--border)':''}">
-        <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i></div>
-        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.name}</div><div style="font-size:11px;color:var(--text3)">${[w.contractor,ds].filter(Boolean).join(' · ')}</div></div>
-        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(w.dayAmt)}</div>
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${w.stageName||''}</div>
+          <div style="font-size:11px;color:var(--text3)">${[w.contractor,ds].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;flex-shrink:0">${fmtShort(w.dayAmt)}</div>
       </div>`);
     }).join('')}`:''}
     ${mats.length?`<div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Материалы','Materiallar','Materials')}</div>
     ${mats.map((m,i)=>{
       const ds=m.addedAt?new Date(m.addedAt).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}):'';
       return row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<mats.length-1?'border-bottom:1px solid var(--border)':''}">
-        <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-package" style="font-size:16px;color:var(--green)"></i></div>
-        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div><div style="font-size:11px;color:var(--text3)">${[m.qty+' '+m.unit,ds].filter(Boolean).join(' · ')}</div></div>
-        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(m.dayAmt)}</div>
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ph ph-package" style="font-size:16px;color:var(--green)"></i></div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${m.stageName||''}</div>
+          <div style="font-size:11px;color:var(--text3)">${[m.qty+' '+m.unit,ds].filter(Boolean).join(' · ')}</div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;flex-shrink:0">${fmtShort(m.dayAmt)}</div>
       </div>`);
     }).join('')}`:''}
   </div>`;
@@ -251,10 +260,9 @@ function showSpendDetail(){
   const wMax=Math.max(...days.map(d=>d.amount),1);
   const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
   const dayWeights=[.19,.13,.22,.12,.21,.06,.07];
-  // Все работы и материалы объекта
-  const allPos=(o.stages||[]).flatMap(s=>s.positions||[]);
-  const allWorks=allPos.flatMap(p=>p.works||[]).filter(w=>w.paid>0);
-  const allMats=allPos.flatMap(p=>p.mats||[]).filter(m=>m.qty>0&&m.price>0);
+  // Все работы и материалы объекта с контекстом этапа
+  const allWorks=(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.works||[]).map(w=>({...w,stageName:tName(s)||s.name})))).filter(w=>w.paid>0);
+  const allMats=(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.mats||[]).map(m=>({...m,stageName:tName(s)||s.name})))).filter(m=>m.qty>0&&m.price>0);
   // Дефолт — сегодня или последний прошедший день
   const todayI=days.findIndex(d=>d.isToday);
   let selIdx=todayI>=0?todayI:days.filter(d=>!d.isFuture).length-1;
@@ -304,6 +312,7 @@ function showSpendDetail(){
               </div>
               <div style="flex:1;min-width:0">
                 <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${wk.name}</div>
+                ${wk.stageName?`<div style="font-size:11px;color:var(--text3)">${wk.stageName}</div>`:''}
                 <div style="font-size:11px;color:var(--text3)">${wk.contractor||''}</div>
               </div>
               <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${fmtShort(wk.dayAmt)}</div>
