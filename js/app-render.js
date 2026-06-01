@@ -97,14 +97,15 @@ function renderDash(){
     <div id="dashBottom"></div>`;
   renderDashBottom();
 }
-function getWeeklyData(obj){
+function getWeeklyData(obj,weekOffset){
+  weekOffset=weekOffset||0;
   const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
   const today=new Date();
   const dow=today.getDay();
-  const todayIdx=dow===0?6:dow-1;
-  // Начало текущей недели (понедельник 00:00:00)
+  const todayIdx=weekOffset===0?(dow===0?6:dow-1):-1; // -1 если не текущая неделя
+  // Начало нужной недели (понедельник 00:00:00)
   const monday=new Date(today);
-  monday.setDate(today.getDate()-(dow===0?6:dow-1));
+  monday.setDate(today.getDate()-(dow===0?6:dow-1)+weekOffset*7);
   monday.setHours(0,0,0,0);
   // Все материалы с датой добавления
   const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
@@ -137,10 +138,13 @@ function getWeeklyData(obj){
     label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
     amount,
     isToday:i===todayIdx,
-    isFuture:i>todayIdx
+    isFuture:weekOffset===0&&i>todayIdx // будущее только для текущей недели
   }));
+  const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+  const fmtD=d=>d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  const weekLabel=fmtD(monday)+' – '+fmtD(sunday);
   const weekTotal=days.filter(d=>!d.isFuture).reduce((a,d)=>a+d.amount,0);
-  return{days,weekTotal,hasHistory,monday};
+  return{days,weekTotal,hasHistory,monday,weekLabel};
 }
 function getSpendBreakdown(obj){
   const objects=obj?[obj]:db.objects;
@@ -156,10 +160,11 @@ function getSpendBreakdown(obj){
   const topCt=Array.from(ctMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return{laborPaid,matsCost,total,topCt};
 }
-function getYearlyData(obj){
+function getYearlyData(obj,yearOffset){
+  yearOffset=yearOffset||0;
   const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
   const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
-  const year=new Date().getFullYear();
+  const year=new Date().getFullYear()+yearOffset;
   const monthAmounts=Array(12).fill(0);
   const todayMonth=new Date().getMonth();
   const hasHistory=allWorks.some(w=>(w.paymentHistory||[]).length>0)||allMats.some(m=>m.addedAt);
@@ -182,7 +187,8 @@ function getYearlyData(obj){
     monthAmounts[todayMonth]=totalPaid+totalMats;
   }
   const MONTHS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
-  const months=monthAmounts.map((amount,i)=>({label:MONTHS[i],amount:Math.round(amount),isNow:i===todayMonth,isFuture:i>todayMonth}));
+  const isPastYear=yearOffset<0;
+  const months=monthAmounts.map((amount,i)=>({label:MONTHS[i],amount:Math.round(amount),isNow:i===todayMonth&&!isPastYear,isFuture:!isPastYear&&i>todayMonth}));
   const yearTotal=months.filter(m=>!m.isFuture).reduce((a,m)=>a+m.amount,0);
   return{months,yearTotal,year,hasHistory};
 }
@@ -253,10 +259,8 @@ function monthDetailHTML(monthIdx,obj){
 }
 function showSpendDetail(){
   const o=curObj();if(!o)return;
-  const{days,weekTotal,monday,hasHistory}=getWeeklyData(o);
+  let weekOffset=0,yearOffset=0;
   const{laborPaid,matsCost}=getSpendBreakdown(o);
-  const wMax=Math.max(...days.map(d=>d.amount),1);
-  const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
   const dayWeights=[.19,.13,.22,.12,.21,.06,.07];
   // Все работы и материалы объекта с контекстом этапа
   const allWorks=(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.works||[]).map(w=>({...w,stageName:tName(s)||s.name})))).filter(w=>w.paid>0);
@@ -337,10 +341,14 @@ function showSpendDetail(){
   let period='week'; // 'week' | 'year'
   function buildHTML(si){
     const isYear=period==='year';
-    const{months,yearTotal,year}=getYearlyData(o);
+    const{days,weekTotal,monday,hasHistory,weekLabel}=getWeeklyData(o,weekOffset);
+    const wMax=Math.max(...days.map(d=>d.amount),1);
+    const{months,yearTotal,year}=getYearlyData(o,yearOffset);
     const yMax=Math.max(...months.map(m=>m.amount),1);
     const total=isYear?yearTotal:weekTotal;
-    const periodLabel=isYear?String(year):l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses');
+    const isCurrentPeriod=isYear?(yearOffset===0):(weekOffset===0);
+    const navBtn=(dir,label)=>`<button onclick="_spendNav(${dir})" style="background:rgba(255,255,255,.07);border:none;border-radius:8px;padding:5px 10px;color:${dir===1&&isCurrentPeriod?'var(--text3)':'var(--text)'};cursor:${dir===1&&isCurrentPeriod?'default':'pointer'};font-size:12px;font-family:'Mulish',sans-serif;opacity:${dir===1&&isCurrentPeriod?.35:1}">${label}</button>`;
+    const periodLabel=isYear?String(year):weekLabel;
     const barsHTML=isYear
       ?months.map((m,i)=>{
           const barH=m.isFuture?8:Math.max(6,Math.round((m.amount/yMax)*110));
@@ -373,8 +381,12 @@ function showSpendDetail(){
           <button onclick="_spendPeriod('year')" style="padding:5px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;transition:all .2s;background:${isYear?'var(--gold)':'transparent'};color:${isYear?'var(--bg)':'var(--text3)'}">${l3('Год','İl','Year')}</button>
         </div>
       </div>
-      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(total)}</div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:16px">${periodLabel}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:12px">${fmtShort(total)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        ${navBtn(-1,'←')}
+        <div style="font-size:13px;color:var(--text2);font-weight:600">${periodLabel}</div>
+        ${navBtn(1,'→')}
+      </div>
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 14px 12px">
         <div style="display:flex;align-items:flex-end;gap:${isYear?3:6}px;height:120px">${barsHTML}</div>
       </div>
@@ -390,9 +402,21 @@ function showSpendDetail(){
     el.scrollTop=scrollY;
   };
   window._spendPeriod=function(p){
-    period=p;
-    const todayFind=days.findIndex(d=>d.isToday);
-    selIdx=period==='week'?(todayFind>=0?todayFind:0):new Date().getMonth();
+    period=p; weekOffset=0; yearOffset=0;
+    selIdx=period==='week'?0:new Date().getMonth();
+    el.innerHTML=buildHTML(selIdx);
+  };
+  window._spendNav=function(dir){
+    // dir: -1 назад, +1 вперёд
+    if(period==='week'){
+      if(dir===1&&weekOffset===0)return; // нельзя идти в будущее
+      weekOffset+=dir;
+      selIdx=weekOffset===0?0:3; // середина недели для прошлых
+    }else{
+      if(dir===1&&yearOffset===0)return;
+      yearOffset+=dir;
+      selIdx=yearOffset===0?new Date().getMonth():6;
+    }
     el.innerHTML=buildHTML(selIdx);
   };
   document.body.appendChild(el);
