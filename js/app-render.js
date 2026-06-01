@@ -260,6 +260,33 @@ function showSpendDetail(){
     el.scrollTop=scrollY;
   };
   document.body.appendChild(el);
+  // Свайп вправо для закрытия
+  let tx0=0,ty0=0,swiping=false;
+  el.addEventListener('touchstart',e=>{
+    tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;swiping=false;
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    const dx=e.touches[0].clientX-tx0;
+    const dy=Math.abs(e.touches[0].clientY-ty0);
+    if(!swiping&&dx>12&&dy<dx){swiping=true;}
+    if(swiping){
+      const t=Math.max(0,dx);
+      el.style.transform=`translateX(${t}px)`;
+      el.style.opacity=String(Math.max(0,1-t/300));
+    }
+  },{passive:true});
+  el.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-tx0;
+    el.style.transition='transform .25s ease,opacity .25s ease';
+    if(swiping&&dx>80){
+      el.style.transform='translateX(100%)';el.style.opacity='0';
+      setTimeout(()=>el.remove(),250);
+    }else{
+      el.style.transform='';el.style.opacity='';
+      setTimeout(()=>el.style.transition='',250);
+    }
+    swiping=false;
+  },{passive:true});
 }
 function renderDashBottom(){
   const o=curObj();if(!o)return;
