@@ -1072,10 +1072,9 @@ function saveWorkEdit(stageId,posId,workId){
   const oldWork=(stages().find(s=>s.id===stageId)?.positions||[]).find(p=>p.id===posId)?.works?.find(w=>w.id===workId);
   const oldPaid=oldWork?.paid||0;
   const patch={name,contractAmount:parseFloat(document.getElementById('ewContract')?.value)||0,paid:newPaid,contractor:ctr,phone:document.getElementById('ewPhone')?.value.trim()||'',startDate:document.getElementById('ewStartVal')?.value||'',endDate:document.getElementById('ewEndVal')?.value||'',note:document.getElementById('ewNote')?.value.trim()||''};
-  // Добавляем запись в историю платежей если выплата увеличилась
-  const diff=newPaid-oldPaid;
-  const payEntry2=diff>0?{amount:diff,ts:Date.now(),contractor:ctr||'',name:patch.name||''}:null;
-  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch,...(payEntry2?{paymentHistory:[...(w.paymentHistory||[]),payEntry2]}:{})})}));
+  // Редактирование поля «Выплачено» — ручная корректировка суммы, не фиксируем как платёж
+  // Реальные платежи записываются только через кнопку «+ Выплата»
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch})}));
   // Логируем если выплата изменилась
   if(newPaid!==oldPaid&&newPaid>0){
     const diff=newPaid-oldPaid;
