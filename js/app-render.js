@@ -265,12 +265,13 @@ function showSpendDetail(){
   // Все работы и материалы объекта с контекстом этапа
   const allWorks=(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.works||[]).map(w=>({...w,stageName:tName(s)||s.name})))).filter(w=>w.paid>0);
   const allMats=(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>(p.mats||[]).map(m=>({...m,stageName:tName(s)||s.name})))).filter(m=>m.qty>0&&m.price>0);
-  // Дефолт — сегодня или последний прошедший день
-  const todayI=days.findIndex(d=>d.isToday);
-  let selIdx=todayI>=0?todayI:days.filter(d=>!d.isFuture).length-1;
+  // Дефолт — сегодня или последний прошедший день (текущая неделя)
+  const _initWeek=getWeeklyData(o,0);
+  const todayI=_initWeek.days.findIndex(d=>d.isToday);
+  let selIdx=todayI>=0?todayI:_initWeek.days.filter(d=>!d.isFuture).length-1;
 
-  function dayDetailHTML(idx){
-    if(days[idx].isFuture)return`<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">${l3('Данных пока нет','Məlumat yoxdur','No data yet')}</div>`;
+  function dayDetailHTML(idx,days,monday,hasHistory){
+    if(!days[idx]||days[idx].isFuture)return`<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">${l3('Данных пока нет','Məlumat yoxdur','No data yet')}</div>`;
     // Дата выбранного дня
     const dayDate=new Date(monday);
     dayDate.setDate(monday.getDate()+idx);
@@ -390,7 +391,7 @@ function showSpendDetail(){
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 14px 12px">
         <div style="display:flex;align-items:flex-end;gap:${isYear?3:6}px;height:120px">${barsHTML}</div>
       </div>
-      ${isYear?monthDetailHTML(si,o):dayDetailHTML(si)}
+      ${isYear?monthDetailHTML(si,o):dayDetailHTML(si,days,monday,hasHistory)}
     </div>`;
   }
   el.innerHTML=buildHTML(selIdx);
