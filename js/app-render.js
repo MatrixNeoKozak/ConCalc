@@ -128,9 +128,10 @@ function getWeeklyData(obj){
       if(diff>=0&&diff<=6)dayAmounts[diff]+=cost;
     });
   }else{
+    // Нет timestamps — показываем всё в сегодняшнем баре
     const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
     const totalMats=allMats.reduce((a,m)=>a+(m.qty||0)*(m.price||0),0);
-    [.19,.13,.22,.12,.21,.06,.07].forEach((wt,i)=>dayAmounts[i]=Math.round((totalPaid+totalMats)*wt));
+    dayAmounts[todayIdx]=totalPaid+totalMats;
   }
   const days=dayAmounts.map((amount,i)=>({
     label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
@@ -263,13 +264,12 @@ function showSpendDetail(){
       const ts=m.addedAt||0;
       return ts>=dayStart.getTime()&&ts<=dayEnd.getTime()&&(m.qty||0)*(m.price||0)>0;
     }).map(m=>({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))}));
-    // Fallback если нет реальных дат
-    const wb=dayWeights[idx];
-    const hasRealData=realPayments.length>0||realMats.length>0||hasHistory;
-    const dayWorks=hasRealData?realPayments
-      :allWorks.map(wk=>({name:wk.name,contractor:wk.contractor||'',dayAmt:Math.round((wk.paid||0)*wb)})).filter(wk=>wk.dayAmt>0);
-    const dayMatsArr=hasRealData?realMats
-      :allMats.map(m=>({...m,dayAmt:Math.round((m.qty||0)*(m.price||0)*wb)})).filter(m=>m.dayAmt>0);
+    // Если нет реальных дат и сегодня — показываем все данные без дат
+    const isToday=days[idx]?.isToday;
+    const dayWorks=realPayments.length>0?realPayments
+      :(!hasHistory&&isToday?allWorks.filter(wk=>wk.paid>0).map(wk=>({name:wk.name,contractor:wk.contractor||'',dayAmt:wk.paid})):[]);
+    const dayMatsArr=realMats.length>0?realMats
+      :(!hasHistory&&isToday?allMats.filter(m=>(m.qty||0)*(m.price||0)>0).map(m=>({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))})):[]);
     const dTotal=[...dayWorks,...dayMatsArr].reduce((a,x)=>a+x.dayAmt,0);
     let rowIdx=0;
     const row=(inner)=>{const d=rowIdx*55;rowIdx++;return`<div style="animation:spendRowIn .3s ease ${d}ms both">${inner}</div>`;};
