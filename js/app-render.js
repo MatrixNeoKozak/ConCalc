@@ -155,6 +155,70 @@ function getSpendBreakdown(obj){
   const topCt=Array.from(ctMap.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return{laborPaid,matsCost,total,topCt};
 }
+function getYearlyData(obj){
+  const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
+  const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
+  const year=new Date().getFullYear();
+  const monthAmounts=Array(12).fill(0);
+  const todayMonth=new Date().getMonth();
+  allWorks.forEach(w=>{
+    (w.paymentHistory||[]).forEach(p=>{
+      const d=new Date(p.ts);
+      if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=p.amount;
+    });
+  });
+  allMats.forEach(m=>{
+    if(!m.addedAt)return;
+    const d=new Date(m.addedAt);
+    if(d.getFullYear()===year)monthAmounts[d.getMonth()]+=(m.qty||0)*(m.price||0);
+  });
+  const MONTHS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  const months=monthAmounts.map((amount,i)=>({label:MONTHS[i],amount:Math.round(amount),isNow:i===todayMonth,isFuture:i>todayMonth}));
+  const yearTotal=months.filter(m=>!m.isFuture).reduce((a,m)=>a+m.amount,0);
+  return{months,yearTotal,year};
+}
+function monthDetailHTML(monthIdx,obj){
+  const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
+  const allMats=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.mats||[])));
+  const year=new Date().getFullYear();
+  const MONTHS_FULL=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  const works=[],mats=[];
+  allWorks.forEach(w=>{
+    (w.paymentHistory||[]).forEach(p=>{
+      const d=new Date(p.ts);
+      if(d.getFullYear()===year&&d.getMonth()===monthIdx)
+        works.push({name:w.name,contractor:w.contractor||'',dayAmt:p.amount,ts:p.ts});
+    });
+  });
+  allMats.forEach(m=>{
+    if(!m.addedAt)return;
+    const d=new Date(m.addedAt);
+    if(d.getFullYear()===year&&d.getMonth()===monthIdx)
+      mats.push({...m,dayAmt:Math.round((m.qty||0)*(m.price||0))});
+  });
+  const dTotal=[...works,...mats].reduce((a,x)=>a+x.dayAmt,0);
+  if(dTotal===0)return`<div id="dayDetail" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:16px;margin-bottom:32px;text-align:center;color:var(--text3);font-size:13px;animation:spendFadeIn .2s ease">${l3('Нет данных за этот месяц','Bu ay məlumat yoxdur','No data for this month')}</div>`;
+  let rowIdx=0;
+  const row=(inner)=>{const d=rowIdx*50;rowIdx++;return`<div style="animation:spendRowIn .3s ease ${d}ms both">${inner}</div>`;};
+  return`<div id="dayDetail" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-top:16px;margin-bottom:32px;animation:spendFadeIn .2s ease">
+    <div style="padding:14px 16px 12px;border-bottom:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--gold);margin-bottom:4px">${MONTHS_FULL[monthIdx]} ${year}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:700">${fmtShort(dTotal)}</div>
+    </div>
+    ${works.length?`<div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Рабочие','İşçilər','Labor')}</div>
+    ${works.sort((a,b)=>a.ts-b.ts).map((w,i)=>row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<works.length-1||mats.length?'border-bottom:1px solid var(--border)':''}">
+      <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i></div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.name}</div>${w.contractor?`<div style="font-size:11px;color:var(--text3)">${w.contractor}</div>`:''}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(w.dayAmt)}</div>
+    </div>`)).join('')}`:''}
+    ${mats.length?`<div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Материалы','Materiallar','Materials')}</div>
+    ${mats.map((m,i)=>row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<mats.length-1?'border-bottom:1px solid var(--border)':''}">
+      <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-package" style="font-size:16px;color:var(--green)"></i></div>
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div><div style="font-size:11px;color:var(--text3)">${m.qty} ${m.unit}</div></div>
+      <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(m.dayAmt)}</div>
+    </div>`)).join('')}`:''}
+  </div>`;
+}
 function showSpendDetail(){
   const o=curObj();if(!o)return;
   const{days,weekTotal,monday}=getWeeklyData(o);
@@ -239,30 +303,51 @@ function showSpendDetail(){
   const el=document.createElement('div');
   el.id='spendPage';
   el.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp .25s ease';
+  let period='week'; // 'week' | 'year'
   function buildHTML(si){
-    const barsHTML=days.map((d,i)=>{
-      const barH=d.isFuture?10:Math.max(8,Math.round((d.amount/wMax)*110));
-      const isSelected=i===si;
-      const barBg=d.isFuture?'rgba(255,255,255,.07)':isSelected?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
-      const amtStr=d.isFuture?'':d.amount>=1000?(Math.round(d.amount/100)/10)+'k':String(d.amount);
-      const delay=i*40;
-      return`<div onclick="_spendSel(${i})" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px;cursor:pointer">
-        <div class="bar-amt" style="font-family:'DM Mono',monospace;font-size:9px;color:${isSelected?'var(--gold)':'var(--text3)'};min-height:12px">${amtStr}</div>
-        <div data-bar style="width:100%;height:${barH}px;border-radius:5px 5px 2px 2px;background:${barBg}${isSelected?';box-shadow:0 0 10px rgba(201,170,124,.3)':''};animation:barGrow .4s cubic-bezier(.34,1.2,.64,1) ${delay}ms both;transform-origin:bottom"></div>
-        <div class="bar-lbl" style="font-size:10px;font-weight:${isSelected?'700':'500'};color:${isSelected?'var(--gold)':'var(--text3)'}">${d.label}</div>
-      </div>`;
-    }).join('');
+    const isYear=period==='year';
+    const{months,yearTotal,year}=getYearlyData(o);
+    const yMax=Math.max(...months.map(m=>m.amount),1);
+    const total=isYear?yearTotal:weekTotal;
+    const periodLabel=isYear?String(year):l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses');
+    const barsHTML=isYear
+      ?months.map((m,i)=>{
+          const barH=m.isFuture?8:Math.max(6,Math.round((m.amount/yMax)*110));
+          const isSel=i===si;
+          const barBg=m.isFuture?'rgba(255,255,255,.07)':isSel?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
+          const amtStr=m.isFuture?'':m.amount>=1000?(Math.round(m.amount/100)/10)+'k':String(m.amount);
+          return`<div onclick="_spendSel(${i})" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px;cursor:pointer">
+            <div style="font-family:'DM Mono',monospace;font-size:8px;color:${isSel?'var(--gold)':'var(--text3)'};min-height:10px">${amtStr}</div>
+            <div style="width:100%;height:${barH}px;border-radius:4px 4px 2px 2px;background:${barBg}${isSel?';box-shadow:0 0 8px rgba(201,170,124,.3)':''};animation:barGrow .4s cubic-bezier(.34,1.2,.64,1) ${i*25}ms both;transform-origin:bottom"></div>
+            <div style="font-size:8px;font-weight:${isSel?'700':'400'};color:${isSel?'var(--gold)':'var(--text3)'}">${m.label}</div>
+          </div>`;
+        }).join('')
+      :days.map((d,i)=>{
+          const barH=d.isFuture?10:Math.max(8,Math.round((d.amount/wMax)*110));
+          const isSel=i===si;
+          const barBg=d.isFuture?'rgba(255,255,255,.07)':isSel?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
+          const amtStr=d.isFuture?'':d.amount>=1000?(Math.round(d.amount/100)/10)+'k':String(d.amount);
+          return`<div onclick="_spendSel(${i})" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px;cursor:pointer">
+            <div class="bar-amt" style="font-family:'DM Mono',monospace;font-size:9px;color:${isSel?'var(--gold)':'var(--text3)'};min-height:12px">${amtStr}</div>
+            <div data-bar style="width:100%;height:${barH}px;border-radius:5px 5px 2px 2px;background:${barBg}${isSel?';box-shadow:0 0 10px rgba(201,170,124,.3)':''};animation:barGrow .4s cubic-bezier(.34,1.2,.64,1) ${i*40}ms both;transform-origin:bottom"></div>
+            <div class="bar-lbl" style="font-size:10px;font-weight:${isSel?'700':'500'};color:${isSel?'var(--gold)':'var(--text3)'}">${d.label}</div>
+          </div>`;
+        }).join('');
     return`<div style="padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 0">
-      <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px">
         <button class="back-btn" onclick="document.getElementById('spendPage').remove()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${l3('Назад','Geri','Back')}</button>
-        <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses')}</div>
+        <div style="flex:1;font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700">${l3('Расходы','Xərclər','Expenses')}</div>
+        <div style="display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:2px;border:1px solid var(--border)">
+          <button onclick="_spendPeriod('week')" style="padding:5px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;transition:all .2s;background:${!isYear?'var(--gold)':'transparent'};color:${!isYear?'var(--bg)':'var(--text3)'}">${l3('Неделя','Həftə','Week')}</button>
+          <button onclick="_spendPeriod('year')" style="padding:5px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;transition:all .2s;background:${isYear?'var(--gold)':'transparent'};color:${isYear?'var(--bg)':'var(--text3)'}">${l3('Год','İl','Year')}</button>
+        </div>
       </div>
-      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(weekTotal)}</div>
-      <div style="font-size:12px;color:var(--green);margin-bottom:20px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(total)}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:16px">${periodLabel}</div>
       <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 14px 12px">
-        <div style="display:flex;align-items:flex-end;gap:6px;height:120px">${barsHTML}</div>
+        <div style="display:flex;align-items:flex-end;gap:${isYear?3:6}px;height:120px">${barsHTML}</div>
       </div>
-      ${dayDetailHTML(si)}
+      ${isYear?monthDetailHTML(si,o):dayDetailHTML(si)}
     </div>`;
   }
   el.innerHTML=buildHTML(selIdx);
@@ -272,6 +357,11 @@ function showSpendDetail(){
     const scrollY=el.scrollTop;
     el.innerHTML=buildHTML(i);
     el.scrollTop=scrollY;
+  };
+  window._spendPeriod=function(p){
+    period=p;
+    selIdx=period==='week'?(days.findIndex(d=>d.isToday)||0):new Date().getMonth();
+    el.innerHTML=buildHTML(selIdx);
   };
   document.body.appendChild(el);
   // Свайп вправо для закрытия
