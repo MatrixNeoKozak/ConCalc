@@ -215,7 +215,7 @@ input[type=text]:focus,input[type=number]:focus{scroll-margin-bottom:320px}
 /* Горизонтальная карусель проектов */
 /* ── STACK (Apple Wallet) ── */
 .proj-stack{position:relative;margin-bottom:0;min-height:60px;overflow:hidden;border-radius:22px}
-.proj-stack-card{position:absolute;left:0;right:0;background:var(--bg2);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:20px;cursor:pointer;z-index:4;transition:top .42s cubic-bezier(.34,1.1,.64,1),transform .42s cubic-bezier(.34,1.1,.64,1),opacity .42s,box-shadow .42s}
+.proj-stack-card{position:absolute;left:0;right:0;background:#181c26;border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px;cursor:pointer;z-index:4;transition:top .42s cubic-bezier(.34,1.1,.64,1),transform .42s cubic-bezier(.34,1.1,.64,1),opacity .42s,box-shadow .42s;box-shadow:0 8px 32px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.06) inset}
 .proj-stack-card.stack-active{box-shadow:0 8px 32px rgba(0,0,0,.45);cursor:default}
 .proj-stack-add{position:absolute;left:0;right:0;border:2px dashed rgba(201,170,124,.3);border-radius:22px;display:flex;align-items:center;justify-content:center;min-height:60px;cursor:pointer;transition:top .42s cubic-bezier(.34,1.1,.64,1),transform .42s,opacity .42s,border-color .2s}
 .proj-stack-add:active{border-color:rgba(201,170,124,.7)}
