@@ -1017,7 +1017,7 @@ function renderAnalytics(){
           const isAct=obj.id===db.activeObjectId;
           const col=p2>=80?'var(--green)':'var(--gold)';
           const activeStages=(obj.stages||[]).filter(s=>s.status==='active').length;
-          return`<div onclick="switchObject(${obj.id})" style="flex-shrink:0;width:160px;background:${isAct?'rgba(201,170,124,.08)':'var(--bg2)'};border:1px solid ${isAct?'rgba(201,170,124,.35)':'var(--border)'};border-radius:18px;padding:14px;cursor:pointer">
+          return`<div onclick="switchObject('${obj.id}')" style="flex-shrink:0;width:160px;background:${isAct?'rgba(201,170,124,.08)':'var(--bg2)'};border:1px solid ${isAct?'rgba(201,170,124,.35)':'var(--border)'};border-radius:18px;padding:14px;cursor:pointer">
             <div style="font-size:24px;margin-bottom:8px">${obj.icon}</div>
             <div style="font-size:13px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${tName(obj)||obj.name}</div>
             <div style="font-size:10px;color:var(--text3);margin-bottom:8px">${activeStages} ${lang==='ru'?'акт.':'active'} · ${(obj.stages||[]).length} ${lang==='ru'?'эт.':'st.'}</div>
@@ -2009,19 +2009,38 @@ function renderDash(){
 }
 function getWeeklyData(obj){
   const allWorks=(obj?[obj]:db.objects).flatMap(o=>(o.stages||[]).flatMap(s=>(s.positions||[]).flatMap(p=>p.works||[])));
-  const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
   const today=new Date();
   const dow=today.getDay();
   const todayIdx=dow===0?6:dow-1;
-  const w=[.19,.13,.22,.12,.21,.06,.07];
-  const days=w.map((wt,i)=>({
+  // Начало текущей недели (понедельник 00:00:00)
+  const monday=new Date(today);
+  monday.setDate(today.getDate()-(dow===0?6:dow-1));
+  monday.setHours(0,0,0,0);
+  // Считаем по paymentHistory если есть — иначе fallback на распределение
+  const hasHistory=allWorks.some(w=>(w.paymentHistory||[]).length>0);
+  let dayAmounts=[0,0,0,0,0,0,0];
+  if(hasHistory){
+    allWorks.forEach(w=>{
+      (w.paymentHistory||[]).forEach(p=>{
+        const d=new Date(p.ts);
+        d.setHours(0,0,0,0);
+        const diff=Math.round((d-monday)/(1000*60*60*24));
+        if(diff>=0&&diff<=6)dayAmounts[diff]+=p.amount;
+      });
+    });
+  }else{
+    // Fallback: распределяем пропорционально (пока нет реальных данных)
+    const totalPaid=allWorks.reduce((a,w)=>a+(w.paid||0),0);
+    [.19,.13,.22,.12,.21,.06,.07].forEach((wt,i)=>dayAmounts[i]=Math.round(totalPaid*wt));
+  }
+  const days=dayAmounts.map((amount,i)=>({
     label:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i],
-    amount:Math.round(totalPaid*wt),
+    amount,
     isToday:i===todayIdx,
     isFuture:i>todayIdx
   }));
   const weekTotal=days.filter(d=>!d.isFuture).reduce((a,d)=>a+d.amount,0);
-  return{days,weekTotal};
+  return{days,weekTotal,hasHistory,monday};
 }
 function getSpendBreakdown(obj){
   const objects=obj?[obj]:db.objects;
@@ -2039,7 +2058,7 @@ function getSpendBreakdown(obj){
 }
 function showSpendDetail(){
   const o=curObj();if(!o)return;
-  const{days,weekTotal}=getWeeklyData(o);
+  const{days,weekTotal,monday}=getWeeklyData(o);
   const{laborPaid,matsCost}=getSpendBreakdown(o);
   const wMax=Math.max(...days.map(d=>d.amount),1);
   const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
@@ -2053,21 +2072,29 @@ function showSpendDetail(){
   let selIdx=todayI>=0?todayI:days.filter(d=>!d.isFuture).length-1;
 
   function dayDetailHTML(idx){
-    if(days[idx].isFuture)return`<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">Данных пока нет</div>`;
-    const w=dayWeights[idx];
-    const dLabor=Math.round(laborPaid*w);
-    const dMats=Math.round(matsCost*w);
-    const dTotal=dLabor+dMats;
-    const today=new Date();
-    const dow=today.getDay();
-    const mondayOffset=dow===0?-6:1-dow;
-    const dayDate=new Date(today);
-    dayDate.setDate(today.getDate()+mondayOffset+idx);
+    if(days[idx].isFuture)return`<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">${l3('Данных пока нет','Məlumat yoxdur','No data yet')}</div>`;
+    // Дата выбранного дня
+    const dayDate=new Date(monday);
+    dayDate.setDate(monday.getDate()+idx);
+    const dayStart=new Date(dayDate);dayStart.setHours(0,0,0,0);
+    const dayEnd=new Date(dayDate);dayEnd.setHours(23,59,59,999);
     const dateStr=dayDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-    // Работы дня (пропорционально)
-    const dayWorks=allWorks.map(wk=>({...wk,dayAmt:Math.round(wk.paid*w)})).filter(wk=>wk.dayAmt>0);
-    // Материалы дня (пропорционально)
-    const dayMatsArr=allMats.map(m=>({...m,dayAmt:Math.round(m.qty*m.price*w)})).filter(m=>m.dayAmt>0);
+    // Реальные платежи дня из paymentHistory
+    const realPayments=[];
+    allWorks.forEach(wk=>{
+      (wk.paymentHistory||[]).forEach(p=>{
+        if(p.ts>=dayStart.getTime()&&p.ts<=dayEnd.getTime()){
+          realPayments.push({...p,workName:wk.name,contractor:wk.contractor||''});
+        }
+      });
+    });
+    // Fallback: пропорциональное распределение если нет реальных данных
+    const wb=dayWeights[idx];
+    const dayWorks=realPayments.length>0
+      ?realPayments.map(p=>({name:p.workName,contractor:p.contractor,dayAmt:p.amount}))
+      :allWorks.map(wk=>({name:wk.name,contractor:wk.contractor||'',dayAmt:Math.round((wk.paid||0)*wb)})).filter(wk=>wk.dayAmt>0);
+    const dTotal=dayWorks.reduce((a,w)=>a+w.dayAmt,0);
+    const dayMatsArr=realPayments.length>0?[]:allMats.map(m=>({...m,dayAmt:Math.round(m.qty*m.price*wb)})).filter(m=>m.dayAmt>0);
     let rowIdx=0;
     const row=(inner)=>{const d=rowIdx*55;rowIdx++;return`<div style="animation:spendRowIn .3s ease ${d}ms both">${inner}</div>`;};
     return`
@@ -2232,7 +2259,7 @@ function renderDetail(){
   document.getElementById('detailHero').innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
       <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-      <button class="btn btn-icon btn-sm" onclick="editStage(${s.id})" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
+      <button class="btn btn-icon btn-sm" onclick="editStage('${s.id}')" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
     </div>
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px">
       <div style="font-size:36px">${s.icon}</div>
@@ -2273,7 +2300,7 @@ function renderDetail(){
       const pOverdue=posHasOverdue(p),pDebt=posDebt(p);
       const borderCol=pOverdue?'var(--red)':p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'var(--border)';
       const dotCol=p.status==='done'?'var(--green)':p.status==='active'?'var(--gold)':'rgba(255,255,255,.2)';
-      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${borderCol};cursor:pointer" onclick="handlePosClick(event,${p.id})" oncontextmenu="event.preventDefault();showPosMenu(event,${s.id},${p.id})" onpointerdown="startLongPress(event,${s.id},${p.id})" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
+      return`<div class="pos-card" style="animation-delay:${i*.05}s;border-left:3px solid ${borderCol};cursor:pointer" onclick="handlePosClick(event,'${p.id}')" oncontextmenu="event.preventDefault();showPosMenu(event,'${s.id}','${p.id}')" onpointerdown="startLongPress(event,'${s.id}','${p.id}')" onpointerup="cancelLongPress()" onpointercancel="cancelLongPress()" onpointermove="cancelLongPress()">
         <div class="pos-card-header">
           <div style="width:10px;height:10px;border-radius:50%;background:${dotCol};flex-shrink:0;box-shadow:${p.status==='active'?'0 0 6px '+dotCol:'none'}"></div>
           <div class="pos-card-name">${p.name}</div>
@@ -2290,10 +2317,10 @@ function renderDetail(){
     <div class="add-form">
       <div class="add-form-title">＋ ${t('addPos')}</div>
       <input type="text" id="newPosName" placeholder="${t('posNamePh')}"/>
-      <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition(${s.id})">＋ ${t('addPos')}</button>
+      <button class="btn btn-primary" style="margin-top:10px" onclick="addPosition('${s.id}')">＋ ${t('addPos')}</button>
     </div>
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);text-align:center">
-      <button onclick="confirmDeleteStage(${s.id})" style="background:none;border:none;color:rgba(204,123,123,.4);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:4px 12px">${t('deleteStage')}</button>
+      <button onclick="confirmDeleteStage('${s.id}')" style="background:none;border:none;color:rgba(204,123,123,.4);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:4px 12px">${t('deleteStage')}</button>
     </div>
     <div style="height:8px"></div>`;
 }
@@ -2308,7 +2335,7 @@ function renderPos(){
   document.getElementById('posHero').innerHTML=`
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <button class="back-btn" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><polyline points="11,4 6,9 11,14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${t('backBtn')}</button>
-      <button onclick="editPosPrompt(${s.id},${p.id})" class="btn btn-icon btn-sm" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
+      <button onclick="editPosPrompt('${s.id}','${p.id}')" class="btn btn-icon btn-sm" style="margin-left:auto"><i class="ph ph-pencil"></i></button>
     </div>
     <div style="margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
@@ -2333,10 +2360,10 @@ function renderPos(){
         const today=new Date();today.setHours(0,0,0,0);
         const overdue=!w.done&&w.endDate&&new Date(w.endDate)<today;
         return`<div class="pos-item-row" style="animation-delay:${i*.04}s">
-          <div onclick="toggleWork(${s.id},${p.id},${w.id})" style="width:22px;height:22px;border-radius:6px;border:1.5px solid ${w.done?'transparent':'rgba(255,255,255,.2)'};background:${w.done?'var(--blue)':'none'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .2s">
+          <div onclick="toggleWork('${s.id}','${p.id}','${w.id}')" style="width:22px;height:22px;border-radius:6px;border:1.5px solid ${w.done?'transparent':'rgba(255,255,255,.2)'};background:${w.done?'var(--blue)':'none'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .2s">
             ${w.done?'<svg width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="#0D0F14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
           </div>
-          <div class="pos-item-info" onclick="editWorkPrompt(${s.id},${p.id},${w.id})" style="cursor:pointer">
+          <div class="pos-item-info" onclick="editWorkPrompt('${s.id}','${p.id}','${w.id}')" style="cursor:pointer">
             <div class="pos-item-name ${w.done?'done':''}">${w.name}${overdue?' <i class="ph ph-warning" style="color:var(--red);font-size:11px"></i>':''}</div>
             <div class="pos-item-sub">${w.contractAmount?`<i class="ph ph-receipt"></i> ${fmtShort(w.contractAmount)} `:''} ${w.paid?`<span style="color:var(--green)"><i class="ph ph-check"></i> ${fmtShort(w.paid)}</span> `:''} ${unpaid>0?`<span style="color:var(--red)"><i class="ph ph-clock"></i> ${fmtShort(unpaid)}</span>`:''}</div>
             ${w.contractor?`<div class="pos-item-sub"><i class="ph ph-user"></i> ${w.contractor}${w.phone?` · <a href="tel:${w.phone}" style="color:var(--blue);text-decoration:none"><i class="ph ph-phone"></i> ${w.phone}</a>`:''}</div>`:''}
@@ -2345,9 +2372,9 @@ function renderPos(){
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
             <div class="pos-item-cost">${fmtShort(w.contractAmount||0)}</div>
-            ${(w.contractAmount||0)>(w.paid||0)?`<button onclick="event.stopPropagation();quickPayWork(${s.id},${p.id},${w.id})" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
+            ${(w.contractAmount||0)>(w.paid||0)?`<button onclick="event.stopPropagation();quickPayWork('${s.id}','${p.id}','${w.id}')" style="background:rgba(128,200,154,.12);border:1px solid rgba(128,200,154,.3);color:var(--green);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;font-family:'Mulish',sans-serif;cursor:pointer;white-space:nowrap"><i class="ph ph-coins"></i> ${lang==='ru'?'+ Выплата':'+ Pay'}</button>`:''}
           </div>
-          <button class="pos-item-del" onclick="deleteWork(${s.id},${p.id},${w.id})">×</button>
+          <button class="pos-item-del" onclick="deleteWork('${s.id}','${p.id}','${w.id}')">×</button>
         </div>`;
       }).join('')}
     </div>`:''}
@@ -2355,13 +2382,13 @@ function renderPos(){
     <div style="background:var(--bg2);border:1px solid rgba(201,170,124,.15);border-radius:14px;overflow:hidden;margin-bottom:14px">
       ${mats.map((m,i)=>`<div class="pos-item-row" style="animation-delay:${i*.04}s">
         <div style="width:22px;height:22px;border-radius:6px;background:rgba(201,170,124,.1);border:1px solid rgba(201,170,124,.2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gold);flex-shrink:0;margin-top:1px"><i class="ph ph-package"></i></div>
-        <div class="pos-item-info" onclick="editMatPrompt(${s.id},${p.id},${m.id})" style="cursor:pointer">
+        <div class="pos-item-info" onclick="editMatPrompt('${s.id}','${p.id}','${m.id}')" style="cursor:pointer">
           <div class="pos-item-name">${m.name}</div>
           <div class="pos-item-sub">${m.qty||1} ${m.unit||t('unitPcs')} × ${fmtShort(m.price||0)} = <span style="color:var(--gold)">${fmtShort(matTotal(m))}</span></div>
           ${m.note?`<div class="pos-item-sub">${m.note}</div>`:''}
         </div>
         <div class="pos-item-cost">${fmtShort(matTotal(m))}</div>
-        <button class="pos-item-del" onclick="deleteMat(${s.id},${p.id},${m.id})">×</button>
+        <button class="pos-item-del" onclick="deleteMat('${s.id}','${p.id}','${m.id}')">×</button>
       </div>`).join('')}
     </div>`:''}
     ${works.length===0&&mats.length===0?`<div class="empty" style="padding:20px 16px"><div style="font-size:28px;opacity:.3;margin-bottom:6px;color:var(--text2)"><i class="ph ph-list"></i></div><div style="font-size:12px">${lang==='ru'?'Добавьте работы или материалы':lang==='az'?'İş və ya material əlavə edin':'Add works or materials'}</div></div>`:''}
@@ -2394,7 +2421,7 @@ function renderPos(){
         <input type="text" id="newWorkNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
       </div>
       <button onclick="toggleWorkExtra()" id="workExtraBtn" style="background:none;border:none;color:var(--text3);font-size:12px;font-family:'Mulish',sans-serif;cursor:pointer;padding:6px 0;text-align:left">▸ ${lang==='ru'?'Дополнительно':lang==='az'?'Əlavə':'More'}</button>
-      <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork(${s.id},${p.id})">＋ ${t('addWork')}</button>
+      <button class="btn btn-sm" style="background:rgba(123,184,204,.12);color:var(--blue);border:1px solid rgba(123,184,204,.3);width:100%;margin-top:8px" onclick="addWork('${s.id}','${p.id}')">＋ ${t('addWork')}</button>
       </div>
     </div>
     <div class="add-form" style="margin-top:0;border-color:rgba(201,170,124,.2);display:none" id="matFormOuter">
@@ -2409,7 +2436,7 @@ function renderPos(){
         <input type="number" id="newMatPrice" placeholder="${t('price')} ₼"/>
       </div>
       <input type="text" id="newMatNote" placeholder="${t('notePh')}" style="margin-top:8px"/>
-      <button class="btn btn-sm" style="background:rgba(201,170,124,.12);color:var(--gold);border:1px solid rgba(201,170,124,.3);width:100%;margin-top:8px" onclick="addMat(${s.id},${p.id})">＋ ${t('addMat')}</button>
+      <button class="btn btn-sm" style="background:rgba(201,170,124,.12);color:var(--gold);border:1px solid rgba(201,170,124,.3);width:100%;margin-top:8px" onclick="addMat('${s.id}','${p.id}')">＋ ${t('addMat')}</button>
       </div>
     </div>
     <div style="height:8px"></div>`;
@@ -2732,7 +2759,7 @@ function editWorkPrompt(stageId,posId,workId){
       <div><label class="form-label" style="font-size:10px;display:block;margin-bottom:6px">${t('endDate')}</label><div class="drum-date-display ${w.endDate?'has-value':''}" id="ewEndDisp" onclick="pickEwDate('ewEnd')" style="padding:8px 10px;font-size:12px;cursor:pointer">${eDisp}</div><input type="hidden" id="ewEndVal" value="${w.endDate||''}"/></div>
     </div>
     <div class="form-group"><label class="form-label">${t('note')}</label><input type="text" id="ewNote" value="${(w.note||'').replace(/"/g,'&quot;')}"/></div>
-    <div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveWorkEdit(${stageId},${posId},${workId})">${t('save')}</button></div>`);
+    <div style="display:flex;gap:10px;margin-top:4px"><button class="btn btn-secondary" onclick="closeModal()">${t('cancel')}</button><button class="btn btn-primary" onclick="saveWorkEdit('${stageId}','${posId}','${workId}')">${t('save')}</button></div>`);
 }
 function pickEwDate(f){const hidId=f==='ewStart'?'ewStartVal':'ewEndVal';openDrumPicker(f,document.getElementById(hidId)?.value||'');}
 function quickPayWork(stageId,posId,workId){
@@ -2771,7 +2798,8 @@ function confirmQuickPay(stageId,posId,workId){
   const w=(p?.works||[]).find(wk=>wk.id===workId);
   if(!w)return;
   const newPaid=(w.paid||0)+amt;
-  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(wk=>wk.id!==workId?wk:{...wk,paid:newPaid})}));
+  const payEntry={amount:amt,ts:Date.now(),contractor:w.contractor||'',name:w.name||''};
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(wk=>wk.id!==workId?wk:{...wk,paid:newPaid,paymentHistory:[...(wk.paymentHistory||[]),payEntry]})}));
   const rest=Math.max(0,(w.contractAmount||0)-newPaid);
   addJournalEntry(db.activeObjectId,'payment',
     (lang==='ru'?'Выплата: ':'Payment: ')+fmtShort(amt)+
@@ -2791,7 +2819,10 @@ function saveWorkEdit(stageId,posId,workId){
   const oldWork=(stages().find(s=>s.id===stageId)?.positions||[]).find(p=>p.id===posId)?.works?.find(w=>w.id===workId);
   const oldPaid=oldWork?.paid||0;
   const patch={name,contractAmount:parseFloat(document.getElementById('ewContract')?.value)||0,paid:newPaid,contractor:ctr,phone:document.getElementById('ewPhone')?.value.trim()||'',startDate:document.getElementById('ewStartVal')?.value||'',endDate:document.getElementById('ewEndVal')?.value||'',note:document.getElementById('ewNote')?.value.trim()||''};
-  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch})}));
+  // Добавляем запись в историю платежей если выплата увеличилась
+  const diff=newPaid-oldPaid;
+  const payEntry2=diff>0?{amount:diff,ts:Date.now(),contractor:ctr||'',name:patch.name||''}:null;
+  updatePos(stageId,posId,p=>({...p,works:(p.works||[]).map(w=>w.id!==workId?w:{...w,...patch,...(payEntry2?{paymentHistory:[...(w.paymentHistory||[]),payEntry2]}:{})})}));
   // Логируем если выплата изменилась
   if(newPaid!==oldPaid&&newPaid>0){
     const diff=newPaid-oldPaid;
@@ -3066,6 +3097,7 @@ const urlParams=new URLSearchParams(window.location.search);
 const action=urlParams.get('action');
 if(action==='addStage')setTimeout(()=>showStageModal(null),400);
 if(action==='addObject')setTimeout(()=>addObjectPrompt(),400);
+
 
 
 
