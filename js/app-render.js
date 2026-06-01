@@ -225,17 +225,23 @@ function monthDetailHTML(monthIdx,obj){
       <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:700">${fmtShort(dTotal)}</div>
     </div>
     ${works.length?`<div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Рабочие','İşçilər','Labor')}</div>
-    ${works.sort((a,b)=>a.ts-b.ts).map((w,i)=>row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<works.length-1||mats.length?'border-bottom:1px solid var(--border)':''}">
-      <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i></div>
-      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.name}</div>${w.contractor?`<div style="font-size:11px;color:var(--text3)">${w.contractor}</div>`:''}</div>
-      <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(w.dayAmt)}</div>
-    </div>`)).join('')}`:''}
+    ${works.sort((a,b)=>a.ts-b.ts).map((w,i)=>{
+      const ds=w.ts?new Date(w.ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}):'';
+      return row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<works.length-1||mats.length?'border-bottom:1px solid var(--border)':''}">
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i></div>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.name}</div><div style="font-size:11px;color:var(--text3)">${[w.contractor,ds].filter(Boolean).join(' · ')}</div></div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(w.dayAmt)}</div>
+      </div>`);
+    }).join('')}`:''}
     ${mats.length?`<div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Материалы','Materiallar','Materials')}</div>
-    ${mats.map((m,i)=>row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<mats.length-1?'border-bottom:1px solid var(--border)':''}">
-      <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-package" style="font-size:16px;color:var(--green)"></i></div>
-      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div><div style="font-size:11px;color:var(--text3)">${m.qty} ${m.unit}</div></div>
-      <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(m.dayAmt)}</div>
-    </div>`)).join('')}`:''}
+    ${mats.map((m,i)=>{
+      const ds=m.addedAt?new Date(m.addedAt).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}):'';
+      return row(`<div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<mats.length-1?'border-bottom:1px solid var(--border)':''}">
+        <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center"><i class="ph ph-package" style="font-size:16px;color:var(--green)"></i></div>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div><div style="font-size:11px;color:var(--text3)">${[m.qty+' '+m.unit,ds].filter(Boolean).join(' · ')}</div></div>
+        <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700">${fmtShort(m.dayAmt)}</div>
+      </div>`);
+    }).join('')}`:''}
   </div>`;
 }
 function showSpendDetail(){
@@ -298,7 +304,7 @@ function showSpendDetail(){
               </div>
               <div style="flex:1;min-width:0">
                 <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${wk.name}</div>
-                ${wk.contractor?`<div style="font-size:11px;color:var(--text3)">${wk.contractor}</div>`:''}
+                <div style="font-size:11px;color:var(--text3)">${wk.contractor||''}</div>
               </div>
               <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${fmtShort(wk.dayAmt)}</div>
             </div>`)).join('')}`:''}
@@ -311,7 +317,7 @@ function showSpendDetail(){
               </div>
               <div style="flex:1;min-width:0">
                 <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div>
-                <div style="font-size:11px;color:var(--text3)">${m.qty} ${m.unit}</div>
+                <div style="font-size:11px;color:var(--text3)">${m.qty} ${m.unit}${m.addedAt?' · '+new Date(m.addedAt).toLocaleDateString('ru-RU',{day:'2-digit',month:'short'}):''}</div>
               </div>
               <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${fmtShort(m.dayAmt)}</div>
             </div>`)).join('')}`:''}
