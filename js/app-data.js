@@ -724,18 +724,21 @@ function renderMastersList(){
   el.innerHTML=list.length?list.map(c=>{
     const stats=getContractorStats(c.name);
     const hasDebt=stats.debt>0;
-    const currentWork=stats.works.find(w=>!w.done)||stats.works[stats.works.length-1];
+    const activeWork=stats.works.find(w=>!w.done);
+    const isWorking=!!activeWork;
+    const statusColor=isWorking?'var(--gold)':'var(--green)';
+    const statusLabel=isWorking?(lang==='ru'?'Занят':'Active'):(lang==='ru'?'Свободен':'Free');
     return`<div style="background:var(--bg2);border:1px solid ${hasDebt?'rgba(204,123,123,.2)':'var(--border)'};border-left:3px solid ${hasDebt?'var(--red)':'rgba(128,200,154,.35)'};border-radius:16px;margin-bottom:10px;overflow:hidden" data-cid="${c.id}">
       <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 10px;cursor:pointer" onclick="showContractorDetail(${c.id})">
         <div style="width:48px;height:48px;border-radius:50%;background:${hasDebt?'rgba(204,123,123,.15)':'rgba(201,170,124,.15)'};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${hasDebt?'var(--red)':'var(--gold)'};flex-shrink:0">${c.name[0].toUpperCase()}</div>
         <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
-            <span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:${c.status==='working'?'var(--gold)':'var(--green)'}"></span>
-            <div style="font-size:15px;font-weight:700">${c.name}</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+            <span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:${statusColor}"></span>
+            <div style="font-size:15px;font-weight:700">${c.name}</div><span style="font-size:10px;color:${statusColor};font-weight:600;background:${isWorking?'rgba(201,170,124,.1)':'rgba(128,200,154,.1)'};border-radius:6px;padding:1px 6px">${statusLabel}</span>
           </div>
           <div style="font-size:11px;color:var(--text2);margin-bottom:2px">${(c.specs&&c.specs.length?c.specs.join(' · '):(c.specialization||'—'))}</div>
           ${c.rating?`<div style="display:flex;gap:1px;margin-bottom:2px">${[1,2,3,4,5].map(n=>`<i class="ph ph-star" style="font-size:10px;color:${c.rating>=n?'var(--gold)':'var(--text3)'}"></i>`).join('')}</div>`:''}
-          ${currentWork?`<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${currentWork.workName||currentWork.stageName}</div>`:''}
+          ${activeWork?`<div style="font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class="ph ph-hammer"></i> ${activeWork.stageName} · ${activeWork.workName}</div>`:''}
         </div>
         <div style="text-align:right;flex-shrink:0">
           ${hasDebt?`<div style="background:rgba(204,123,123,.12);border:1px solid rgba(204,123,123,.25);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">${fmtShort(stats.debt)}</div>`:''}
