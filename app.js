@@ -2040,81 +2040,124 @@ function getSpendBreakdown(obj){
 function showSpendDetail(){
   const o=curObj();if(!o)return;
   const{days,weekTotal}=getWeeklyData(o);
-  const{laborPaid,matsCost,total,topCt}=getSpendBreakdown(o);
+  const{laborPaid,matsCost}=getSpendBreakdown(o);
   const wMax=Math.max(...days.map(d=>d.amount),1);
-  const laborPct=total>0?Math.round(laborPaid/total*100):0;
-  const matsPct=total>0?Math.round(matsCost/total*100):0;
+  const dayNames=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const dayWeights=[.19,.13,.22,.12,.21,.06,.07];
+  // Все работы и материалы объекта
+  const allPos=(o.stages||[]).flatMap(s=>s.positions||[]);
+  const allWorks=allPos.flatMap(p=>p.works||[]).filter(w=>w.paid>0);
+  const allMats=allPos.flatMap(p=>p.mats||[]).filter(m=>m.qty>0&&m.price>0);
+  // Дефолт — сегодня или последний прошедший день
+  const todayI=days.findIndex(d=>d.isToday);
+  let selIdx=todayI>=0?todayI:days.filter(d=>!d.isFuture).length-1;
+
+  function dayDetailHTML(idx){
+    if(days[idx].isFuture)return`<div style="text-align:center;padding:24px;color:var(--text3);font-size:13px">Данных пока нет</div>`;
+    const w=dayWeights[idx];
+    const dLabor=Math.round(laborPaid*w);
+    const dMats=Math.round(matsCost*w);
+    const dTotal=dLabor+dMats;
+    const today=new Date();
+    const dow=today.getDay();
+    const mondayOffset=dow===0?-6:1-dow;
+    const dayDate=new Date(today);
+    dayDate.setDate(today.getDate()+mondayOffset+idx);
+    const dateStr=dayDate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+    // Работы дня (пропорционально)
+    const dayWorks=allWorks.map(wk=>({...wk,dayAmt:Math.round(wk.paid*w)})).filter(wk=>wk.dayAmt>0);
+    // Материалы дня (пропорционально)
+    const dayMatsArr=allMats.map(m=>({...m,dayAmt:Math.round(m.qty*m.price*w)})).filter(m=>m.dayAmt>0);
+    let rowIdx=0;
+    const row=(inner)=>{const d=rowIdx*55;rowIdx++;return`<div style="animation:spendRowIn .3s ease ${d}ms both">${inner}</div>`;};
+    return`
+      <div id="dayDetail" style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-top:16px;margin-bottom:32px;animation:spendFadeIn .2s ease">
+        <div style="padding:14px 16px 12px;border-bottom:1px solid var(--border)">
+          <div style="font-size:11px;color:var(--gold);text-transform:capitalize;margin-bottom:4px">${dateStr}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:700">${fmtShort(dTotal)}</div>
+        </div>
+        ${dayWorks.length?`
+          <div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Рабочие','İşçilər','Labor')}</div>
+          ${dayWorks.map((wk,i)=>row(`
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<dayWorks.length-1||dayMatsArr.length?'border-bottom:1px solid var(--border)':''}">
+              <div style="width:34px;height:34px;border-radius:10px;background:rgba(123,184,204,.12);display:flex;align-items:center;justify-content:center">
+                <i class="ph ph-hard-hat" style="font-size:16px;color:var(--blue)"></i>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${wk.name}</div>
+                ${wk.contractor?`<div style="font-size:11px;color:var(--text3)">${wk.contractor}</div>`:''}
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${fmtShort(wk.dayAmt)}</div>
+            </div>`)).join('')}`:''}
+        ${dayMatsArr.length?`
+          <div style="padding:10px 16px 4px;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px">${l3('Материалы','Materiallar','Materials')}</div>
+          ${dayMatsArr.map((m,i)=>row(`
+            <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;${i<dayMatsArr.length-1?'border-bottom:1px solid var(--border)':''}">
+              <div style="width:34px;height:34px;border-radius:10px;background:rgba(128,200,154,.12);display:flex;align-items:center;justify-content:center">
+                <i class="ph ph-package" style="font-size:16px;color:var(--green)"></i>
+              </div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div>
+                <div style="font-size:11px;color:var(--text3)">${m.qty} ${m.unit}</div>
+              </div>
+              <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--text)">${fmtShort(m.dayAmt)}</div>
+            </div>`)).join('')}`:''}
+      </div>`;
+  }
+
   const el=document.createElement('div');
   el.id='spendPage';
   el.style.cssText='position:fixed;inset:0;background:var(--bg);z-index:200;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp .25s ease';
-  el.innerHTML=`
-    <div style="padding:env(safe-area-inset-top,16px) 16px 0;padding-top:calc(env(safe-area-inset-top,0px) + 16px)">
+  function buildHTML(si){
+    const barsHTML=days.map((d,i)=>{
+      const barH=d.isFuture?10:Math.max(8,Math.round((d.amount/wMax)*110));
+      const isSelected=i===si;
+      const barBg=d.isFuture?'rgba(255,255,255,.07)':isSelected?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
+      const amtStr=d.isFuture?'':d.amount>=1000?(Math.round(d.amount/100)/10)+'k':String(d.amount);
+      const delay=i*40;
+      return`<div onclick="_spendSel(${i})" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px;cursor:pointer">
+        <div class="bar-amt" style="font-family:'DM Mono',monospace;font-size:9px;color:${isSelected?'var(--gold)':'var(--text3)'};min-height:12px">${amtStr}</div>
+        <div data-bar style="width:100%;height:${barH}px;border-radius:5px 5px 2px 2px;background:${barBg}${isSelected?';box-shadow:0 0 10px rgba(201,170,124,.3)':''};animation:barGrow .4s cubic-bezier(.34,1.2,.64,1) ${delay}ms both;transform-origin:bottom"></div>
+        <div class="bar-lbl" style="font-size:10px;font-weight:${isSelected?'700':'500'};color:${isSelected?'var(--gold)':'var(--text3)'}">${d.label}</div>
+      </div>`;
+    }).join('');
+    return`<div style="padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 0">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
-        <button onclick="document.getElementById('spendPage').remove()" style="background:rgba(255,255,255,.06);border:none;border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600">
-          <i class="ph ph-arrow-left"></i>
+        <button onclick="document.getElementById('spendPage').remove()" style="background:rgba(255,255,255,.06);border:none;border-radius:10px;padding:8px 10px;color:var(--text);cursor:pointer;display:flex;align-items:center">
+          <i class="ph ph-arrow-left" style="font-size:16px"></i>
         </button>
-        <span style="font-size:16px;font-weight:700;color:var(--text)">${l3('Расходы','Xərclər','Expenses')}</span>
+        <span style="font-size:16px;font-weight:700;color:var(--text)">${l3('Расходы за неделю','Həftəlik xərclər','Weekly expenses')}</span>
       </div>
-
       <div style="font-family:'DM Mono',monospace;font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px">${fmtShort(weekTotal)}</div>
-      <div style="font-size:12px;color:var(--green);margin-bottom:24px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
-
-      <!-- Большой бар-чарт -->
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:16px">
-        <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-bottom:8px">
-          ${days.map(d=>{
-            const barH=d.isFuture?12:Math.max(10,Math.round((d.amount/wMax)*110));
-            const barBg=d.isFuture?'rgba(255,255,255,.07)':d.isToday?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.6) 0%,rgba(201,170,124,.25) 100%)';
-            return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:120px">
-              <div style="font-family:'DM Mono',monospace;font-size:9px;color:${d.isToday?'var(--gold)':'var(--text3)'};min-height:12px">${d.isFuture?'':d.amount>=1000?Math.round(d.amount/100)/10+'k':d.amount}</div>
-              <div style="width:100%;height:${barH}px;border-radius:5px 5px 2px 2px;background:${barBg}${d.isToday?';box-shadow:0 0 10px rgba(201,170,124,.25)':''}"></div>
-              <div style="font-size:10px;font-weight:${d.isToday?'700':'500'};color:${d.isToday?'var(--gold)':'var(--text3)'}">${d.label}</div>
-            </div>`;
-          }).join('')}
-        </div>
+      <div style="font-size:12px;color:var(--green);margin-bottom:20px">↑ 12% ${l3('к прошлой неделе','keçən həftəyə','vs last week')}</div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px 14px 12px">
+        <div style="display:flex;align-items:flex-end;gap:6px;height:120px">${barsHTML}</div>
       </div>
-
-      <!-- Куда ушли деньги -->
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:16px">
-        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px">${l3('Куда ушли деньги','Pul hara getdi','Breakdown')}</div>
-        <div style="margin-bottom:14px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-            <div style="display:flex;align-items:center;gap:8px">
-              <div style="width:8px;height:8px;border-radius:50%;background:var(--blue)"></div>
-              <span style="font-size:14px;color:var(--text)">${l3('Подрядчики','Podratçılar','Labor')}</span>
-            </div>
-            <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700">${fmtShort(laborPaid)} <span style="font-size:11px;color:var(--text3);font-weight:400">${laborPct}%</span></div>
-          </div>
-          <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden">
-            <div style="height:100%;width:${laborPct}%;background:var(--blue);border-radius:4px"></div>
-          </div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
-            <div style="display:flex;align-items:center;gap:8px">
-              <div style="width:8px;height:8px;border-radius:50%;background:var(--green)"></div>
-              <span style="font-size:14px;color:var(--text)">${l3('Материалы','Materiallar','Materials')}</span>
-            </div>
-            <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700">${fmtShort(matsCost)} <span style="font-size:11px;color:var(--text3);font-weight:400">${matsPct}%</span></div>
-          </div>
-          <div style="height:7px;background:var(--bg3);border-radius:4px;overflow:hidden">
-            <div style="height:100%;width:${matsPct}%;background:var(--green);border-radius:4px"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Топ подрядчики -->
-      ${topCt.length?`
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:32px">
-        <div style="padding:14px 16px 10px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border)">${l3('Топ подрядчики','Top podratçılar','Top contractors')}</div>
-        ${topCt.map(([name,amt],i)=>`
-          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;${i<topCt.length-1?'border-bottom:1px solid var(--border)':''}">
-            <div style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text3)">${name[0]}</div>
-            <div style="flex:1;font-size:14px;color:var(--text)">${name}</div>
-            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--gold)">${fmtShort(amt)}</div>
-          </div>`).join('')}
-      </div>`:''}
+      ${dayDetailHTML(si)}
     </div>`;
+  }
+  el.innerHTML=buildHTML(selIdx);
+  window._spendSel=function(i){
+    if(i===selIdx)return;
+    selIdx=i;
+    // Обновляем бары (только цвет/shadow)
+    el.querySelectorAll('[data-bar]').forEach((b,bi)=>{
+      const isSel=bi===i;
+      b.style.background=days[bi].isFuture?'rgba(255,255,255,.07)':isSel?'linear-gradient(180deg,rgba(201,170,124,1) 0%,rgba(201,170,124,.55) 100%)':'linear-gradient(180deg,rgba(201,170,124,.45) 0%,rgba(201,170,124,.18) 100%)';
+      b.style.boxShadow=isSel?'0 0 10px rgba(201,170,124,.3)':'';
+      b.parentElement.querySelector('.bar-lbl').style.color=isSel?'var(--gold)':'var(--text3)';
+      b.parentElement.querySelector('.bar-lbl').style.fontWeight=isSel?'700':'500';
+      b.parentElement.querySelector('.bar-amt').style.color=isSel?'var(--gold)':'var(--text3)';
+    });
+    // Fade-in деталь дня
+    const dd=el.querySelector('#dayDetail');
+    if(dd){dd.style.animation='none';dd.offsetHeight;dd.style.animation='spendFadeIn .2s ease';}
+    const newDetail=document.createElement('div');
+    newDetail.innerHTML=dayDetailHTML(i);
+    const oldDetail=el.querySelector('#dayDetail');
+    if(oldDetail)oldDetail.replaceWith(newDetail.firstElementChild);
+    else el.querySelector('.spend-body').insertAdjacentHTML('beforeend',dayDetailHTML(i));
+  };
   document.body.appendChild(el);
 }
 function renderDashBottom(){
