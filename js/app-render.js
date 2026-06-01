@@ -686,13 +686,11 @@ function renderPos(){
         <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('contractAmount')} ₼</div><input type="number" id="newWorkContract" placeholder="0"/></div>
         <div><div class="form-label" style="font-size:10px;margin-bottom:4px">${t('paid')} ₼</div><input type="number" id="newWorkPaid" placeholder="0"/></div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
-        <div class="autocomplete-wrap" style="flex:1">
-          <input type="text" id="newWorkContractor" placeholder="👤 ${t('contractorPh')}" oninput="showContractorSuggest(this,'newWorkContractor','newWorkPhone')" autocomplete="off"/>
-          <div id="contractorSuggest" class="autocomplete-list" style="display:none"></div>
-        </div>
-        <button onclick="showContractorPicker('newWorkContractor','newWorkPhone')" style="background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:9px 10px;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0"><i class="ph ph-user-list"></i></button>
+      <div class="autocomplete-wrap" style="margin-top:8px">
+        <input type="text" id="newWorkContractor" placeholder="👤 ${t('contractorPh')}" oninput="showContractorSuggest(this,'newWorkContractor','newWorkPhone')" autocomplete="off"/>
+        <div id="contractorSuggest" class="autocomplete-list" style="display:none"></div>
       </div>
+      <button onclick="showContractorPicker('newWorkContractor','newWorkPhone')" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:'Mulish',sans-serif;padding:4px 0;display:block"><i class="ph ph-user-list"></i> ${lang==='ru'?'Выбрать из списка':'Pick from list'}</button>
       <input type="text" id="newWorkPhone" placeholder="📞 ${t('phonePh')}" style="margin-top:8px"/>
       <div id="workExtraFields" style="display:none">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
@@ -1034,11 +1032,8 @@ function editWorkPrompt(stageId,posId,workId){
       <div><label class="form-label">${t('paid')} ₼</label><input type="number" id="ewPaid" value="${w.paid||0}"/></div>
     </div>
     <div class="form-group">
-      <label class="form-label">${t('contractor')}</label>
-      <div style="display:flex;gap:6px;align-items:center">
-        <input type="text" id="ewContractor" style="flex:1" value="${(w.contractor||'').replace(/"/g,'&quot;')}"/>
-        <button onclick="showContractorPicker('ewContractor','ewPhone')" style="background:rgba(201,170,124,.12);border:1px solid rgba(201,170,124,.2);color:var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;cursor:pointer;flex-shrink:0"><i class="ph ph-user-list"></i></button>
-      </div>
+      <label class="form-label" style="display:flex;align-items:center;justify-content:space-between">${t('contractor')} <button onclick="showContractorPicker('ewContractor','ewPhone')" style="background:none;border:none;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:'Mulish',sans-serif;padding:0"><i class="ph ph-user-list"></i> ${lang==='ru'?'Выбрать из списка':'Pick from list'}</button></label>
+      <input type="text" id="ewContractor" value="${(w.contractor||'').replace(/"/g,'&quot;')}"/>
     </div>
     <div class="form-group"><label class="form-label">${t('phone')}</label><input type="text" id="ewPhone" value="${(w.phone||'').replace(/"/g,'&quot;')}"/></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">

@@ -398,34 +398,41 @@ function deleteJournalEntry(entryId){
 function showContractorPicker(nameId, phoneId){
   const all=loadContractors().sort((a,b)=>a.name.localeCompare(b.name));
   if(!all.length){showToast(lang==='ru'?'Нет подрядчиков в базе':'No contractors yet');return;}
-  const rows=all.map(c=>{
+  window._ctPickData={list:all,nameId,phoneId};
+  const rows=all.map((c,i)=>{
     const stats=getContractorStats(c.name);
     const isWorking=stats.works.some(w=>!w.done);
-    const statusDot=`<span style="width:7px;height:7px;border-radius:50%;background:${isWorking?'var(--gold)':'var(--green)'};flex-shrink:0;display:inline-block"></span>`;
-    return`<div onclick="_pickContractor('${c.name.replace(/'/g,"\\'")}','${(c.phone||'').replace(/'/g,"\\'")}','${nameId}','${phoneId}')"
-      style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;active:background:rgba(255,255,255,.04)">
-      <div style="width:38px;height:38px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--gold);flex-shrink:0">${c.name[0].toUpperCase()}</div>
+    return`<div data-cpi="${i}" style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer">
+      <div style="width:40px;height:40px;border-radius:50%;background:rgba(201,170,124,.12);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--gold);flex-shrink:0">${c.name[0].toUpperCase()}</div>
       <div style="flex:1;min-width:0">
-        <div style="display:flex;align-items:center;gap:6px">
-          ${statusDot}
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+          <span style="width:7px;height:7px;border-radius:50%;background:${isWorking?'var(--gold)':'var(--green)'};flex-shrink:0"></span>
           <span style="font-size:14px;font-weight:600">${c.name}</span>
+          <span style="font-size:10px;color:${isWorking?'var(--gold)':'var(--green)'}">${isWorking?(lang==='ru'?'Занят':'Active'):(lang==='ru'?'Свободен':'Free')}</span>
         </div>
         ${c.specialization?`<div style="font-size:11px;color:var(--text3)">${c.specialization}</div>`:''}
         ${c.phone?`<div style="font-size:11px;color:var(--text3)">${c.phone}</div>`:''}
       </div>
-      ${stats.debt>0?`<div style="font-size:11px;color:var(--red);font-weight:700">${fmtShort(stats.debt)}</div>`:''}
+      ${stats.debt>0?`<div style="font-size:11px;color:var(--red);font-weight:700;flex-shrink:0">${fmtShort(stats.debt)}</div>`:''}
     </div>`;
   }).join('');
   showModal(`<div class="modal-handle"></div>
     <div style="font-size:15px;font-weight:700;padding:4px 0 12px">${lang==='ru'?'Выбрать подрядчика':'Select contractor'}</div>
-    <div style="margin:0 -16px;max-height:60vh;overflow-y:auto">${rows}</div>`);
-  window._pickContractor=function(name,phone,nId,pId){
-    const nEl=document.getElementById(nId);
-    const pEl=document.getElementById(pId);
-    if(nEl)nEl.value=name;
-    if(pEl&&phone)pEl.value=phone;
-    closeModal();
-  };
+    <div id="ctPickList" style="margin:0 -16px;max-height:60vh;overflow-y:auto">${rows}</div>`);
+  setTimeout(()=>{
+    document.querySelectorAll('[data-cpi]').forEach(el=>{
+      el.addEventListener('click',()=>{
+        const idx=parseInt(el.dataset.cpi);
+        const {list,nameId:nId,phoneId:pId}=window._ctPickData;
+        const c=list[idx];if(!c)return;
+        const nEl=document.getElementById(nId);
+        const pEl=document.getElementById(pId);
+        if(nEl)nEl.value=c.name;
+        if(pEl&&c.phone)pEl.value=c.phone;
+        closeModal();
+      });
+    });
+  },50);
 }
 function showContractorSuggest(input, nameId, phoneId){
   const query=input.value.trim();
